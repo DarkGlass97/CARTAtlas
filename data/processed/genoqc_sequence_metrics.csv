@@ -1,0 +1,7 @@
+accession_version,target_antigen,gene_symbol,ncbi_gene_id,organism,transcript_status,sequence_type,sequence_length_bp,A_count,T_count,G_count,C_count,U_count,N_count,other_ambiguous_count,invalid_char_count,invalid_chars_found,GC_percentage,N_percentage,valid_nucleotide_percentage,cds_multiple_of_3,cds_starts_with_atg
+NM_001770.6,CD19,CD19,930,Homo sapiens,MANE Select,mRNA,1918,396,380,569,573,0,0,0,0,None,59.54,0.0,100.0,,
+NM_152866.3,CD20,MS4A1,931,Homo sapiens,MANE Select,mRNA,3556,1142,1070,624,720,0,0,0,0,None,37.8,0.0,100.0,,
+NM_001771.4,CD22,CD22,933,Homo sapiens,MANE Select,mRNA,3274,809,660,861,944,0,0,0,0,None,55.13,0.0,100.0,,
+NM_001770.6_CDS,CD19,CD19,930,Homo sapiens,MANE Select,CDS,1671,340,312,509,510,0,0,0,0,None,60.98,0.0,100.0,True,True
+NM_152866.3_CDS,CD20,MS4A1,931,Homo sapiens,MANE Select,CDS,894,286,232,179,197,0,0,0,0,None,42.06,0.0,100.0,True,True
+NM_001771.4_CDS,CD22,CD22,933,Homo sapiens,MANE Select,CDS,2544,640,517,690,697,0,0,0,0,None,54.52,0.0,100.0,True,True
