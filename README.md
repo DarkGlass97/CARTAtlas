@@ -64,24 +64,50 @@ All reference sequences were retrieved from **NCBI RefSeq** via Entrez E-utiliti
 ```text
 GenoQC/
 ├── .env.example                    # Template for NCBI Entrez credentials
-├── .gitignore                      # Git ignore rules (.env, cache, IDE files)
+├── .gitignore                      # Git ignore rules (.env, cache, IDE files, large omics data)
+├── config/
+│   ├── target_panels.yaml          # Reference targets, surface candidates & non-target markers
+│   ├── bcell_atlas_markers.yaml    # 12-stage branched human B-cell developmental DAG & markers
+│   ├── disease_panels.yaml         # Approved disease scope (LBCL, MCL, R/R B-ALL)
+│   └── dataset_manifest.yaml       # External GEO dataset registry & inclusion/exclusion gates
 ├── environment.yml                 # Reproducible Conda environment (macOS)
+├── requirements.txt                # Python package dependencies (incl. PyYAML, pytest)
 ├── README.md                       # Project documentation
 ├── data/
 │   ├── raw/                        # Raw NCBI FASTA files and metadata CSV
 │   └── processed/                  # Computed per-sequence QC metrics CSV
 ├── results/
 │   ├── figures/                    # Publication-grade 300 DPI PNG charts
-│   ├── reports/                    # Automated scientific Markdown QC report
-│   └── tables/                     # Group-level summary statistics CSV
+│   ├── reports/                    # Legacy sequence QC & integrated multi-phase Markdown reports
+│   └── tables/                     # Group-level summary statistics & Phase 2-7 CSV/JSON outputs
 ├── src/
 │   ├── __init__.py
+│   ├── panels.py                   # Declarative config loader & biological/identifier validator
+│   ├── provenance.py               # 14-field manifest validator & JSON/CSV provenance logger
+│   ├── development_atlas.py        # Phase 2: 12-stage normal B-cell developmental profiler
+│   ├── disease_analysis.py         # Phase 3: LBCL, MCL, and R/R B-ALL disease analyzers
+│   ├── target_discovery.py         # Phase 4: Non-composite 10-dimension target evaluation
+│   ├── coexpression.py             # Phase 5: Single-cell target co-expression combinations
+│   ├── antigen_escape.py           # Phase 6: Transcript integrity & relapse escape shifts
+│   ├── safety_immunology.py        # Phase 7: Normal tissue safety & TME/CAR-T context
 │   ├── fetch_ncbi_data.py          # NCBI Entrez acquisition, GeneID/MANE/CDS/UTR validation
 │   ├── genoqc.py                   # Sequence QC metrics, ORF validation & summary statistics
-│   ├── visualize.py                # 300 DPI Matplotlib figure generation
-│   └── generate_report.py          # Scientific Markdown QC report builder
+│   ├── visualize.py                # 300 DPI Matplotlib figure generation (Figures 1-9)
+│   └── generate_report.py          # Phase 8: Legacy QC & integrated 8-section scientific reports
 └── tests/
-    └── test_genoqc.py              # Deterministic unit tests (14 tests)
+    ├── __init__.py
+    ├── test_genoqc.py              # Deterministic baseline unit tests (14 tests)
+    └── unit/
+        ├── __init__.py
+        ├── test_panels.py          # Offline tests for config panels, DAG, & accession validators
+        ├── test_provenance.py      # Offline tests for dataset manifest & provenance logging
+        ├── test_development_atlas.py # Offline tests for 12-stage B-cell atlas & Figure 4
+        ├── test_disease_analysis.py  # Offline tests for LBCL/MCL/R/R B-ALL & Figure 5
+        ├── test_target_discovery.py  # Offline tests for 10-dimension evidence matrix & Figure 6
+        ├── test_coexpression.py      # Offline tests for single-cell co-expression & Figure 7
+        ├── test_antigen_escape.py    # Offline tests for isoform QC, escape shifts & Figure 8
+        ├── test_safety_immunology.py # Offline tests for normal-tissue safety, TME & Figure 9
+        └── test_integrated_report.py # Offline tests for backward-compatible & integrated reports
 ```
 
 ---
@@ -128,9 +154,194 @@ python src/generate_report.py
 ```
 
 ### 5. Run Unit Tests
-All 14 unit tests are deterministic and do not require live NCBI access:
+All unit tests are deterministic, offline, and do not require live NCBI access:
 ```bash
 python -m unittest discover -s tests -v
+```
+
+---
+
+## Phase 1: Declarative Configuration, Panel Validation & Provenance
+
+Phase 1 extends GenoQC with a declarative, fail-fast configuration and provenance layer strictly scoped to *Homo sapiens* (`tax_id: 9606`) and 100% dry-lab computational research:
+
+* **`config/` Declarative YAML Specifications:**
+  * [`config/target_panels.yaml`](config/target_panels.yaml): Separates canonical `primary_reference_targets` (`CD19`, `MS4A1`/`CD20`, `CD22`) and `alternative_surface_candidates` (`CD79B`, `CD37`, `TNFRSF13C`/`BAFF-R`, `CD72`, `ROR1`, `CD40`, `CD38`, plus `R/R B-ALL`-restricted `CD24`) from `non_target_markers` explicitly flagged `is_cart_surface_target: false` (e.g., `PAX5`, `CCND1`, `SOX11`, `CD5`).
+  * [`config/bcell_atlas_markers.yaml`](config/bcell_atlas_markers.yaml): Models 12 normal human B-cell developmental stages (`Pro-B` through `Plasma Cell`) as a branched directed acyclic graph (DAG) with canonical positive and low/absent markers.
+  * [`config/disease_panels.yaml`](config/disease_panels.yaml): Enforces the 3-disease research scope (`LBCL`, `MCL`, `R/R B-ALL`), subtype annotations, and disease-relevant surface targets.
+  * [`config/dataset_manifest.yaml`](config/dataset_manifest.yaml): Registers external GEO cohorts (`GSE182434`, `GSE32018`, `GSE184031`, `GSE130116`, `GSE132509`) with a mandatory 14-field metadata schema and explicit inclusion/exclusion gates (blocking CD19-depleted `GSE184031` from malignant B-cell quantification).
+* **[`src/panels.py`](src/panels.py):** Loads and validates `target_panels.yaml`, `bcell_atlas_markers.yaml`, and `disease_panels.yaml`; enforces *Homo sapiens* (`tax_id: 9606`), NCBI Gene ID, UniProtKB, and RefSeq/Ensembl accession formats; validates the 12-stage B-cell DAG topology; and provides `get_primary_reference_targets()`, `get_alternative_surface_candidates()`, `validate_cart_target_candidate()`, `validate_bcell_atlas_graph()`, and `get_disease_panel()`.
+* **[`src/provenance.py`](src/provenance.py):** Validates the 14-field `dataset_manifest.yaml` schema, blocks excluded datasets from prohibited analytical roles via `validate_dataset_for_role()`, and writes reproducible JSON/CSV provenance records (`record_analysis_provenance()`) with SHA-256 checksums and the mandatory disclaimer `"RNA expression does not prove surface protein density or CAR recognition"`.
+* **Panel-Driven [`src/fetch_ncbi_data.py`](src/fetch_ncbi_data.py):** Defaults to `get_primary_reference_targets()` and curated `NM_`/`NP_` validation while adding optional `--panel primary|alternative|all_surface`, `--disease`, and `--allow-predicted` (`XM_`/`XP_`) CLI flags.
+* **Offline Unit Tests ([`tests/unit/test_panels.py`](tests/unit/test_panels.py), [`tests/unit/test_provenance.py`](tests/unit/test_provenance.py)):** Verify config loading, non-target rejection, `CD24` disease restriction, 3-disease enforcement, 12-stage DAG cycle detection, manifest schema/exclusion gates, and provenance logging without network access.
+
+---
+
+## Phase 2: Normal Human B-Cell Development Reference Atlas
+
+Phase 2 implements the branched 12-stage normal human B-cell developmental reference profiler (`Pro-B` through `Plasma Cell`) across `bone_marrow`, `peripheral_blood`, and `secondary_lymphoid` compartments:
+
+* **[`src/development_atlas.py`](src/development_atlas.py):**
+  * **Strict Annotation Enforcement:** Validates explicit published stage labels (`stage_col`), donor IDs (`donor_col`), and tissue origins (`tissue_col`) against [`config/bcell_atlas_markers.yaml`](config/bcell_atlas_markers.yaml). Unrecognized or missing stage labels fail fast by default (or are explicitly excluded and logged when `unknown_stage_policy="exclude"`), and unsampled stages are recorded as `"not_sampled_in_dataset"` rather than zero expression.
+  * **Donor-Aware & Tissue-Stratified Quantification:** Computes per-donor, per-tissue, per-stage `rna_mean_expression` and `rna_pct_expressing`, then aggregates equally across donors (`donor_count`, `cell_count`, donor mean/median) across primary reference targets, alternative surface candidates, and canonical developmental markers.
+  * **Strict RNA vs. Surface Protein Separation:** Keeps RNA metrics separate from `surface_protein_abundance` (supporting optional CITE-seq/ADT tables or curated annotations, and reporting `"unavailable_in_dataset"` when absent without RNA-based imputation).
+  * **Outputs & Provenance:** Saves [`results/tables/bcell_development_atlas_summary.csv`](results/tables/bcell_development_atlas_summary.csv), [`results/tables/bcell_development_donor_metrics.csv`](results/tables/bcell_development_donor_metrics.csv), and provenance JSON via `src/provenance.py`.
+  * **CLI Usage (`.h5ad`):**
+    ```bash
+    conda run -n bioinfo python src/development_atlas.py \
+      --h5ad path/to/bcell_atlas.h5ad \
+      --stage-col bcell_stage \
+      --donor-col donor_id \
+      --tissue-col tissue_origin \
+      --generate-figure
+    ```
+* **Visualization ([`src/visualize.py`](src/visualize.py)):** Adds `plot_bcell_development_atlas()` rendering [`results/figures/04_bcell_development_atlas.png`](results/figures/04_bcell_development_atlas.png) (300 DPI dotplot grouped by anatomical compartment and target tier, marking unsampled stages `"N/S"`).
+* **Offline Unit Tests ([`tests/unit/test_development_atlas.py`](tests/unit/test_development_atlas.py)):** Uses deterministic `AnnData` and DataFrame fixtures to verify 12-stage validation, unsampled-stage/missing-gene reporting, equal donor weighting, tissue stratification, RNA vs. surface protein separation, and end-to-end CSV/provenance/PNG generation.
+
+---
+
+## Phase 3: Disease Biology Modules (LBCL, MCL, R/R B-ALL)
+
+Phase 3 adds modular, disease-stratified target analyzers strictly scoped to `LBCL`, `MCL`, and `R/R B-ALL` (explicitly preserving `R/R B-ALL` as `"B-cell precursor acute lymphoblastic leukemia"`, never a lymphoma):
+
+* **[`src/disease_analysis.py`](src/disease_analysis.py):**
+  * **Guardrails & Manifest Enforcement:** Rejects out-of-scope malignancies, validates cohorts via `src/provenance.py` (blocking CD19-depleted `GSE184031` from malignant B-cell quantification unless `--tme-only` is specified), prevents cross-cohort/cross-platform pooling, and keeps CAR-T surface candidates strictly separated from intracellular/diagnostic markers (`CCND1`, `SOX11`, `CD5`, `BCL6`, `PAX5`, etc.).
+  * **Submodules:**
+    * `analyze_lbcl(...)`: Preserves `GCB`, `ABC`, and `unclassified` subtypes plus pre- vs. post-treatment strata with donor-level `GCB` vs. `ABC` BH-FDR differential stats.
+    * `analyze_mcl(...)`: Supports scRNA-seq and bulk cohorts (`GSE32018`), evaluating `ROR1`, BCR-associated surface candidates, and malignant vs. normal B-cell BH-FDR stats.
+    * `analyze_rr_ball(...)`: Stratifies by `pre_treatment` (`diagnosis`) vs. `relapse` vs. `healthy_control`, tracks early `Pro-B`/`Pre-B` signatures, `CD24` safety-flagged candidacy, and coordinated `CD19`/`PAX5`/`EBF1` downregulation.
+  * **Outputs & Provenance:** Saves [`results/tables/disease_expression_summary.csv`](results/tables/disease_expression_summary.csv), [`results/tables/disease_donor_metrics.csv`](results/tables/disease_donor_metrics.csv), optional `disease_differential_stats.csv`, and provenance JSON via `src/provenance.py`.
+  * **CLI Usage:**
+    ```bash
+    conda run -n bioinfo python src/disease_analysis.py \
+      --disease LBCL \
+      --h5ad path/to/lbcl.h5ad \
+      --dataset-accession GSE182434 \
+      --generate-figure
+    ```
+* **Visualization ([`src/visualize.py`](src/visualize.py)):** Adds `plot_disease_target_profiles()` rendering [`results/figures/05_disease_target_profiles.png`](results/figures/05_disease_target_profiles.png) with separate stacked panels for CAR-T surface targets vs. intracellular/diagnostic biology markers.
+* **Offline Unit Tests ([`tests/unit/test_disease_analysis.py`](tests/unit/test_disease_analysis.py)):** Verifies out-of-scope rejection, `R/R B-ALL` disease-category labeling, `GSE184031` blocking, subtype/treatment stratification, intracellular marker separation, BH-FDR stats, donor-aware aggregation, and end-to-end table/figure generation.
+
+---
+
+## Phase 4: Evidence-Based Alternative CAR-T Target Discovery
+
+Phase 4 evaluates primary reference antigens (`CD19`, `MS4A1`, `CD22`) alongside alternative surface candidates (`CD79B`, `CD37`, `TNFRSF13C`, `CD72`, `ROR1`, `CD40`, `CD38`, plus `R/R B-ALL`-restricted `CD24`) independently for `LBCL`, `MCL`, and `R/R B-ALL`:
+
+* **[`src/target_discovery.py`](src/target_discovery.py):**
+  * **Strict Guardrails:** Enforces `validate_cart_target_candidate(...)` from `src/panels.py` (rejecting intracellular/diagnostic markers such as `CCND1`, `SOX11`, `PAX5`, `CD5`), prohibits any single composite/weighted score (`composite_scoring_disabled: true`), and embeds `rna_proves_surface_density: false` and `clinical_recommendation: false`.
+  * **10 Independent Evidence Dimensions:** Assembles `dim01_disease_rna_expression`, `dim02_normal_bcell_development`, `dim03_single_cell_distribution`, `dim04_tumor_heterogeneity`, `dim05_protein_level_evidence` (explicitly `"missing_protein_evidence"` when absent—never imputed from RNA), `dim06_normal_tissue_expression`, `dim07_disease_subtype_relevance`, `dim08_existing_cart_evidence`, `dim09_antigen_escape_considerations`, and `dim10_safety_limitations`.
+  * **Outputs & Provenance:** Writes [`results/tables/target_discovery_evidence_matrix.csv`](results/tables/target_discovery_evidence_matrix.csv), [`results/tables/target_discovery_evidence_matrix.json`](results/tables/target_discovery_evidence_matrix.json), and provenance JSON via `src/provenance.py`.
+  * **CLI Usage:**
+    ```bash
+    conda run -n bioinfo python src/target_discovery.py --generate-figure
+    ```
+* **Visualization ([`src/visualize.py`](src/visualize.py)):** Adds `plot_target_evidence_matrix()` rendering [`results/figures/06_target_discovery_matrix.png`](results/figures/06_target_discovery_matrix.png) across independent evidence dimensions per disease without collapsing into a composite score.
+* **Offline Unit Tests ([`tests/unit/test_target_discovery.py`](tests/unit/test_target_discovery.py)):** Verifies all 10 dimensions, absence of composite scores, intracellular marker rejection, `CD24` restriction to `R/R B-ALL`, explicit `"missing_protein_evidence"` reporting, and end-to-end CSV/JSON/provenance/PNG export.
+
+---
+
+## Phase 5: Single-Cell Target Co-Expression & Combination Analysis
+
+Phase 5 quantifies single-cell pairwise and multi-target RNA co-expression combinations (`A+B+` / `All+`, `A+B-`, `A-B+`, `A-B-` escape reservoir, union coverage, and simulated single-antigen loss) across `LBCL`, `MCL`, and `R/R B-ALL`:
+
+* **[`src/coexpression.py`](src/coexpression.py):**
+  * **Strict Single-Cell & Target Guardrails:** Fails fast on bulk RNA-seq or donor-aggregated tables, validates every target via `validate_cart_target_candidate(...)` (blocking `CCND1`, `SOX11`, `PAX5`, `CD5`, and enforcing `CD24` restriction to `R/R B-ALL`), and blocks excluded datasets (`GSE184031`) via `src/provenance.py`.
+  * **Donor-Aware Metrics & Sensitivity Thresholds:** Aggregates counts/percentages at the donor level (mean, median, IQR across donors) across subtype and treatment strata (`GCB` vs. `ABC`; `pre_treatment` vs. `relapse`) and embeds explicit caveats (`single_cell_rna_coexpression_does_not_prove_surface_protein_coexpression`, `dual_target_superiority_not_assumed_from_rna_alone`, `serial_vs_tandem_vs_bicistronic_car_efficacy_requires_preclinical_clinical_validation`).
+  * **Outputs & Provenance:** Saves [`results/tables/coexpression_donor_metrics.csv`](results/tables/coexpression_donor_metrics.csv), [`results/tables/coexpression_summary.csv`](results/tables/coexpression_summary.csv), and provenance JSON via `src/provenance.py`.
+  * **CLI Usage:**
+    ```bash
+    conda run -n bioinfo python src/coexpression.py \
+      --disease LBCL \
+      --h5ad path/to/lbcl_sc.h5ad \
+      --dataset-accession GSE182434 \
+      --combinations CD19+CD22 CD19+CD79B \
+      --generate-figure
+    ```
+* **Visualization ([`src/visualize.py`](src/visualize.py)):** Adds `plot_target_coexpression()` rendering [`results/figures/07_target_coexpression_combinations.png`](results/figures/07_target_coexpression_combinations.png).
+* **Offline Unit Tests ([`tests/unit/test_coexpression.py`](tests/unit/test_coexpression.py)):** Verifies bulk/aggregated rejection, intracellular/restricted target blocking, exact pairwise & 3-target arithmetic with unequal donor cell counts, subtype/relapse stratification, and end-to-end table/figure generation.
+
+---
+
+## Phase 6: Antigen Escape, Isoform & Transcript Integrity Analysis
+
+Phase 6 integrates [`src/genoqc.py`](src/genoqc.py) sequence QC with isoform ORF integrity checks and donor-aware `pre_treatment` vs. `relapse` escape profiling for `CD19`, `MS4A1`, `CD22`, and alternative CAR-T candidates:
+
+* **[`src/antigen_escape.py`](src/antigen_escape.py):**
+  * **Transcript & CDS Integrity:** Strictly validates RefSeq/Ensembl accessions (`NM_`, `XM_`, `NR_`, `ENST`, `NP_`, `XP_`, `ENSP`), reuses `analyze_single_sequence()` from `src/genoqc.py`, detects premature stop codons (PTC), frameshifts, and `delta_aa` truncations, and classifies every variant strictly as `"experimentally_demonstrated_escape"` (requiring citation), `"predicted_structural_or_orf_impact"`, or `"transcript_isoform_observed_unverified"`.
+  * **Relapse Shifts & Lineage Plasticity:** Quantifies donor-aware `pre_treatment` vs. `relapse` changes across primary targets, alternative candidates, and B-cell identity regulators (`PAX5`, `EBF1`, `TCF3`, `IKZF1`), flagging coordinated downregulation as `"suspected_lineage_plasticity_signature"` requiring orthogonal confirmation.
+  * **Outputs & Provenance:** Saves [`results/tables/antigen_escape_transcript_qc.csv`](results/tables/antigen_escape_transcript_qc.csv), [`results/tables/antigen_escape_treatment_shifts.csv`](results/tables/antigen_escape_treatment_shifts.csv), and provenance JSON via `src/provenance.py` with explicit caveats (`rna_isoform_detection_does_not_prove_surface_epitope_loss`, `predicted_orf_truncation_requires_protein_level_evidence`).
+  * **CLI Usage:**
+    ```bash
+    conda run -n bioinfo python src/antigen_escape.py \
+      --canonical-fasta data/raw/CD19_cds_raw.fasta \
+      --variant-fasta path/to/cd19_variants.fasta \
+      --target-symbol CD19 \
+      --generate-figure
+    ```
+* **Visualization ([`src/visualize.py`](src/visualize.py)):** Adds `plot_antigen_escape_profiles()` rendering two-panel [`results/figures/08_antigen_escape_analysis.png`](results/figures/08_antigen_escape_analysis.png) (Panel A: CDS length/ORF integrity & evidence tier; Panel B: `pre_treatment` vs. `relapse` expression shifts).
+* **Offline Unit Tests ([`tests/unit/test_antigen_escape.py`](tests/unit/test_antigen_escape.py)):** Verifies `src/genoqc.py` reuse, PTC/frameshift/truncation detection, identifier/citation guardrails, coordinated `CD19`/`PAX5`/`EBF1` downregulation detection, and end-to-end CSV/provenance/PNG export.
+
+---
+
+## Phase 7: Normal Tissue Safety & Immunological / CAR-T Context
+
+Phase 7 implements normal-tissue on-target/off-tumor safety profiling and TME/CAR-T engineering context across primary reference targets (`CD19`, `MS4A1`, `CD22`) and alternative surface candidates (`CD79B`, `CD37`, `TNFRSF13C`, `CD72`, `ROR1`, `CD40`, `CD38`, plus `R/R B-ALL`-restricted `CD24`):
+
+* **[`src/safety_immunology.py`](src/safety_immunology.py):**
+  * **Normal Tissue & Immune-Lineage Profiling:** Integrates standardized GTEx bulk tissue RNA tables, HPA IHC/protein reliability tables, and UniProt extracellular topology while strictly separating B-lineage depletion liabilities from non-B-cell off-tumor liabilities (`CD24` granulocytes/epithelia, `CD38` activated T/NK/myeloid/plasma cells, `CD40` endothelium/APCs, `ROR1` selected adult/fetal tissues). Explicitly reports `"missing_protein_evidence"` and `"tissue_not_sampled"` and embeds `rna_absence_does_not_prove_protein_absence`, `low_normal_tissue_rna_does_not_guarantee_safety`, and `research_and_educational_use_only_not_for_clinical_decision_support`.
+  * **TME Immune-State Profiling (`analyze_tme_context`):** Evaluates donor-aware activation/cytotoxicity, exhaustion/checkpoints, memory/persistence, and immunosuppressive TME signatures (supporting `tme_only_mode=True` for CD19-depleted cohorts such as `GSE184031`).
+  * **CAR-T Engineering Context (`build_cart_engineering_context`):** Separates `"computational_observation"`, `"preclinical_evidence"`, `"clinical_evidence"`, and `"mechanistic_hypothesis"` across dual-target, multi-target, logic-gated, and armored CAR-T concepts without simulating unvalidated efficacy or producing clinical recommendations.
+  * **Outputs & Provenance:** Saves [`results/tables/safety_normal_tissue_profile.csv`](results/tables/safety_normal_tissue_profile.csv), [`results/tables/immunology_tme_cart_context.csv`](results/tables/immunology_tme_cart_context.csv), and provenance JSON via `src/provenance.py`.
+  * **CLI Usage:**
+    ```bash
+    conda run -n bioinfo python src/safety_immunology.py \
+      --disease MCL \
+      --gtex-csv path/to/gtex.csv \
+      --hpa-csv path/to/hpa.csv \
+      --h5ad path/to/mcl_tme.h5ad \
+      --dataset-accession GSE184031 \
+      --tme-only \
+      --generate-figure
+    ```
+* **Visualization ([`src/visualize.py`](src/visualize.py)):** Adds `plot_safety_and_tme_context()` rendering two-panel [`results/figures/09_safety_and_tme_context.png`](results/figures/09_safety_and_tme_context.png) (Panel A: normal tissue heatmap masking unsampled tissues/missing protein; Panel B: donor-stratified TME immune signatures).
+* **Offline Unit Tests ([`tests/unit/test_safety_immunology.py`](tests/unit/test_safety_immunology.py)):** Verifies intracellular marker rejection, `CD24` restriction, missing protein/unsampled tissue reporting, `GSE184031` `tme_only_mode`, evidence-tier separation, and end-to-end CSV/provenance/PNG export.
+
+---
+
+## Phase 8: Integrated Reproducible Scientific Reporting
+
+Phase 8 extends [`src/generate_report.py`](src/generate_report.py) while keeping legacy sequence QC reporting (`results/reports/qc_report.md`) 100% backward-compatible:
+
+* **Integrated Report Generator (`generate_integrated_research_report`, `--mode integrated`):**
+  * Aggregates verified Phase 1–7 tables, JSON matrices, provenance logs, and Figures 4–9 into [`results/reports/genoqc_cart_research_report.md`](results/reports/genoqc_cart_research_report.md) across 8 standardized sections (Scope/Governance/Manifest Audit, Normal B-Cell Development Atlas, Disease Profiles, 10-Dimension Target Discovery, Single-Cell Co-Expression, Antigen Escape & Transcript Integrity, Normal Tissue Safety/TME/Engineering Context, and Consolidated Evidence Gaps & Reproducibility Appendix).
+  * **Strict vs. Exploratory Mode:** Fails fast (`FileNotFoundError`) when `strict=True` and required phase tables are absent; when `--non-strict` (`strict=False`) is passed, explicitly labels missing sections `"artifact_not_yet_generated"` without fabricating metrics.
+* **Offline Unit Tests ([`tests/unit/test_integrated_report.py`](tests/unit/test_integrated_report.py)):** Verifies legacy `qc_report.md` compatibility, strict/non-strict missing-artifact handling, and end-to-end 8-section Markdown + provenance generation from synthetic Phase 1–7 outputs.
+
+---
+
+## End-to-End 8-Phase Architecture, CLI Reference & Reproducibility Guide
+
+| Phase | Module / Config | Primary Purpose | Key Outputs |
+| :--- | :--- | :--- | :--- |
+| **1** | [`config/*.yaml`](config/), [`src/panels.py`](src/panels.py), [`src/provenance.py`](src/provenance.py), [`src/fetch_ncbi_data.py`](src/fetch_ncbi_data.py) | Declarative *Homo sapiens* (`9606`) panels, 12-stage DAG, 14-field dataset manifest, RefSeq acquisition | `data/raw/*`, `data/raw/ncbi_metadata.csv` |
+| **2** | [`src/development_atlas.py`](src/development_atlas.py) | 12-stage donor-aware, tissue-stratified normal B-cell development profiler | `bcell_development_atlas_summary.csv`, `04_bcell_development_atlas.png` |
+| **3** | [`src/disease_analysis.py`](src/disease_analysis.py) | Stratified `LBCL`, `MCL`, and `R/R B-ALL` (B-cell precursor ALL) analyzers | `disease_expression_summary.csv`, `05_disease_target_profiles.png` |
+| **4** | [`src/target_discovery.py`](src/target_discovery.py) | 10-dimension non-composite CAR-T surface target evaluation matrix | `target_discovery_evidence_matrix.csv`/`.json`, `06_target_discovery_matrix.png` |
+| **5** | [`src/coexpression.py`](src/coexpression.py) | Donor-aware single-cell pairwise & multi-target co-expression analysis | `coexpression_summary.csv`, `07_target_coexpression_combinations.png` |
+| **6** | [`src/antigen_escape.py`](src/antigen_escape.py) | Transcript ORF integrity (`genoqc.py`) & `pre_treatment` vs. `relapse` escape shifts | `antigen_escape_transcript_qc.csv`, `antigen_escape_treatment_shifts.csv`, `08_antigen_escape_analysis.png` |
+| **7** | [`src/safety_immunology.py`](src/safety_immunology.py) | GTEx/HPA/UniProt normal tissue safety, TME signatures & CAR-T engineering context | `safety_normal_tissue_profile.csv`, `immunology_tme_cart_context.csv`, `09_safety_and_tme_context.png` |
+| **8** | [`src/generate_report.py`](src/generate_report.py) | Legacy sequence QC (`--mode sequence_qc`) & integrated 8-section report (`--mode integrated`) | `results/reports/qc_report.md`, `results/reports/genoqc_cart_research_report.md` |
+
+```bash
+# Verify all 63 deterministic offline unit tests across Phases 1-8
+conda run -n bioinfo python -m unittest discover -s tests -v
+
+# Generate legacy sequence QC report (default)
+conda run -n bioinfo python src/generate_report.py --mode sequence_qc
+
+# Generate integrated 8-section CAR-T research report (strict mode, or add --non-strict)
+conda run -n bioinfo python src/generate_report.py --mode integrated
 ```
 
 ---
