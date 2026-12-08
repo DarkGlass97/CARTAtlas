@@ -1,0 +1,3 @@
+sequence_type,total_sequences,total_nucleotides_bp,min_length_bp,max_length_bp,mean_length_bp,median_length_bp,mean_GC_percentage,mean_AT_percentage,mean_N_percentage,mean_valid_nucleotide_percentage,secondary_N50_bp,secondary_L50_count
+mRNA,11,32023,1246,5858,2911.18,2156.0,50.85,49.15,0.0,100.0,3556,4
+CDS,11,13074,243,2814,1188.55,894.0,55.16,44.84,0.0,100.0,1671,3
