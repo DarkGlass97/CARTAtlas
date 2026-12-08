@@ -10,3 +10,5 @@ dependencies:
   - python-dotenv
   - pyyaml
   - pip
+  - pip:
+    - alphagenome>=0.9.0

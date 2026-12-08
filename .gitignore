@@ -22,5 +22,6 @@ data/raw/**/*.csv
 data/raw/**/*.tsv
 data/raw/**/*.gz
 data/raw/GSE*/
+data/raw/bcell_reference/
 !data/raw/ncbi_metadata.csv
 !data/raw/reference/*.csv

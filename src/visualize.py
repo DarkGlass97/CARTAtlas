@@ -836,7 +836,9 @@ def plot_disease_target_profiles(
         )
 
     if last_im is not None:
-        cbar = fig.colorbar(last_im, ax=axes.ravel().tolist(), fraction=0.025, pad=0.03)
+        fig.subplots_adjust(left=0.14, right=0.87, bottom=0.20, top=0.88)
+        cbar_ax = fig.add_axes([0.895, 0.25, 0.018, 0.54])
+        cbar = fig.colorbar(last_im, cax=cbar_ax)
         cbar.set_label("Donor-Level Mean RNA Expression", fontsize=9.5, fontweight="bold")
 
     fig_title = title or "Disease-Stratified CAR-T Surface Targets & Biology Markers (LBCL, MCL, R/R B-ALL)"
@@ -852,7 +854,6 @@ def plot_disease_target_profiles(
             fontsize=9.2,
             color="#555555",
         )
-    fig.subplots_adjust(bottom=0.20, top=0.88)
     fig.text(
         0.5,
         0.015,
@@ -1623,7 +1624,7 @@ def plot_safety_and_tme_context(
             pad=10,
         )
         cbar_a = fig.colorbar(im_a, ax=ax_a, fraction=0.035, pad=0.03)
-        cbar_a.set_label("Normal Tissue RNA: log10(TPM + 1)", fontsize=8.5, fontweight="bold")
+        cbar_a.set_label("Normal Tissue RNA: log10(TPM / nTPM / nCPM + 1)", fontsize=8.5, fontweight="bold")
 
     if has_tme:
         req_tme = {

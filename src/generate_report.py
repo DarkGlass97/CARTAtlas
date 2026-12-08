@@ -51,6 +51,10 @@ INTEGRATED_REQUIRED_TABLES: dict[str, str] = {
     "immunology_tme_cart_context": "immunology_tme_cart_context.csv",
 }
 
+INTEGRATED_OPTIONAL_TABLES: dict[str, str] = {
+    "antigen_escape_variant_impact": "antigen_escape_variant_impact_summary.csv",
+}
+
 INTEGRATED_EXPECTED_FIGURES: dict[str, str] = {
     "fig04_atlas": "04_bcell_development_atlas.png",
     "fig05_disease": "05_disease_target_profiles.png",
@@ -363,6 +367,10 @@ def _load_integrated_artifacts(
             f"in '{tables_dir}': {missing_artifacts}."
         )
 
+    for opt_key, opt_filename in INTEGRATED_OPTIONAL_TABLES.items():
+        opt_path = tables_dir / opt_filename
+        loaded[opt_key] = pd.read_csv(opt_path) if opt_path.exists() else None
+
     provenance_records: dict[str, dict[str, Any]] = {}
     if tables_dir.exists():
         for prov_file in sorted(tables_dir.glob("*_provenance.json")):
@@ -593,7 +601,8 @@ def build_integrated_report_content(
     # Section 6: Antigen Escape & Transcript Integrity
     esc_qc_df = tables.get("antigen_escape_transcript_qc")
     esc_shifts_df = tables.get("antigen_escape_treatment_shifts")
-    if esc_qc_df is None and esc_shifts_df is None:
+    esc_var_df = tables.get("antigen_escape_variant_impact")
+    if esc_qc_df is None and esc_shifts_df is None and esc_var_df is None:
         sec6_body = (
             f"Status: `{ARTIFACT_NOT_YET_GENERATED}` (`{INTEGRATED_REQUIRED_TABLES['antigen_escape_transcript_qc']}`, "
             f"`{INTEGRATED_REQUIRED_TABLES['antigen_escape_treatment_shifts']}`).\n\n"
@@ -641,6 +650,57 @@ def build_integrated_report_content(
             )
         else:
             parts_6.append(f"**6.2 Pre-Treatment vs. Relapse Shifts:** `{ARTIFACT_NOT_YET_GENERATED}`")
+
+        if esc_var_df is not None:
+            var_cols = [
+                c
+                for c in (
+                    "target_symbol",
+                    "uniprot_id",
+                    "total_scored_variants",
+                    "frac_likely_pathogenic",
+                    "median_am_score",
+                    "p90_am_score",
+                    "extracellular_frac_likely_pathogenic",
+                    "genomic_interval_hg38",
+                    "avi_status",
+                    "avi_variants_scored",
+                    "avi_splice_max_phred",
+                    "avi_regulatory_max_phred",
+                    "avi_top_modality",
+                    "avi_top_variant",
+                    "evidence_classification",
+                )
+                if c in esc_var_df.columns
+            ]
+            var_disp = esc_var_df[var_cols]
+            focus_links = []
+            for sym in ("CD19", "CD22", "MS4A1"):
+                sub_v = esc_var_df[esc_var_df["target_symbol"] == sym]
+                if sub_v.empty:
+                    continue
+                row_v = sub_v.iloc[0]
+                if "atlas_locus_url" in esc_var_df.columns and pd.notna(row_v.get("atlas_locus_url")) and str(row_v.get("atlas_locus_url")).strip():
+                    url_v = str(row_v["atlas_locus_url"]).strip()
+                    interval_v = str(row_v.get("genomic_interval_hg38", sym))
+                    focus_links.append(f"[{sym} locus ({interval_v})]({url_v})")
+                if "avi_top_variant" in esc_var_df.columns and pd.notna(row_v.get("avi_top_variant")) and str(row_v.get("avi_top_variant")).strip():
+                    top_var = str(row_v["avi_top_variant"]).strip()
+                    var_url = f"https://deepmind.google.com/science/alphagenome/atlas?q={top_var}&m=variant"
+                    focus_links.append(f"[{sym} top AVI ({top_var})]({var_url})")
+            link_line = (
+                f"\n- **AlphaGenome Atlas Links (Primary Focus):** {' | '.join(focus_links)}"
+                if focus_links
+                else ""
+            )
+            parts_6.append(
+                "**6.3 Predicted In Silico Variant Impact (AlphaMissense & AlphaGenome AVI):**\n"
+                "All scores below are classified strictly as `predicted_in_silico_variant_impact` "
+                "(separate from `experimentally_demonstrated_escape`). "
+                "Mandatory caveat: `in_silico_missense_or_avi_prediction_does_not_prove_car_epitope_loss`.\n\n"
+                + _format_df_for_markdown(var_disp, max_rows=15)
+                + link_line
+            )
 
         parts_6.append(
             _figure_line(figures.get("fig08_antigen_escape"), "Figure 8", INTEGRATED_EXPECTED_FIGURES["fig08_antigen_escape"])
@@ -872,7 +932,10 @@ def generate_integrated_research_report(
         )
         existing_inputs = [
             t_dir / fname
-            for fname in INTEGRATED_REQUIRED_TABLES.values()
+            for fname in (
+                list(INTEGRATED_REQUIRED_TABLES.values())
+                + list(INTEGRATED_OPTIONAL_TABLES.values())
+            )
             if (t_dir / fname).exists()
         ]
         cfg_root = Path(config_dir) if config_dir is not None else PROJECT_ROOT / "config"

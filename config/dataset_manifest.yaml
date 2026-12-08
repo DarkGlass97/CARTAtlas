@@ -149,3 +149,84 @@ reference_atlases:
       - granulocytes_neutrophils
       - activated_t_cells
       - vascular_endothelium
+  NORMAL_TISSUE_RNA_COMBINED:
+    source_name: "GTEx v10 + Human Protein Atlas v24 (Consensus/Immune/Single-Cell) + DICE DB (Activated CD4/CD8 T cells)"
+    source_urls:
+      - "https://gtexportal.org/home/documentationPage#gtexApi"
+      - "https://www.proteinatlas.org/download/tsv/rna_tissue_consensus.tsv.zip"
+      - "https://www.proteinatlas.org/download/tsv/rna_immune_cell.tsv.zip"
+      - "https://www.proteinatlas.org/download/tsv/rna_single_cell_type.tsv.zip"
+      - "https://dice-database.org/download/mean_tpm_merged.csv"
+    local_path: "data/raw/reference/normal_tissue_rna_gtex_hpa.csv"
+    download_date: "2026-12-08"
+    organism: "Homo sapiens"
+    target_coverage: "153 of 154 target-tissue pairs across 11 surface targets x 14 critical normal tissues"
+    mapped_compartments:
+      - "9 GTEx v10 vital/hematopoietic tissues (TPM): brain_cortex, heart_left_ventricle, lung, liver, kidney_cortex, pancreas, colon_transverse, whole_blood, spleen"
+      - "HPA v24 consensus RNA (nTPM): bone_marrow ('bone marrow'), lymph_node ('lymph node')"
+      - "HPA v24 immune cell RNA (nTPM): granulocytes_neutrophils ('neutrophil')"
+      - "HPA v24 single-cell type RNA (nCPM): vascular_endothelium ('vascular endothelial cells')"
+      - "DICE DB activated T-cell RNA (TPM): activated_t_cells = max('T cell, CD4, naive [activated]', 'T cell, CD8, naive [activated]')"
+    unsampled_pairs_left_unmapped:
+      - "CD24 x activated_t_cells (ENSG00000272398 absent in DICE GENCODE v19 reference; ENSG00000185275 verified via Ensembl to be CD24P4 pseudogene and intentionally excluded)"
+  JARDINE_2021_FETAL_BM_ATLAS:
+    source_name: "Jardine et al., Nature 2021 - Human Fetal Bone Marrow (CITE-seq) via CELLxGENE"
+    source_url: "https://datasets.cellxgene.cziscience.com/7b278368-e146-4811-bc55-b2b022586de3.h5ad"
+    local_raw_path: "data/raw/bcell_reference/jardine2021_fetal_bm_citeseq.h5ad"
+    combined_processed_path: "data/processed/bcell_development_reference_combined.h5ad"
+    download_date: "2026-12-08"
+    organism: "Homo sapiens"
+    selected_cells: 3507
+    stage_mapping:
+      Pro-B: "cell.labels == 'pro B progenitor' (366 cells)"
+      Immature B: "cell.labels == 'immature B cell' (403 cells)"
+      Mature Naive B: "cell.labels == 'naive B cell' (249 cells)"
+      excluded_coarse_or_pre_pro:
+        - "unassigned_coarse_pre_B_progenitor ('pre B progenitor', 2241 cells; unsplit Pre-BI/Pre-BII left unmapped)"
+        - "unassigned_pre_pro_B_progenitor ('pre pro B progenitor', 248 cells)"
+    unsampled_canonical_stages:
+      - Pre-BI
+      - Large Pre-BII
+      - Small Pre-BII
+      - Transitional B
+  KING_2021_TONSIL_BCELL_ATLAS:
+    source_name: "King et al., Sci. Immunol. 2021 - Human Tonsil B Cells scRNA-seq via CELLxGENE"
+    source_url: "https://datasets.cellxgene.cziscience.com/c0353db0-5c9d-4867-a1ee-1cd7079cf59c.h5ad"
+    local_raw_path: "data/raw/bcell_reference/king2021_tonsil_bcells.h5ad"
+    combined_processed_path: "data/processed/bcell_development_reference_combined.h5ad"
+    download_date: "2026-12-08"
+    organism: "Homo sapiens"
+    selected_cells: 25728
+    donors: 7
+    stage_mapping:
+      Mature Naive B: "author_cell_type == 'Naive' (6397 cells)"
+      Activated B: "author_cell_type == 'Activated' (1143 cells)"
+      Germinal Center B: "author_cell_type in {GC, DZ GC, LZ GC, Cycling, FCRL2/3high GC} (12584 cells)"
+      Memory B: "author_cell_type in {MBC, MBC FCRL4+} (3232 cells)"
+      Plasmablast: "author_cell_type == 'Plasmablast' (1584 cells)"
+      excluded_boundary_stages:
+        - "unassigned_preGC ('preGC', 599 cells)"
+        - "unassigned_prePB ('prePB', 189 cells)"
+    missing_stage_marker: "IGLL1 absent in King 2021 filtered 19517-gene matrix (all 11 surface targets and 4 diagnostic controls present across all 3 atlases)"
+  ALPHAMISSENSE_SURFACE_TARGETS:
+    source_name: "AlphaMissense via EBI AlphaFold Protein Structure Database API (per-protein amino-acid substitution tables)"
+    source_url: "https://alphafold.ebi.ac.uk/api/prediction/{uniprot_id}"
+    local_path: "data/raw/reference/alphamissense_surface_targets.csv"
+    genome_build: "GRCh38"
+    download_date: "2026-12-08"
+    organism: "Homo sapiens"
+    target_coverage: "All 11 human CAR-T surface targets (P15391, P11836, P20273, P40259, P11049, Q96RJ3, P21854, Q01973, P25942, P28907, P25063)"
+    evidence_classification: "predicted_in_silico_variant_impact"
+    provenance_notes: "Retrieved as compact gene-filtered per-UniProt substitution tables (<1.6 MB total; no multi-GB proteome archive downloaded). Scores reflect in silico missense pathogenicity predictions and do not prove clinical CAR epitope loss."
+  ALPHAGENOME_AVI_SURFACE_TARGETS:
+    source_name: "Google DeepMind AlphaGenome SDK (v2.1.0) & Atlas AVI API + Ensembl GRCh38 Gene Intervals"
+    source_url: "https://deepmind.google.com/science/alphagenome/atlas"
+    ensembl_lookup_url: "https://rest.ensembl.org/lookup/symbol/homo_sapiens/{gene_symbol}?expand=1"
+    local_path: "data/raw/reference/alphagenome_avi_surface_targets.csv"
+    genome_build: "GRCh38"
+    download_date: "2026-12-08"
+    organism: "Homo sapiens"
+    target_coverage: "All 11 human CAR-T surface targets scored live across 33,000 SNVs (3,000 SNVs/target across 500 bp TSS/promoter + 500 bp canonical splice-junction windows), with primary focus on CD19, CD22, and MS4A1"
+    dna_client_live_verification: "CD19 chr16:28927461-28943845 (v1:CL:0000236 human B cell) -> RNA_SEQ (16384, 4), SPLICE_SITES (16384, 4)"
+    evidence_classification: "predicted_in_silico_variant_impact"
+    provenance_notes: "Live authenticated AlphaGenome API & Atlas AVI queries executed via ALPHAGENOME_API_KEY (secret redacted); scores represent predicted molecular/splicing/regulatory variant impacts and do not prove clinical CAR epitope loss."

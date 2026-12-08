@@ -1,6 +1,7 @@
 """Antigen escape, isoform ORF integrity, and treatment-shift analyzer for GenoQC."""
 
 import argparse
+import os
 from pathlib import Path
 import sys
 from typing import Any, Sequence
@@ -8,6 +9,7 @@ from typing import Any, Sequence
 from Bio import SeqIO
 from Bio.Seq import Seq
 from Bio.SeqRecord import SeqRecord
+from dotenv import load_dotenv
 import numpy as np
 import pandas as pd
 from scipy import stats
@@ -42,12 +44,25 @@ DEFAULT_TABLES_DIR = PROJECT_ROOT / "results" / "tables"
 DEFAULT_FIGURES_DIR = PROJECT_ROOT / "results" / "figures"
 DEFAULT_TRANSCRIPT_QC_FILENAME = "antigen_escape_transcript_qc.csv"
 DEFAULT_TREATMENT_SHIFTS_FILENAME = "antigen_escape_treatment_shifts.csv"
+DEFAULT_VARIANT_IMPACT_FILENAME = "antigen_escape_variant_impact_summary.csv"
 DEFAULT_PROVENANCE_FILENAME = "antigen_escape_provenance.json"
 DEFAULT_FIGURE_FILENAME = "08_antigen_escape_analysis.png"
 
 ANTIGEN_ESCAPE_CAVEATS = (
     "rna_isoform_detection_does_not_prove_surface_epitope_loss",
     "predicted_orf_truncation_requires_protein_level_evidence",
+)
+
+VARIANT_IMPACT_EVIDENCE_CLASSIFICATION = "predicted_in_silico_variant_impact"
+VARIANT_IMPACT_CAVEAT = "in_silico_missense_or_avi_prediction_does_not_prove_car_epitope_loss"
+ALLOWED_AVI_STATUSES = (
+    "scored",
+    "unavailable_pending_api_key",
+    "not_covered_in_public_release",
+)
+ALLOWED_AM_STATUSES = (
+    "scored",
+    "not_covered_in_public_release",
 )
 
 ALLOWED_EVIDENCE_CLASSIFICATIONS = (
@@ -681,10 +696,210 @@ def analyze_treatment_escape_shifts(
     }
 
 
+def _load_optional_reference_df(
+    path: Path | str | None,
+    df: pd.DataFrame | None,
+    label: str,
+) -> pd.DataFrame | None:
+    if df is not None:
+        return df.copy()
+    if path is not None:
+        p = Path(path)
+        if not p.exists():
+            raise FileNotFoundError(f"{label} file not found: {p}")
+        return pd.read_csv(p)
+    return None
+
+
+def _has_finite_value(val: Any) -> bool:
+    if val is None or pd.isna(val):
+        return False
+    if isinstance(val, str) and not val.strip():
+        return False
+    return True
+
+
+def get_alphagenome_api_key(*, load_env: bool = True) -> str | None:
+    """
+    Resolve an optional AlphaGenome API key from environment variables (.env loaded if present),
+    supporting both 'ALPHAGENOME_API_KEY' and 'ALPHA_GENOME_API_KEY'. Never logs or returns placeholders.
+    """
+    if load_env:
+        env_path = PROJECT_ROOT / ".env"
+        if env_path.exists():
+            load_dotenv(env_path, override=False)
+    key = os.environ.get("ALPHAGENOME_API_KEY") or os.environ.get("ALPHA_GENOME_API_KEY") or ""
+    cleaned = key.strip()
+    return cleaned if cleaned else None
+
+
+def summarize_variant_impact_references(
+    *,
+    alphamissense_path: Path | str | None = None,
+    alphagenome_avi_path: Path | str | None = None,
+    alphamissense_df: pd.DataFrame | None = None,
+    alphagenome_avi_df: pd.DataFrame | None = None,
+    disease: str | None = None,
+    config_dir: Path | str | None = None,
+    api_key_configured: bool | None = None,
+) -> pd.DataFrame:
+    """
+    Integrate gene-filtered AlphaMissense (missense structural pathogenicity) and AlphaGenome Atlas / AVI
+    (splicing/regulatory impact) reference summaries under strict epistemic separation.
+
+    All outputs are classified strictly as 'predicted_in_silico_variant_impact' (never
+    'experimentally_demonstrated_escape') with mandatory epitope-loss caveats.
+    """
+    am_df = _load_optional_reference_df(alphamissense_path, alphamissense_df, "AlphaMissense CSV")
+    avi_df = _load_optional_reference_df(alphagenome_avi_path, alphagenome_avi_df, "AlphaGenome AVI CSV")
+    if am_df is None and avi_df is None:
+        raise ValueError(
+            "Provide at least one of alphamissense_path/df or alphagenome_avi_path/df."
+        )
+
+    key_present = (
+        get_alphagenome_api_key(load_env=True) is not None
+        if api_key_configured is None
+        else bool(api_key_configured)
+    )
+
+    am_by_sym: dict[str, dict[str, Any]] = {}
+    if am_df is not None:
+        if "target_symbol" not in am_df.columns:
+            raise ValueError("AlphaMissense table missing required column 'target_symbol'.")
+        for _, row in am_df.iterrows():
+            sym_raw = row.get("target_symbol")
+            if not _has_finite_value(sym_raw):
+                raise ValueError("AlphaMissense table contains row with missing/empty 'target_symbol'.")
+            sym = str(sym_raw).strip()
+            validate_cart_target_candidate(sym, disease=disease, config_dir=config_dir)
+            row_ev = str(row.get("evidence_classification", "") or "").strip()
+            if row_ev == "experimentally_demonstrated_escape":
+                raise ValueError(
+                    f"AlphaMissense row for '{sym}' illegally claims 'experimentally_demonstrated_escape'."
+                )
+            am_status = str(
+                row.get("alphamissense_status")
+                or ("scored" if _has_finite_value(row.get("total_scored_variants")) else "not_covered_in_public_release")
+            ).strip()
+            if am_status not in ALLOWED_AM_STATUSES:
+                raise ValueError(
+                    f"Unsupported alphamissense_status '{am_status}' for '{sym}'; allowed: {ALLOWED_AM_STATUSES}."
+                )
+            if am_status == "not_covered_in_public_release" and (
+                _has_finite_value(row.get("median_am_score"))
+                or _has_finite_value(row.get("frac_likely_pathogenic"))
+            ):
+                raise ValueError(
+                    f"AlphaMissense row for '{sym}' has status '{am_status}' but numeric scores are present."
+                )
+            row_dict = row.to_dict()
+            row_dict["alphamissense_status"] = am_status
+            am_by_sym[sym] = row_dict
+
+    avi_by_sym: dict[str, dict[str, Any]] = {}
+    if avi_df is not None:
+        if "target_symbol" not in avi_df.columns:
+            raise ValueError("AlphaGenome AVI table missing required column 'target_symbol'.")
+        for _, row in avi_df.iterrows():
+            sym_raw = row.get("target_symbol")
+            if not _has_finite_value(sym_raw):
+                raise ValueError("AlphaGenome AVI table contains row with missing/empty 'target_symbol'.")
+            sym = str(sym_raw).strip()
+            validate_cart_target_candidate(sym, disease=disease, config_dir=config_dir)
+            row_ev = str(row.get("evidence_classification", "") or "").strip()
+            if row_ev == "experimentally_demonstrated_escape":
+                raise ValueError(
+                    f"AlphaGenome AVI row for '{sym}' illegally claims 'experimentally_demonstrated_escape'."
+                )
+            default_avi = "unavailable_pending_api_key" if not key_present else "not_covered_in_public_release"
+            avi_status = str(row.get("avi_status") or default_avi).strip()
+            if avi_status not in ALLOWED_AVI_STATUSES:
+                raise ValueError(
+                    f"Unsupported avi_status '{avi_status}' for '{sym}'; allowed: {ALLOWED_AVI_STATUSES}."
+                )
+            if avi_status != "scored":
+                for num_col in ("avi_variants_scored", "avi_splice_max_phred", "avi_regulatory_max_phred"):
+                    if _has_finite_value(row.get(num_col)):
+                        raise ValueError(
+                            f"AlphaGenome AVI row for '{sym}' has status '{avi_status}' yet '{num_col}' "
+                            "is populated; refusing potentially fabricated AVI scores."
+                        )
+            row_dict = row.to_dict()
+            row_dict["avi_status"] = avi_status
+            avi_by_sym[sym] = row_dict
+
+    all_present = set(am_by_sym) | set(avi_by_sym)
+    panel_order = [
+        item["gene_symbol"]
+        for item in get_primary_reference_targets(config_dir=config_dir)
+        + get_alternative_surface_candidates(disease=disease, config_dir=config_dir)
+    ]
+    ordered_syms = [s for s in panel_order if s in all_present]
+    for s in sorted(all_present):
+        if s not in ordered_syms:
+            ordered_syms.append(s)
+
+    caveats_joined = ";".join((*ANTIGEN_ESCAPE_CAVEATS, VARIANT_IMPACT_CAVEAT))
+    summary_rows: list[dict[str, Any]] = []
+    for sym in ordered_syms:
+        panel_entry = validate_cart_target_candidate(sym, disease=disease, config_dir=config_dir)
+        am_r = am_by_sym.get(sym, {})
+        avi_r = avi_by_sym.get(sym, {})
+        default_avi_status = "unavailable_pending_api_key" if not key_present else "not_covered_in_public_release"
+
+        summary_rows.append(
+            {
+                "target_symbol": sym,
+                "uniprot_id": am_r.get("uniprot_id") or panel_entry.get("uniprot_id", ""),
+                "ensembl_gene_id": avi_r.get("ensembl_gene_id", ""),
+                "mane_select_transcript": avi_r.get("mane_select_transcript", ""),
+                "genome_build": avi_r.get("genome_build") or am_r.get("genome_build") or "GRCh38",
+                "genomic_interval_hg38": avi_r.get("genomic_interval_hg38", ""),
+                "exon_count": avi_r.get("exon_count", np.nan),
+                "alphamissense_status": am_r.get("alphamissense_status", "not_covered_in_public_release"),
+                "protein_length_aa": am_r.get("protein_length_aa", np.nan),
+                "total_scored_variants": am_r.get("total_scored_variants", np.nan),
+                "n_likely_pathogenic": am_r.get("n_likely_pathogenic", np.nan),
+                "n_ambiguous": am_r.get("n_ambiguous", np.nan),
+                "n_likely_benign": am_r.get("n_likely_benign", np.nan),
+                "frac_likely_pathogenic": am_r.get("frac_likely_pathogenic", np.nan),
+                "frac_ambiguous": am_r.get("frac_ambiguous", np.nan),
+                "frac_likely_benign": am_r.get("frac_likely_benign", np.nan),
+                "median_am_score": am_r.get("median_am_score", np.nan),
+                "p90_am_score": am_r.get("p90_am_score", np.nan),
+                "extracellular_domain_aa_range": am_r.get("extracellular_domain_aa_range", ""),
+                "extracellular_scored_variants": am_r.get("extracellular_scored_variants", np.nan),
+                "extracellular_frac_likely_pathogenic": am_r.get("extracellular_frac_likely_pathogenic", np.nan),
+                "extracellular_median_am_score": am_r.get("extracellular_median_am_score", np.nan),
+                "top_extracellular_hotspots": am_r.get("top_extracellular_hotspots", ""),
+                "focus_tier": avi_r.get("focus_tier", ""),
+                "splice_and_regulatory_focus_note": avi_r.get("splice_and_regulatory_focus_note", ""),
+                "avi_status": avi_r.get("avi_status", default_avi_status),
+                "alphagenome_api_key_configured": key_present,
+                "api_key_required": bool(avi_r.get("api_key_required", True)),
+                "avi_variants_scored": avi_r.get("avi_variants_scored", np.nan),
+                "avi_splice_max_phred": avi_r.get("avi_splice_max_phred", np.nan),
+                "avi_regulatory_max_phred": avi_r.get("avi_regulatory_max_phred", np.nan),
+                "avi_top_modality": avi_r.get("avi_top_modality", ""),
+                "avi_top_variant": avi_r.get("avi_top_variant", ""),
+                "atlas_locus_url": avi_r.get("atlas_locus_url", ""),
+                "atlas_top_variant_url": avi_r.get("atlas_top_variant_url", ""),
+                "evidence_classification": VARIANT_IMPACT_EVIDENCE_CLASSIFICATION,
+                "is_experimentally_demonstrated_escape": False,
+                "protein_validation_required": True,
+                "caveat_flags": caveats_joined,
+            }
+        )
+
+    return pd.DataFrame(summary_rows)
+
+
 def save_antigen_escape_outputs(
     *,
     transcript_qc_df: pd.DataFrame | None = None,
     treatment_shifts_result: dict[str, Any] | None = None,
+    variant_impact_df: pd.DataFrame | None = None,
     output_tables_dir: Path | str = DEFAULT_TABLES_DIR,
     provenance_path: Path | str | None = None,
     dataset_accessions: Sequence[str] | None = None,
@@ -693,14 +908,17 @@ def save_antigen_escape_outputs(
     figure_path: Path | str | None = None,
     config_dir: Path | str | None = None,
 ) -> dict[str, Any]:
-    """Write antigen escape CSVs, provenance JSON, and optional Figure 8 PNG."""
-    if transcript_qc_df is None and treatment_shifts_result is None:
-        raise ValueError("Provide transcript_qc_df and/or treatment_shifts_result to save outputs.")
+    """Write antigen escape CSVs, variant-impact summary CSV, provenance JSON, and optional Figure 8 PNG."""
+    if transcript_qc_df is None and treatment_shifts_result is None and variant_impact_df is None:
+        raise ValueError(
+            "Provide transcript_qc_df, treatment_shifts_result, and/or variant_impact_df to save outputs."
+        )
 
     tables_dir = Path(output_tables_dir)
     tables_dir.mkdir(parents=True, exist_ok=True)
     qc_path: Path | None = None
     shifts_path: Path | None = None
+    variant_impact_path: Path | None = None
 
     if transcript_qc_df is not None:
         qc_path = tables_dir / DEFAULT_TRANSCRIPT_QC_FILENAME
@@ -712,6 +930,10 @@ def save_antigen_escape_outputs(
         shifts_path = tables_dir / DEFAULT_TREATMENT_SHIFTS_FILENAME
         shifts_df.to_csv(shifts_path, index=False)
 
+    if variant_impact_df is not None:
+        variant_impact_path = tables_dir / DEFAULT_VARIANT_IMPACT_FILENAME
+        variant_impact_df.to_csv(variant_impact_path, index=False)
+
     prov_out = Path(provenance_path) if provenance_path is not None else tables_dir / DEFAULT_PROVENANCE_FILENAME
     cfg_dir = Path(config_dir) if config_dir is not None else DEFAULT_CONFIG_DIR
     accessions = list(dataset_accessions or [])
@@ -719,6 +941,10 @@ def save_antigen_escape_outputs(
         acc = treatment_shifts_result.get("dataset_accession")
         if acc and acc not in accessions:
             accessions.append(acc)
+
+    disclaimers = list(ANTIGEN_ESCAPE_CAVEATS)
+    if variant_impact_df is not None:
+        disclaimers.append(VARIANT_IMPACT_CAVEAT)
 
     prov_record = record_analysis_provenance(
         analysis_name="antigen_escape_and_transcript_integrity",
@@ -731,12 +957,14 @@ def save_antigen_escape_outputs(
         parameters={
             "has_transcript_qc": transcript_qc_df is not None,
             "has_treatment_shifts": treatment_shifts_result is not None,
+            "has_variant_impact": variant_impact_df is not None,
         },
         datasets=accessions,
-        disclaimers=list(ANTIGEN_ESCAPE_CAVEATS),
+        disclaimers=disclaimers,
         extra_metadata={
             "transcript_qc_csv": str(qc_path) if qc_path else None,
             "treatment_shifts_csv": str(shifts_path) if shifts_path else None,
+            "variant_impact_csv": str(variant_impact_path) if variant_impact_path else None,
             "lineage_plasticity_summary": (
                 treatment_shifts_result.get("lineage_plasticity_summary")
                 if treatment_shifts_result is not None
@@ -763,6 +991,7 @@ def save_antigen_escape_outputs(
     return {
         "transcript_qc_path": qc_path,
         "treatment_shifts_path": shifts_path,
+        "variant_impact_path": variant_impact_path,
         "provenance_path": prov_out,
         "provenance_record": prov_record,
         "figure_path": rendered_figure,
@@ -772,11 +1001,26 @@ def save_antigen_escape_outputs(
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     """Parse CLI arguments for Phase 6 antigen escape and transcript integrity analysis."""
     parser = argparse.ArgumentParser(
-        description="Analyze transcript CDS integrity and pre- vs. post-treatment antigen escape shifts."
+        description="Analyze transcript CDS integrity, variant impact references, and pre- vs. post-treatment antigen escape shifts."
     )
     parser.add_argument("--canonical-fasta", default=None, help="Canonical reference CDS FASTA file.")
     parser.add_argument("--variant-fasta", default=None, help="Variant/isoform CDS FASTA file.")
     parser.add_argument("--target-symbol", default=None, help="Target gene symbol for FASTA variant QC.")
+    parser.add_argument(
+        "--transcript-qc-csv",
+        default=None,
+        help="Optional precomputed transcript QC CSV (used when --canonical-fasta is not provided).",
+    )
+    parser.add_argument(
+        "--alphamissense-csv",
+        default=None,
+        help="Optional gene-filtered AlphaMissense reference CSV.",
+    )
+    parser.add_argument(
+        "--alphagenome-avi-csv",
+        default=None,
+        help="Optional gene-filtered AlphaGenome Atlas / AVI reference CSV.",
+    )
     parser.add_argument(
         "--disease",
         choices=["LBCL", "MCL", "R/R B-ALL"],
@@ -806,6 +1050,7 @@ def main(argv: list[str] | None = None) -> None:
     input_files: list[str] = []
     qc_df: pd.DataFrame | None = None
     shifts_res: dict[str, Any] | None = None
+    variant_impact_df: pd.DataFrame | None = None
 
     if args.canonical_fasta or args.variant_fasta:
         if not (args.canonical_fasta and args.variant_fasta and args.target_symbol):
@@ -819,6 +1064,12 @@ def main(argv: list[str] | None = None) -> None:
             target_symbol=args.target_symbol,
             disease=args.disease,
         )
+    elif args.transcript_qc_csv:
+        qc_csv_path = Path(args.transcript_qc_csv)
+        if not qc_csv_path.exists():
+            raise FileNotFoundError(f"Transcript QC CSV not found: {qc_csv_path}")
+        input_files.append(str(qc_csv_path))
+        qc_df = pd.read_csv(qc_csv_path)
 
     if args.h5ad:
         if not (args.disease and args.dataset_accession):
@@ -833,9 +1084,21 @@ def main(argv: list[str] | None = None) -> None:
             require_manifest=True,
         )
 
+    if args.alphamissense_csv or args.alphagenome_avi_csv:
+        if args.alphamissense_csv:
+            input_files.append(args.alphamissense_csv)
+        if args.alphagenome_avi_csv:
+            input_files.append(args.alphagenome_avi_csv)
+        variant_impact_df = summarize_variant_impact_references(
+            alphamissense_path=args.alphamissense_csv,
+            alphagenome_avi_path=args.alphagenome_avi_csv,
+            disease=args.disease,
+        )
+
     saved = save_antigen_escape_outputs(
         transcript_qc_df=qc_df,
         treatment_shifts_result=shifts_res,
+        variant_impact_df=variant_impact_df,
         output_tables_dir=args.output_tables_dir,
         input_files=input_files,
         generate_figure=args.generate_figure,
@@ -845,6 +1108,8 @@ def main(argv: list[str] | None = None) -> None:
         print(f"[OK] Transcript QC saved: {saved['transcript_qc_path']}")
     if saved["treatment_shifts_path"]:
         print(f"[OK] Treatment shifts saved: {saved['treatment_shifts_path']}")
+    if saved["variant_impact_path"]:
+        print(f"[OK] Variant impact summary saved: {saved['variant_impact_path']}")
     print(f"[OK] Antigen escape provenance saved: {saved['provenance_path']}")
     if saved["figure_path"]:
         print(f"[OK] Antigen escape figure saved: {saved['figure_path']}")

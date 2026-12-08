@@ -126,8 +126,8 @@ conda env create -f environment.yml
 conda activate genoqc
 ```
 
-### 3. Configure NCBI Entrez Credentials
-Copy `.env.example` to `.env` and enter your email address (and optional NCBI API key):
+### 3. Configure NCBI Entrez & Optional AlphaGenome Credentials
+Copy `.env.example` to `.env` and enter your email address (plus optional NCBI and AlphaGenome API keys):
 ```bash
 cp .env.example .env
 ```
@@ -135,7 +135,10 @@ Example `.env`:
 ```env
 NCBI_EMAIL=your_email@example.com
 NCBI_API_KEY=your_optional_ncbi_api_key
+# Optional: AlphaGenome Atlas API key for live in silico AVI scoring
+ALPHAGENOME_API_KEY=
 ```
+Note: If `ALPHAGENOME_API_KEY` is unconfigured, GenoQC gracefully records AlphaGenome AVI numeric fields as `"unavailable_pending_api_key"` rather than inventing scores, while keeping gene-filtered AlphaMissense reference summaries active.
 
 ### 4. Run the Pipeline
 Execute each module sequentially from the project root:
@@ -270,13 +273,17 @@ Phase 6 integrates [`src/genoqc.py`](src/genoqc.py) sequence QC with isoform ORF
 * **[`src/antigen_escape.py`](src/antigen_escape.py):**
   * **Transcript & CDS Integrity:** Strictly validates RefSeq/Ensembl accessions (`NM_`, `XM_`, `NR_`, `ENST`, `NP_`, `XP_`, `ENSP`), reuses `analyze_single_sequence()` from `src/genoqc.py`, detects premature stop codons (PTC), frameshifts, and `delta_aa` truncations, and classifies every variant strictly as `"experimentally_demonstrated_escape"` (requiring citation), `"predicted_structural_or_orf_impact"`, or `"transcript_isoform_observed_unverified"`.
   * **Relapse Shifts & Lineage Plasticity:** Quantifies donor-aware `pre_treatment` vs. `relapse` changes across primary targets, alternative candidates, and B-cell identity regulators (`PAX5`, `EBF1`, `TCF3`, `IKZF1`), flagging coordinated downregulation as `"suspected_lineage_plasticity_signature"` requiring orthogonal confirmation.
-  * **Outputs & Provenance:** Saves [`results/tables/antigen_escape_transcript_qc.csv`](results/tables/antigen_escape_transcript_qc.csv), [`results/tables/antigen_escape_treatment_shifts.csv`](results/tables/antigen_escape_treatment_shifts.csv), and provenance JSON via `src/provenance.py` with explicit caveats (`rna_isoform_detection_does_not_prove_surface_epitope_loss`, `predicted_orf_truncation_requires_protein_level_evidence`).
+  * **AlphaMissense & AlphaGenome Atlas / AVI Reference Layer (`summarize_variant_impact_references`):** Integrates compact gene-filtered reference summaries from [`data/raw/reference/alphamissense_surface_targets.csv`](data/raw/reference/alphamissense_surface_targets.csv) (missense pathogenicity fractions, median/90th-percentile scores, extracellular domain hotspots) and [`data/raw/reference/alphagenome_avi_surface_targets.csv`](data/raw/reference/alphagenome_avi_surface_targets.csv) (GRCh38 genomic intervals and splice/regulatory AVI focus, gracefully recording `"unavailable_pending_api_key"` when `ALPHAGENOME_API_KEY` is absent). All metrics are tagged strictly as `"predicted_in_silico_variant_impact"` (completely separate from `"experimentally_demonstrated_escape"`) with caveat `in_silico_missense_or_avi_prediction_does_not_prove_car_epitope_loss`.
+  * **Outputs & Provenance:** Saves [`results/tables/antigen_escape_transcript_qc.csv`](results/tables/antigen_escape_transcript_qc.csv), [`results/tables/antigen_escape_treatment_shifts.csv`](results/tables/antigen_escape_treatment_shifts.csv), [`results/tables/antigen_escape_variant_impact_summary.csv`](results/tables/antigen_escape_variant_impact_summary.csv), and provenance JSON via `src/provenance.py` with explicit caveats (`rna_isoform_detection_does_not_prove_surface_epitope_loss`, `predicted_orf_truncation_requires_protein_level_evidence`, `in_silico_missense_or_avi_prediction_does_not_prove_car_epitope_loss`).
   * **CLI Usage:**
     ```bash
     conda run -n bioinfo python src/antigen_escape.py \
-      --canonical-fasta data/raw/CD19_cds_raw.fasta \
-      --variant-fasta path/to/cd19_variants.fasta \
-      --target-symbol CD19 \
+      --transcript-qc-csv results/tables/antigen_escape_transcript_qc.csv \
+      --disease "R/R B-ALL" \
+      --h5ad path/to/ball.h5ad \
+      --dataset-accession GSE130116 \
+      --alphamissense-csv data/raw/reference/alphamissense_surface_targets.csv \
+      --alphagenome-avi-csv data/raw/reference/alphagenome_avi_surface_targets.csv \
       --generate-figure
     ```
 * **Visualization ([`src/visualize.py`](src/visualize.py)):** Adds `plot_antigen_escape_profiles()` rendering two-panel [`results/figures/08_antigen_escape_analysis.png`](results/figures/08_antigen_escape_analysis.png) (Panel A: CDS length/ORF integrity & evidence tier; Panel B: `pre_treatment` vs. `relapse` expression shifts).
@@ -329,7 +336,7 @@ Phase 8 extends [`src/generate_report.py`](src/generate_report.py) while keeping
 | **3** | [`src/disease_analysis.py`](src/disease_analysis.py) | Stratified `LBCL`, `MCL`, and `R/R B-ALL` (B-cell precursor ALL) analyzers | `disease_expression_summary.csv`, `05_disease_target_profiles.png` |
 | **4** | [`src/target_discovery.py`](src/target_discovery.py) | 10-dimension non-composite CAR-T surface target evaluation matrix | `target_discovery_evidence_matrix.csv`/`.json`, `06_target_discovery_matrix.png` |
 | **5** | [`src/coexpression.py`](src/coexpression.py) | Donor-aware single-cell pairwise & multi-target co-expression analysis | `coexpression_summary.csv`, `07_target_coexpression_combinations.png` |
-| **6** | [`src/antigen_escape.py`](src/antigen_escape.py) | Transcript ORF integrity (`genoqc.py`) & `pre_treatment` vs. `relapse` escape shifts | `antigen_escape_transcript_qc.csv`, `antigen_escape_treatment_shifts.csv`, `08_antigen_escape_analysis.png` |
+| **6** | [`src/antigen_escape.py`](src/antigen_escape.py) | Transcript ORF integrity (`genoqc.py`), AlphaMissense/AlphaGenome AVI variant impact, & relapse shifts | `antigen_escape_transcript_qc.csv`, `antigen_escape_treatment_shifts.csv`, `antigen_escape_variant_impact_summary.csv`, `08_antigen_escape_analysis.png` |
 | **7** | [`src/safety_immunology.py`](src/safety_immunology.py) | GTEx/HPA/UniProt normal tissue safety, TME signatures & CAR-T engineering context | `safety_normal_tissue_profile.csv`, `immunology_tme_cart_context.csv`, `09_safety_and_tme_context.png` |
 | **8** | [`src/generate_report.py`](src/generate_report.py) | Legacy sequence QC (`--mode sequence_qc`) & integrated 8-section report (`--mode integrated`) | `results/reports/qc_report.md`, `results/reports/genoqc_cart_research_report.md` |
 

@@ -1,10 +1,12 @@
 """Deterministic offline unit tests for Phase 6 (src/antigen_escape.py and Figure 8)."""
 
 import json
+import os
 from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from Bio import SeqIO
 from Bio.Seq import Seq
@@ -17,13 +19,18 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from src.antigen_escape import (  # noqa: E402
     ANTIGEN_ESCAPE_CAVEATS,
+    VARIANT_IMPACT_CAVEAT,
+    VARIANT_IMPACT_EVIDENCE_CLASSIFICATION,
     analyze_fasta_transcript_variants,
     analyze_treatment_escape_shifts,
     classify_isoform_evidence,
     compare_transcript_variants,
+    get_alphagenome_api_key,
     save_antigen_escape_outputs,
+    summarize_variant_impact_references,
     validate_isoform_identifiers,
 )
+from src.generate_report import generate_integrated_research_report  # noqa: E402
 from src.genoqc import analyze_single_sequence  # noqa: E402
 from src.provenance import EVIDENCE_GAP_DISCLAIMER  # noqa: E402
 
@@ -267,6 +274,230 @@ class TestAntigenEscapeAndTranscriptIntegrity(unittest.TestCase):
             self.assertIn(EVIDENCE_GAP_DISCLAIMER, prov["evidence_gap_disclaimers"])
             for caveat in ANTIGEN_ESCAPE_CAVEATS:
                 self.assertIn(caveat, prov["evidence_gap_disclaimers"])
+
+    def test_variant_impact_summary_parsing_and_epistemic_guardrails(self):
+        am_df = pd.DataFrame(
+            [
+                {
+                    "target_symbol": "CD19",
+                    "uniprot_id": "P15391",
+                    "protein_length_aa": 556,
+                    "alphamissense_status": "scored",
+                    "total_scored_variants": 10564,
+                    "n_likely_pathogenic": 3270,
+                    "n_ambiguous": 1800,
+                    "n_likely_benign": 5494,
+                    "frac_likely_pathogenic": 0.3095,
+                    "frac_ambiguous": 0.1704,
+                    "frac_likely_benign": 0.5201,
+                    "median_am_score": 0.3604,
+                    "p90_am_score": 0.8722,
+                    "extracellular_domain_aa_range": "20-291",
+                    "extracellular_scored_variants": 5168,
+                    "extracellular_frac_likely_pathogenic": 0.3007,
+                    "extracellular_median_am_score": 0.3510,
+                    "top_extracellular_hotspots": "F94P (0.9990)",
+                    "genome_build": "GRCh38",
+                    "evidence_classification": VARIANT_IMPACT_EVIDENCE_CLASSIFICATION,
+                },
+                {
+                    "target_symbol": "CD22",
+                    "uniprot_id": "P20273",
+                    "protein_length_aa": 847,
+                    "alphamissense_status": "scored",
+                    "total_scored_variants": 16093,
+                    "n_likely_pathogenic": 4369,
+                    "n_ambiguous": 2500,
+                    "n_likely_benign": 9224,
+                    "frac_likely_pathogenic": 0.2715,
+                    "frac_ambiguous": 0.1553,
+                    "frac_likely_benign": 0.5732,
+                    "median_am_score": 0.2737,
+                    "p90_am_score": 0.8843,
+                    "extracellular_domain_aa_range": "20-687",
+                    "extracellular_scored_variants": 12692,
+                    "extracellular_frac_likely_pathogenic": 0.2981,
+                    "extracellular_median_am_score": 0.2950,
+                    "top_extracellular_hotspots": "N400W (0.9994)",
+                    "genome_build": "GRCh38",
+                    "evidence_classification": VARIANT_IMPACT_EVIDENCE_CLASSIFICATION,
+                },
+            ]
+        )
+        avi_df = pd.DataFrame(
+            [
+                {
+                    "target_symbol": "CD19",
+                    "ensembl_gene_id": "ENSG00000177455",
+                    "mane_select_transcript": "ENST00000538922.8",
+                    "genome_build": "GRCh38",
+                    "genomic_interval_hg38": "chr16:28931965-28939342",
+                    "exon_count": 15,
+                    "focus_tier": "primary_splice_and_regulatory_focus",
+                    "avi_status": "scored",
+                    "api_key_required": True,
+                    "avi_variants_scored": 420,
+                    "avi_splice_max_phred": 31.4,
+                    "avi_regulatory_max_phred": 22.8,
+                    "avi_top_modality": "Splicing",
+                    "avi_top_variant": "chr16:28932500:G>A",
+                    "atlas_locus_url": "https://deepmind.google.com/science/alphagenome/atlas?q=chr16:28931965-28939342&m=locus",
+                }
+            ]
+        )
+
+        out = summarize_variant_impact_references(
+            alphamissense_df=am_df,
+            alphagenome_avi_df=avi_df,
+            api_key_configured=True,
+        )
+        self.assertEqual(list(out["target_symbol"]), ["CD19", "CD22"])
+        self.assertTrue((out["evidence_classification"] == VARIANT_IMPACT_EVIDENCE_CLASSIFICATION).all())
+        self.assertFalse(out["is_experimentally_demonstrated_escape"].any())
+        self.assertTrue(out["protein_validation_required"].all())
+        self.assertTrue(out["caveat_flags"].str.contains(VARIANT_IMPACT_CAVEAT).all())
+
+        cd19 = out[out["target_symbol"] == "CD19"].iloc[0]
+        self.assertEqual(cd19["avi_status"], "scored")
+        self.assertAlmostEqual(cd19["avi_splice_max_phred"], 31.4)
+        self.assertAlmostEqual(cd19["frac_likely_pathogenic"], 0.3095)
+
+        cd22 = out[out["target_symbol"] == "CD22"].iloc[0]
+        self.assertEqual(cd22["avi_status"], "not_covered_in_public_release")
+        self.assertTrue(pd.isna(cd22["avi_splice_max_phred"]))
+
+        # Intracellular marker rejected
+        bad_intracellular = am_df.head(1).copy()
+        bad_intracellular["target_symbol"] = "PAX5"
+        with self.assertRaises(ValueError):
+            summarize_variant_impact_references(alphamissense_df=bad_intracellular)
+
+        # Illegally claiming experimentally_demonstrated_escape is rejected
+        bad_claim = am_df.head(1).copy()
+        bad_claim["evidence_classification"] = "experimentally_demonstrated_escape"
+        with self.assertRaises(ValueError):
+            summarize_variant_impact_references(alphamissense_df=bad_claim)
+
+    def test_variant_impact_handles_missing_api_key_and_unavailable_intervals(self):
+        am_df = pd.DataFrame(
+            [
+                {
+                    "target_symbol": "MS4A1",
+                    "uniprot_id": "P11836",
+                    "alphamissense_status": "scored",
+                    "total_scored_variants": 5643,
+                    "frac_likely_pathogenic": 0.2616,
+                    "median_am_score": 0.2759,
+                }
+            ]
+        )
+        avi_unavail = pd.DataFrame(
+            [
+                {
+                    "target_symbol": "MS4A1",
+                    "ensembl_gene_id": "ENSG00000156738",
+                    "genomic_interval_hg38": "chr11:60455752-60470752",
+                    "avi_status": "unavailable_pending_api_key",
+                    "avi_variants_scored": float("nan"),
+                    "avi_splice_max_phred": float("nan"),
+                    "avi_regulatory_max_phred": float("nan"),
+                }
+            ]
+        )
+
+        # AlphaMissense-only without ALPHAGENOME_API_KEY defaults AVI gracefully
+        am_only = summarize_variant_impact_references(
+            alphamissense_df=am_df,
+            api_key_configured=False,
+        )
+        self.assertEqual(am_only.iloc[0]["avi_status"], "unavailable_pending_api_key")
+        self.assertFalse(bool(am_only.iloc[0]["alphagenome_api_key_configured"]))
+        self.assertTrue(pd.isna(am_only.iloc[0]["avi_splice_max_phred"]))
+
+        # Explicitly unavailable AVI table passes cleanly when numeric AVI scores are NaN
+        merged = summarize_variant_impact_references(
+            alphamissense_df=am_df,
+            alphagenome_avi_df=avi_unavail,
+            api_key_configured=False,
+        )
+        self.assertEqual(merged.iloc[0]["avi_status"], "unavailable_pending_api_key")
+        self.assertTrue(pd.isna(merged.iloc[0]["avi_regulatory_max_phred"]))
+
+        # Fabricated numeric AVI score alongside unavailable status raises fail-fast ValueError
+        bad_avi = avi_unavail.copy()
+        bad_avi["avi_splice_max_phred"] = 19.5
+        with self.assertRaises(ValueError):
+            summarize_variant_impact_references(
+                alphamissense_df=am_df,
+                alphagenome_avi_df=bad_avi,
+                api_key_configured=False,
+            )
+
+    def test_variant_impact_end_to_end_csv_provenance_and_integrated_report_section6(self):
+        am_df = pd.DataFrame(
+            [
+                {
+                    "target_symbol": "CD19",
+                    "uniprot_id": "P15391",
+                    "alphamissense_status": "scored",
+                    "total_scored_variants": 10564,
+                    "frac_likely_pathogenic": 0.3095,
+                    "median_am_score": 0.3604,
+                    "p90_am_score": 0.8722,
+                    "extracellular_frac_likely_pathogenic": 0.3007,
+                }
+            ]
+        )
+        avi_df = pd.DataFrame(
+            [
+                {
+                    "target_symbol": "CD19",
+                    "genomic_interval_hg38": "chr16:28931965-28939342",
+                    "avi_status": "unavailable_pending_api_key",
+                    "atlas_locus_url": "https://deepmind.google.com/science/alphagenome/atlas?q=chr16:28931965-28939342&m=locus",
+                }
+            ]
+        )
+        var_summary = summarize_variant_impact_references(
+            alphamissense_df=am_df,
+            alphagenome_avi_df=avi_df,
+            api_key_configured=False,
+        )
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp_path = Path(tmpdir)
+            tables_dir = tmp_path / "tables"
+            figures_dir = tmp_path / "figures"
+            figures_dir.mkdir(parents=True, exist_ok=True)
+            report_md = tmp_path / "reports" / "integrated.md"
+
+            saved = save_antigen_escape_outputs(
+                variant_impact_df=var_summary,
+                output_tables_dir=tables_dir,
+            )
+            self.assertTrue(saved["variant_impact_path"].exists())
+            prov = json.loads(saved["provenance_path"].read_text(encoding="utf-8"))
+            self.assertIn(VARIANT_IMPACT_CAVEAT, prov["evidence_gap_disclaimers"])
+
+            rep = generate_integrated_research_report(
+                output_path=report_md,
+                tables_dir=tables_dir,
+                figures_dir=figures_dir,
+                strict=False,
+            )
+            md_text = rep["report_content"]
+            self.assertIn("6.3 Predicted In Silico Variant Impact", md_text)
+            self.assertIn(VARIANT_IMPACT_EVIDENCE_CLASSIFICATION, md_text)
+            self.assertIn(VARIANT_IMPACT_CAVEAT, md_text)
+            self.assertIn("https://deepmind.google.com/science/alphagenome/atlas?q=chr16:28931965-28939342&m=locus", md_text)
+
+    def test_get_alphagenome_api_key_supports_both_env_variable_names(self):
+        with patch.dict(os.environ, {"ALPHAGENOME_API_KEY": "ag_test_primary"}, clear=True):
+            self.assertEqual(get_alphagenome_api_key(load_env=False), "ag_test_primary")
+        with patch.dict(os.environ, {"ALPHA_GENOME_API_KEY": "ag_test_alias"}, clear=True):
+            self.assertEqual(get_alphagenome_api_key(load_env=False), "ag_test_alias")
+        with patch.dict(os.environ, {}, clear=True):
+            self.assertIsNone(get_alphagenome_api_key(load_env=False))
 
 
 if __name__ == "__main__":
