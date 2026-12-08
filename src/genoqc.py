@@ -1,3 +1,5 @@
+"""Nucleotide composition, UTR boundary, and CDS ORF integrity QC engine for GenoQC."""
+
 import argparse
 from collections import Counter
 from pathlib import Path
@@ -228,7 +230,9 @@ def validate_pipeline_dataset(
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Run GenoQC sequence quality control.")
+    parser = argparse.ArgumentParser(
+        description="Run GenoQC sequence quality control across primary (3) or all_surface (11) human RefSeq targets."
+    )
     parser.add_argument(
         "--panel",
         choices=["primary", "all_surface"],

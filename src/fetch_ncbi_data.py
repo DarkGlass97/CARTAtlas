@@ -1,3 +1,5 @@
+"""Programmatic NCBI RefSeq (MANE Select / curated NM_/NP_) acquisition for GenoQC."""
+
 import argparse
 import os
 import re
@@ -26,7 +28,7 @@ from src.panels import (  # noqa: E402
 )
 
 
-# Declaratively loaded default reference panel: Homo sapiens (TaxID: 9606) CD19, CD20 (MS4A1), and CD22
+# Default primary reference panel (CD19, MS4A1/CD20, CD22); use --panel all_surface for all 11 targets.
 TARGETS = get_primary_reference_targets()
 
 RAW_DATA_DIR = Path("data/raw")

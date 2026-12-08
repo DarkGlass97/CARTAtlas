@@ -1,4 +1,4 @@
-"""Deterministic offline unit tests for Phase 6 (src/antigen_escape.py and Figure 8)."""
+"""Deterministic offline unit tests for Phase 6 (src/antigen_escape.py, AlphaMissense/AVI layer, and Figure 8)."""
 
 import json
 import os

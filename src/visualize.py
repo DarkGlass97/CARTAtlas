@@ -1,3 +1,5 @@
+"""Publication-grade 300 DPI Matplotlib visualizers for GenoQC sequence QC (01_-03_) and Phases 2-7 (04_-09_)."""
+
 import argparse
 from pathlib import Path
 import numpy as np
@@ -1735,7 +1737,9 @@ def plot_safety_and_tme_context(
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Generate GenoQC sequence QC plots.")
+    parser = argparse.ArgumentParser(
+        description="Generate GenoQC sequence QC plots (primary 3-target or all_surface 11-target panel)."
+    )
     parser.add_argument(
         "--metrics-csv",
         default=None,

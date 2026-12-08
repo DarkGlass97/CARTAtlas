@@ -1,3 +1,5 @@
+"""Deterministic offline unit tests for baseline RefSeq acquisition, sequence QC, and legacy report validation."""
+
 import sys
 import tempfile
 from pathlib import Path

@@ -1,3 +1,5 @@
+"""Scientific report generators for GenoQC: legacy sequence QC and 8-section integrated CAR-T report."""
+
 import argparse
 from datetime import datetime
 import json
@@ -806,8 +808,10 @@ def build_integrated_report_content(
 # Run deterministic offline test suite across Phases 1-8
 conda run -n bioinfo python -m unittest discover -s tests -v
 
-# Phase 1: Reference sequence acquisition (NCBI RefSeq MANE Select)
-conda run -n bioinfo python src/fetch_ncbi_data.py --panel primary
+# Phase 1: Reference sequence acquisition (NCBI RefSeq MANE Select: primary=3 or all_surface=11)
+conda run -n bioinfo python src/fetch_ncbi_data.py --panel all_surface
+conda run -n bioinfo python src/genoqc.py --panel all_surface
+conda run -n bioinfo python src/visualize.py --panel all_surface
 
 # Phase 2: Normal human B-cell development reference atlas
 conda run -n bioinfo python src/development_atlas.py --h5ad <atlas.h5ad> --generate-figure
@@ -821,8 +825,8 @@ conda run -n bioinfo python src/target_discovery.py --generate-figure
 # Phase 5: Single-cell co-expression & combination profiling
 conda run -n bioinfo python src/coexpression.py --disease LBCL --h5ad <lbcl.h5ad> --dataset-accession GSE182434 --generate-figure
 
-# Phase 6: Antigen escape, transcript integrity & relapse shifts
-conda run -n bioinfo python src/antigen_escape.py --canonical-fasta data/raw/CD19_cds_raw.fasta --variant-fasta <variants.fasta> --target-symbol CD19 --generate-figure
+# Phase 6: Antigen escape, transcript integrity, AlphaMissense & AlphaGenome AVI, and relapse shifts
+conda run -n bioinfo python src/antigen_escape.py --transcript-qc-csv results/tables/antigen_escape_transcript_qc.csv --disease "R/R B-ALL" --h5ad <ball.h5ad> --dataset-accession GSE130116 --alphamissense-csv data/raw/reference/alphamissense_surface_targets.csv --alphagenome-avi-csv data/raw/reference/alphagenome_avi_surface_targets.csv --generate-figure
 
 # Phase 7: Normal tissue safety & TME / CAR-T context
 conda run -n bioinfo python src/safety_immunology.py --disease MCL --h5ad <mcl_tme.h5ad> --dataset-accession GSE184031 --tme-only --generate-figure
