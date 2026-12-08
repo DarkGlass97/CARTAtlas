@@ -426,35 +426,6 @@ def analyze_treatment_escape_shifts(
         require_manifest=require_manifest,
     )
 
-    expr_df, meta_raw, _ = normalize_input_data(
-        adata=adata,
-        h5ad_path=h5ad_path,
-        expression_df=expression_df,
-        metadata_df=metadata_df,
-        layer=layer,
-    )
-    _check_single_cohort_integrity(meta_raw)
-
-    for req_col in (donor_col, treatment_col):
-        if req_col not in meta_raw.columns:
-            raise ValueError(f"Required column '{req_col}' missing from metadata.")
-        missing_vals = meta_raw[req_col].isna() | (meta_raw[req_col].astype(str).str.strip() == "")
-        if missing_vals.any():
-            raise ValueError(
-                f"Metadata column '{req_col}' contains {int(missing_vals.sum())} missing/empty values."
-            )
-
-    meta = meta_raw.copy()
-    meta[donor_col] = meta[donor_col].astype(str).str.strip()
-    meta["_norm_treatment"] = meta[treatment_col].map(_normalize_ball_treatment_status)
-
-    present_treats = set(meta["_norm_treatment"].unique())
-    if not {"pre_treatment", "relapse"}.issubset(present_treats):
-        raise ValueError(
-            f"Treatment shift analysis requires both 'pre_treatment' and 'relapse' strata; "
-            f"found {sorted(present_treats)}."
-        )
-
     primary_syms = [item["gene_symbol"] for item in get_primary_reference_targets(config_dir=config_dir)]
     alt_syms = [
         item["gene_symbol"]
@@ -489,6 +460,36 @@ def analyze_treatment_escape_shifts(
                 }
             )
             seen_syms.add(sym)
+
+    expr_df, meta_raw, _ = normalize_input_data(
+        adata=adata,
+        h5ad_path=h5ad_path,
+        expression_df=expression_df,
+        metadata_df=metadata_df,
+        layer=layer,
+        genes=[g["gene_symbol"] for g in tracked_genes],
+    )
+    _check_single_cohort_integrity(meta_raw)
+
+    for req_col in (donor_col, treatment_col):
+        if req_col not in meta_raw.columns:
+            raise ValueError(f"Required column '{req_col}' missing from metadata.")
+        missing_vals = meta_raw[req_col].isna() | (meta_raw[req_col].astype(str).str.strip() == "")
+        if missing_vals.any():
+            raise ValueError(
+                f"Metadata column '{req_col}' contains {int(missing_vals.sum())} missing/empty values."
+            )
+
+    meta = meta_raw.copy()
+    meta[donor_col] = meta[donor_col].astype(str).str.strip()
+    meta["_norm_treatment"] = meta[treatment_col].astype("object").map(_normalize_ball_treatment_status)
+
+    present_treats = set(meta["_norm_treatment"].unique())
+    if not {"pre_treatment", "relapse"}.issubset(present_treats):
+        raise ValueError(
+            f"Treatment shift analysis requires both 'pre_treatment' and 'relapse' strata; "
+            f"found {sorted(present_treats)}."
+        )
 
     meta_filtered = meta[meta["_norm_treatment"].isin(["pre_treatment", "relapse"])].copy()
     donor_rows: list[dict[str, Any]] = []

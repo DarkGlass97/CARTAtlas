@@ -3,7 +3,7 @@
 import argparse
 from pathlib import Path
 import sys
-from typing import Any
+from typing import Any, Sequence
 
 import numpy as np
 import pandas as pd
@@ -146,6 +146,7 @@ def normalize_input_data(
     expression_df: pd.DataFrame | None = None,
     metadata_df: pd.DataFrame | None = None,
     layer: str | None = None,
+    genes: Sequence[str] | None = None,
 ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame | None]:
     """
     Normalize either an AnnData object, an .h5ad file path, or an (expression_df, metadata_df)
@@ -183,11 +184,23 @@ def normalize_input_data(
             raw_mat = adata.layers[layer]
         else:
             raw_mat = adata.X
+        var_names = pd.Index(adata.var_names.astype(str))
+        if genes is not None:
+            requested_set = {str(g).strip() for g in genes if str(g).strip()}
+            keep_indices = [idx for idx, name in enumerate(var_names) if name in requested_set]
+            keep_cols = var_names[keep_indices]
+            raw_mat = (
+                raw_mat[:, keep_indices]
+                if keep_indices
+                else np.empty((adata.n_obs, 0), dtype=float)
+            )
+        else:
+            keep_cols = var_names
         arr = _extract_matrix_array(raw_mat)
         expr = pd.DataFrame(
             arr,
             index=pd.Index(adata.obs_names.astype(str)),
-            columns=pd.Index(adata.var_names.astype(str)),
+            columns=keep_cols,
         )
         meta = adata.obs.copy()
         meta.index = meta.index.astype(str)
@@ -324,12 +337,17 @@ def profile_bcell_development(
     Compute donor-aware, tissue-stratified RNA expression metrics across the 12 normal
     human B-cell developmental stages while keeping surface protein measurements strictly separate.
     """
+    atlas_data = load_bcell_atlas(config_dir=config_dir)
+    gene_panel = build_atlas_gene_panel(genes=genes, config_dir=config_dir)
+    panel_symbols = [g["gene_symbol"] for g in gene_panel]
+
     expr_df, meta_raw, embedded_surface_df = normalize_input_data(
         adata=adata,
         h5ad_path=h5ad_path,
         expression_df=expression_df,
         metadata_df=metadata_df,
         layer=layer,
+        genes=panel_symbols,
     )
 
     valid_meta, excluded_log, topo_order = validate_and_filter_metadata(
@@ -345,8 +363,6 @@ def profile_bcell_development(
     resolved_surface = surface_protein_df if surface_protein_df is not None else embedded_surface_df
     aligned_surface = _align_surface_protein_df(resolved_surface, valid_meta.index)
 
-    atlas_data = load_bcell_atlas(config_dir=config_dir)
-    gene_panel = build_atlas_gene_panel(genes=genes, config_dir=config_dir)
     stage_order_map = {stage: idx for idx, stage in enumerate(CANONICAL_BCELL_STAGES, start=1)}
 
     annotations_map = surface_protein_annotations or {}

@@ -921,6 +921,65 @@ def export_target_evidence_matrix(
     }
 
 
+def load_safety_and_protein_evidence_from_csv(
+    safety_csv_path: Path | str,
+) -> tuple[dict[str, dict[str, Any]], dict[str, dict[str, Any]]]:
+    """
+    Build verified Dim05 (protein) and Dim06 (normal-tissue audit) dictionaries from
+    Phase 7 safety_normal_tissue_profile.csv without imputing missing protein evidence.
+    """
+    df = pd.read_csv(safety_csv_path)
+    if df.empty:
+        return {}, {}
+
+    protein_evidence: dict[str, dict[str, Any]] = {}
+    normal_tissue_audit: dict[str, dict[str, Any]] = {}
+
+    for sym, grp in df.groupby("target_symbol", sort=False):
+        sym_str = str(sym).strip()
+        hpa_meas = grp[grp["hpa_protein_status"] == "measured"]
+        if not hpa_meas.empty:
+            detected = hpa_meas[
+                hpa_meas["hpa_protein_level"].astype(str).str.lower() != "not detected"
+            ]
+            reliabilities = sorted(
+                hpa_meas["hpa_reliability"].dropna().astype(str).unique().tolist()
+            )
+            protein_evidence[sym_str] = {
+                "source": "HPA_IHC_and_UniProt",
+                "hpa_tissues_measured": int(len(hpa_meas)),
+                "hpa_tissues_detected": int(len(detected)),
+                "detected_tissue_levels": {
+                    str(r["tissue"]): str(r["hpa_protein_level"])
+                    for _, r in detected.iterrows()
+                },
+                "hpa_reliability": reliabilities,
+                "uniprot_id": str(grp["uniprot_id"].iloc[0]),
+                "extracellular_topology": str(grp["extracellular_topology"].iloc[0]),
+            }
+
+        gtex_meas = grp[grp["gtex_rna_status"] == "measured"].copy()
+        gtex_meas["gtex_rna_tpm_num"] = pd.to_numeric(gtex_meas["gtex_rna_tpm"], errors="coerce")
+        gtex_valid = gtex_meas.dropna(subset=["gtex_rna_tpm_num"])
+        if not gtex_valid.empty or not hpa_meas.empty:
+            if not gtex_valid.empty:
+                top_row = gtex_valid.loc[gtex_valid["gtex_rna_tpm_num"].idxmax()]
+                gtex_max = float(top_row["gtex_rna_tpm_num"])
+                top_tissue = str(top_row["tissue"])
+            else:
+                gtex_max = np.nan
+                top_tissue = None
+            normal_tissue_audit[sym_str] = {
+                "gtex_tissues_sampled": int(len(gtex_valid)),
+                "gtex_max_tpm": gtex_max,
+                "top_gtex_tissue": top_tissue,
+                "hpa_tissues_measured": int(len(hpa_meas)),
+                "non_bcell_liability_flag": bool(grp["non_bcell_liability_flag"].iloc[0]),
+            }
+
+    return protein_evidence, normal_tissue_audit
+
+
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     """Parse CLI arguments for Phase 4 non-composite target discovery evaluation."""
     parser = argparse.ArgumentParser(
@@ -937,6 +996,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--disease-donor-csv", default=None, help="Optional Phase 3 disease donor metrics CSV.")
     parser.add_argument("--disease-diff-csv", default=None, help="Optional Phase 3 differential stats CSV.")
     parser.add_argument("--atlas-summary-csv", default=None, help="Optional Phase 2 atlas summary CSV.")
+    parser.add_argument(
+        "--safety-profile-csv",
+        default=None,
+        help="Optional Phase 7 safety_normal_tissue_profile.csv to populate Dim05/Dim06.",
+    )
     parser.add_argument(
         "--output-tables-dir",
         default=str(DEFAULT_TABLES_DIR),
@@ -966,12 +1030,22 @@ def main(argv: list[str] | None = None) -> None:
     disease_diff_df = _read_optional_csv(args.disease_diff_csv)
     atlas_summary_df = _read_optional_csv(args.atlas_summary_csv)
 
+    protein_evidence = None
+    normal_tissue_audit = None
+    if args.safety_profile_csv:
+        input_files.append(args.safety_profile_csv)
+        protein_evidence, normal_tissue_audit = load_safety_and_protein_evidence_from_csv(
+            args.safety_profile_csv
+        )
+
     eval_res = evaluate_all_diseases(
         diseases=args.diseases,
         disease_summary_df=disease_summary_df,
         disease_donor_metrics_df=disease_donor_df,
         disease_differential_df=disease_diff_df,
         atlas_summary_df=atlas_summary_df,
+        protein_evidence=protein_evidence,
+        normal_tissue_audit=normal_tissue_audit,
     )
     exported = export_target_evidence_matrix(
         eval_res,

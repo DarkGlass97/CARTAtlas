@@ -209,6 +209,7 @@ def analyze_target_coexpression(
         require_manifest=require_manifest,
     )
     validated_combos = _validate_combinations(disease, combinations, config_dir=config_dir)
+    combo_genes = sorted({g for combo in validated_combos for g in combo})
 
     expr_df, meta_raw, _ = normalize_input_data(
         adata=adata,
@@ -216,6 +217,7 @@ def analyze_target_coexpression(
         expression_df=expression_df,
         metadata_df=metadata_df,
         layer=layer,
+        genes=combo_genes,
     )
     meta = _validate_single_cell_input(
         expr_df,
@@ -227,14 +229,24 @@ def analyze_target_coexpression(
 
     if subtype_col and subtype_col in meta.columns:
         meta["_subtype"] = (
-            meta[subtype_col].fillna("unspecified").astype(str).str.strip().replace("", "unspecified")
+            meta[subtype_col]
+            .astype("object")
+            .fillna("unspecified")
+            .astype(str)
+            .str.strip()
+            .replace("", "unspecified")
         )
     else:
         meta["_subtype"] = "unspecified"
 
     if treatment_col and treatment_col in meta.columns:
         meta["_treatment_status"] = (
-            meta[treatment_col].fillna("unspecified").astype(str).str.strip().replace("", "unspecified")
+            meta[treatment_col]
+            .astype("object")
+            .fillna("unspecified")
+            .astype(str)
+            .str.strip()
+            .replace("", "unspecified")
         )
     else:
         meta["_treatment_status"] = "unspecified"

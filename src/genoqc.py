@@ -1,8 +1,16 @@
+import argparse
 from collections import Counter
 from pathlib import Path
+import sys
 from Bio import SeqIO
 from Bio.Seq import Seq
 import pandas as pd
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from src.panels import get_alternative_surface_candidates, get_primary_reference_targets  # noqa: E402
 
 
 # Standard alphabet definitions (DNA and RNA are not automatically interconverted)
@@ -169,30 +177,34 @@ def compute_summary_statistics(df: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(summary_rows)
 
 
-def validate_pipeline_dataset(df_qc: pd.DataFrame) -> None:
+def validate_pipeline_dataset(
+    df_qc: pd.DataFrame,
+    expected_targets: dict[str, int] | None = None,
+) -> None:
     """
     Enforce fail-fast pipeline integrity before writing any QC outputs:
-    all 3 targets (CD19, MS4A1, CD22) must be present for both mRNA and CDS,
+    all expected targets must be present for both mRNA and CDS,
     annotated with the expected Gene IDs, MANE Select status, valid ORFs, and
     exact protein reference comparisons.
     """
+    targets_map = expected_targets if expected_targets is not None else EXPECTED_TARGETS
     for seq_type in ("mRNA", "CDS"):
         sub = df_qc[df_qc["sequence_type"] == seq_type]
         present_genes = set(sub["gene_symbol"].dropna().tolist())
-        missing_genes = sorted(set(EXPECTED_TARGETS) - present_genes)
+        missing_genes = sorted(set(targets_map) - present_genes)
         if missing_genes:
             raise ValueError(
                 f"Pipeline validation failed: missing {seq_type} records for target(s): {', '.join(missing_genes)}."
             )
-        if len(sub) != len(EXPECTED_TARGETS):
+        if len(sub) != len(targets_map):
             raise ValueError(
-                f"Pipeline validation failed: expected {len(EXPECTED_TARGETS)} {seq_type} records, found {len(sub)}."
+                f"Pipeline validation failed: expected {len(targets_map)} {seq_type} records, found {len(sub)}."
             )
 
     for _, row in df_qc.iterrows():
         gene = row.get("gene_symbol")
         acc = row.get("accession_version")
-        expected_id = EXPECTED_TARGETS.get(gene)
+        expected_id = targets_map.get(gene)
         if expected_id is None or int(row.get("ncbi_gene_id", -1)) != expected_id:
             raise ValueError(
                 f"Pipeline validation failed for {acc}: unexpected gene '{gene}' or Gene ID '{row.get('ncbi_gene_id')}'."
@@ -215,10 +227,34 @@ def validate_pipeline_dataset(df_qc: pd.DataFrame) -> None:
                 )
 
 
-def main():
-    mrna_fasta = RAW_DIR / "all_targets_mrna_raw.fasta"
-    cds_fasta = RAW_DIR / "all_targets_cds_raw.fasta"
-    metadata_csv = RAW_DIR / "ncbi_metadata.csv"
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Run GenoQC sequence quality control.")
+    parser.add_argument(
+        "--panel",
+        choices=["primary", "all_surface"],
+        default="primary",
+        help="Target panel to validate and score (default: primary 3 targets).",
+    )
+    return parser.parse_args(argv)
+
+
+def main(argv: list[str] | None = None):
+    args = parse_args(argv)
+    if args.panel == "all_surface":
+        mrna_fasta = RAW_DIR / "all_surface_targets_mrna_raw.fasta"
+        cds_fasta = RAW_DIR / "all_surface_targets_cds_raw.fasta"
+        metadata_csv = RAW_DIR / "ncbi_metadata_all_surface.csv"
+        qc_output_path = PROCESSED_DIR / "genoqc_all_surface_sequence_metrics.csv"
+        summary_output_path = TABLES_DIR / "genoqc_all_surface_summary_statistics.csv"
+        panel_entries = get_primary_reference_targets() + get_alternative_surface_candidates()
+        expected_targets = {e["gene_symbol"]: int(e["ncbi_gene_id"]) for e in panel_entries}
+    else:
+        mrna_fasta = RAW_DIR / "all_targets_mrna_raw.fasta"
+        cds_fasta = RAW_DIR / "all_targets_cds_raw.fasta"
+        metadata_csv = RAW_DIR / "ncbi_metadata.csv"
+        qc_output_path = PROCESSED_DIR / "genoqc_sequence_metrics.csv"
+        summary_output_path = TABLES_DIR / "genoqc_summary_statistics.csv"
+        expected_targets = EXPECTED_TARGETS
 
     if not mrna_fasta.exists() or not cds_fasta.exists() or not metadata_csv.exists():
         raise FileNotFoundError(
@@ -250,16 +286,14 @@ def main():
     df_qc = pd.merge(df_meta, df_qc, on="accession_version", how="right")
 
     # Fail-fast validation before writing any output files
-    validate_pipeline_dataset(df_qc)
+    validate_pipeline_dataset(df_qc, expected_targets=expected_targets)
 
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
     TABLES_DIR.mkdir(parents=True, exist_ok=True)
 
-    qc_output_path = PROCESSED_DIR / "genoqc_sequence_metrics.csv"
     df_qc.to_csv(qc_output_path, index=False)
 
     df_summary = compute_summary_statistics(df_qc)
-    summary_output_path = TABLES_DIR / "genoqc_summary_statistics.csv"
     df_summary.to_csv(summary_output_path, index=False)
 
     print("=== GenoQC Sequence Quality Control Results ===")

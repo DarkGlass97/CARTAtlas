@@ -20,4 +20,7 @@ __pycache__/
 *.mtx*
 data/raw/**/*.csv
 data/raw/**/*.tsv
+data/raw/**/*.gz
+data/raw/GSE*/
 !data/raw/ncbi_metadata.csv
+!data/raw/reference/*.csv

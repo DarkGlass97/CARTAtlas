@@ -416,6 +416,7 @@ def _quantify_cohort_strata(
         expression_df=expression_df,
         metadata_df=metadata_df,
         layer=layer,
+        genes=[g["gene_symbol"] for g in gene_panel],
     )
     _check_single_cohort_integrity(meta_raw)
 
@@ -605,9 +606,12 @@ def _get_obs_metadata(
     metadata_df: pd.DataFrame | None = None,
     expression_df: pd.DataFrame | None = None,
     layer: str | None = None,
+    genes: Sequence[str] | None = None,
 ) -> tuple[Any, pd.DataFrame, pd.DataFrame | None]:
     if h5ad_path is not None:
-        expr_df, meta_df, _ = normalize_input_data(h5ad_path=h5ad_path, layer=layer)
+        expr_df, meta_df, _ = normalize_input_data(
+            h5ad_path=h5ad_path, layer=layer, genes=genes
+        )
         return None, meta_df, expr_df
     if adata is not None:
         return adata, adata.obs.copy(), None
@@ -657,6 +661,7 @@ def analyze_lbcl(
         metadata_df=metadata_df,
         expression_df=expression_df,
         layer=layer,
+        genes=[g["gene_symbol"] for g in gene_panel],
     )
     if subtype_col not in obs_df.columns:
         raise ValueError(
@@ -664,17 +669,23 @@ def analyze_lbcl(
             "(e.g., GCB, ABC, unclassified) and never treats LBCL as homogeneous."
         )
 
-    subtype_series = obs_df[subtype_col].fillna("unclassified").astype(str).str.strip()
+    subtype_series = (
+        obs_df[subtype_col].astype("object").fillna("unclassified").astype(str).str.strip()
+    )
     subtype_series = subtype_series.replace("", "unclassified")
 
     if treatment_col in obs_df.columns:
-        treatment_series = obs_df[treatment_col].fillna("unspecified").astype(str).str.strip()
+        treatment_series = (
+            obs_df[treatment_col].astype("object").fillna("unspecified").astype(str).str.strip()
+        )
         treatment_series = treatment_series.replace("", "unspecified")
     else:
         treatment_series = pd.Series("unspecified", index=obs_df.index)
 
     if condition_col and condition_col in obs_df.columns:
-        condition_series = obs_df[condition_col].fillna("malignant").astype(str).str.strip()
+        condition_series = (
+            obs_df[condition_col].astype("object").fillna("malignant").astype(str).str.strip()
+        )
     else:
         condition_series = pd.Series("malignant", index=obs_df.index)
 
@@ -771,22 +782,29 @@ def analyze_mcl(
         metadata_df=metadata_df,
         expression_df=expression_df,
         layer=layer,
+        genes=[g["gene_symbol"] for g in gene_panel],
     )
 
     if subtype_col and subtype_col in obs_df.columns:
-        subtype_series = obs_df[subtype_col].fillna("unspecified").astype(str).str.strip()
+        subtype_series = (
+            obs_df[subtype_col].astype("object").fillna("unspecified").astype(str).str.strip()
+        )
         subtype_series = subtype_series.replace("", "unspecified")
     else:
         subtype_series = pd.Series("unspecified", index=obs_df.index)
 
     if treatment_col and treatment_col in obs_df.columns:
-        treatment_series = obs_df[treatment_col].fillna("unspecified").astype(str).str.strip()
+        treatment_series = (
+            obs_df[treatment_col].astype("object").fillna("unspecified").astype(str).str.strip()
+        )
         treatment_series = treatment_series.replace("", "unspecified")
     else:
         treatment_series = pd.Series("unspecified", index=obs_df.index)
 
     if condition_col in obs_df.columns:
-        condition_series = obs_df[condition_col].fillna(malignant_label).astype(str).str.strip()
+        condition_series = (
+            obs_df[condition_col].astype("object").fillna(malignant_label).astype(str).str.strip()
+        )
     else:
         condition_series = pd.Series(malignant_label, index=obs_df.index)
 
@@ -939,6 +957,7 @@ def analyze_rr_ball(
         metadata_df=metadata_df,
         expression_df=expression_df,
         layer=layer,
+        genes=[g["gene_symbol"] for g in gene_panel],
     )
     if treatment_col not in obs_df.columns:
         raise ValueError(
@@ -949,13 +968,17 @@ def analyze_rr_ball(
     treatment_series = obs_df[treatment_col].map(_normalize_ball_treatment_status)
 
     if subtype_col and subtype_col in obs_df.columns:
-        subtype_series = obs_df[subtype_col].fillna("precursor_b_all").astype(str).str.strip()
+        subtype_series = (
+            obs_df[subtype_col].astype("object").fillna("precursor_b_all").astype(str).str.strip()
+        )
         subtype_series = subtype_series.replace("", "precursor_b_all")
     else:
         subtype_series = pd.Series("precursor_b_all", index=obs_df.index)
 
     if condition_col and condition_col in obs_df.columns:
-        condition_series = obs_df[condition_col].fillna("leukemia").astype(str).str.strip()
+        condition_series = (
+            obs_df[condition_col].astype("object").fillna("leukemia").astype(str).str.strip()
+        )
     else:
         condition_series = pd.Series("leukemia", index=obs_df.index)
 

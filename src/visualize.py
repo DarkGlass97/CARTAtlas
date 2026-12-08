@@ -1,3 +1,4 @@
+import argparse
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -5,8 +6,24 @@ import matplotlib.pyplot as plt
 
 
 PROCESSED_METRICS_PATH = Path("data/processed/genoqc_sequence_metrics.csv")
+ALL_SURFACE_METRICS_PATH = Path("data/processed/genoqc_all_surface_sequence_metrics.csv")
 FIGURES_DIR = Path("results/figures")
 EXPECTED_ANTIGENS = ["CD19", "CD20", "CD22"]
+PRIMARY_SURFACE_ANTIGENS = ["CD19", "CD20", "CD22"]
+ALTERNATIVE_SURFACE_ANTIGENS = ["CD79B", "CD37", "BAFF-R", "CD72", "ROR1", "CD40", "CD38", "CD24"]
+ALL_SURFACE_ANTIGENS = PRIMARY_SURFACE_ANTIGENS + ALTERNATIVE_SURFACE_ANTIGENS
+
+_ANTIGEN_SYMBOL_LABELS = {
+    "CD20": "CD20\n(MS4A1)",
+    "BAFF-R": "BAFF-R\n(TNFRSF13C)",
+    "CD19": "CD19\n(CD19)",
+    "CD22": "CD22\n(CD22)",
+}
+
+
+def _format_stratum_display(raw_stratum: str) -> str:
+    """Compact verbose GEO metadata strings for clean figure tick labels."""
+    return str(raw_stratum).replace("not_specified_in_geo_metadata", "Tx: unspecified")
 
 
 def set_publication_style():
@@ -27,43 +44,100 @@ def set_publication_style():
 
 
 def validate_metrics_dataframe(df: pd.DataFrame) -> None:
-    """Ensure all 3 targets and both sequence types are complete and valid before plotting."""
-    for seq_type in ("mRNA", "CDS"):
-        sub = df[df["sequence_type"] == seq_type]
-        present = set(sub["target_antigen"].dropna().tolist())
+    """Ensure primary targets (and all present targets) are paired mRNA/CDS with valid ORFs."""
+    mrna_present = set(df.loc[df["sequence_type"] == "mRNA", "target_antigen"].dropna().tolist())
+    cds_present = set(df.loc[df["sequence_type"] == "CDS", "target_antigen"].dropna().tolist())
+    for seq_type, present in (("mRNA", mrna_present), ("CDS", cds_present)):
         missing = sorted(set(EXPECTED_ANTIGENS) - present)
         if missing:
             raise ValueError(
                 f"Cannot generate figures: missing {seq_type} metrics for {', '.join(missing)}."
             )
+    if mrna_present != cds_present:
+        raise ValueError(
+            f"Cannot generate figures: unpaired mRNA/CDS targets ({sorted(mrna_present ^ cds_present)})."
+        )
     cds_rows = df[df["sequence_type"] == "CDS"]
     if not cds_rows["cds_valid_orf"].astype("boolean").fillna(False).all():
         raise ValueError("Cannot generate figures: one or more CDS records failed ORF validation.")
 
 
-def prepare_paired_data(df: pd.DataFrame) -> tuple[list[str], pd.DataFrame, pd.DataFrame]:
-    """Align mRNA and CDS records in a fixed target order (CD19, CD20/MS4A1, CD22)."""
-    labels = ["CD19\n(CD19)", "CD20\n(MS4A1)", "CD22\n(CD22)"]
+def _ordered_antigens_from_df(df: pd.DataFrame) -> list[str]:
+    present = set(df["target_antigen"].dropna().astype(str).tolist())
+    ordered = [a for a in ALL_SURFACE_ANTIGENS if a in present]
+    extras = sorted(present - set(ordered))
+    return ordered + extras
 
+
+def prepare_paired_data(df: pd.DataFrame) -> tuple[list[str], pd.DataFrame, pd.DataFrame]:
+    """Align mRNA and CDS records in canonical target order (Primary Ref then Alt Candidates)."""
+    ordered_antigens = _ordered_antigens_from_df(df)
     mrna_df = (
         df[df["sequence_type"] == "mRNA"]
         .set_index("target_antigen")
-        .reindex(EXPECTED_ANTIGENS)
+        .reindex(ordered_antigens)
     )
     cds_df = (
         df[df["sequence_type"] == "CDS"]
         .set_index("target_antigen")
-        .reindex(EXPECTED_ANTIGENS)
+        .reindex(ordered_antigens)
     )
+    labels: list[str] = []
+    for ant in ordered_antigens:
+        if ant in _ANTIGEN_SYMBOL_LABELS:
+            labels.append(_ANTIGEN_SYMBOL_LABELS[ant])
+        else:
+            sym = str(mrna_df.loc[ant, "gene_symbol"]) if "gene_symbol" in mrna_df.columns and pd.notna(mrna_df.loc[ant, "gene_symbol"]) else ant
+            labels.append(ant if sym == ant else f"{ant}\n({sym})")
     return labels, mrna_df, cds_df
+
+
+def _annotate_sequence_groups(ax, ordered_antigens: list[str], bars_per_target: int, top_y: float) -> None:
+    """Add subtle shading, divider, and header labels between Primary and Alt targets when both exist."""
+    n_primary = sum(1 for a in ordered_antigens if a in PRIMARY_SURFACE_ANTIGENS)
+    n_alt = len(ordered_antigens) - n_primary
+    if n_primary == 0 or n_alt == 0:
+        return
+    split_x = n_primary * bars_per_target - 0.5
+    ax.axvspan(-0.5, split_x, color="#F3F7FB", zorder=0)
+    ax.axvline(split_x, color="#5C6B73", linestyle="--", linewidth=1.1, zorder=1)
+    prim_mid = (n_primary * bars_per_target - 1) / 2.0
+    alt_mid = n_primary * bars_per_target + (n_alt * bars_per_target - 1) / 2.0
+    ax.text(
+        prim_mid,
+        top_y,
+        f"Primary Reference (n={n_primary})",
+        ha="center",
+        va="top",
+        fontsize=9.5,
+        fontweight="bold",
+        color="#2B5C8F",
+    )
+    ax.text(
+        alt_mid,
+        top_y,
+        f"Alternative Surface Candidates (n={n_alt})",
+        ha="center",
+        va="top",
+        fontsize=9.5,
+        fontweight="bold",
+        color="#3D5A6C",
+    )
 
 
 def plot_length_comparison(labels: list[str], mrna_df: pd.DataFrame, cds_df: pd.DataFrame):
     """Figure 1: Grouped bar chart comparing mRNA and CDS sequence lengths across targets."""
-    x = np.arange(len(labels))
+    n_targets = len(labels)
+    is_expanded = n_targets > 3
+    x = np.arange(n_targets)
     width = 0.36
 
-    fig, ax = plt.subplots(figsize=(9, 5.5))
+    fig, ax = plt.subplots(figsize=(16, 6.5) if is_expanded else (9, 5.5))
+    ordered_antigens = list(mrna_df.index)
+    max_len = float(max(mrna_df["sequence_length_bp"].max(), cds_df["sequence_length_bp"].max()))
+    ylim_top = max_len * (1.26 if is_expanded else 1.18)
+    _annotate_sequence_groups(ax, ordered_antigens, bars_per_target=1, top_y=ylim_top * 0.97)
+
     rects1 = ax.bar(
         x - width / 2,
         mrna_df["sequence_length_bp"],
@@ -72,6 +146,7 @@ def plot_length_comparison(labels: list[str], mrna_df: pd.DataFrame, cds_df: pd.
         color="#2B5C8F",
         edgecolor="black",
         linewidth=0.7,
+        zorder=2,
     )
     rects2 = ax.bar(
         x + width / 2,
@@ -81,20 +156,31 @@ def plot_length_comparison(labels: list[str], mrna_df: pd.DataFrame, cds_df: pd.
         color="#4EA8DE",
         edgecolor="black",
         linewidth=0.7,
+        zorder=2,
     )
 
-    ax.set_title("Sequence Length Comparison: Human CAR-T Targets (mRNA vs. CDS)", pad=14)
+    ax.set_title(
+        f"Sequence Length Comparison: {n_targets} Human CAR-T Surface Targets (mRNA vs. CDS)",
+        pad=14,
+    )
     ax.set_ylabel("Sequence Length (bp)")
     ax.set_xlabel("Target Antigen (Official Gene Symbol)")
     ax.set_xticks(x)
-    ax.set_xticklabels(labels)
-    ax.set_ylim(0, max(mrna_df["sequence_length_bp"]) * 1.18)
+    ax.set_xticklabels(
+        labels,
+        rotation=45 if is_expanded else 0,
+        ha="right" if is_expanded else "center",
+        fontsize=9.5 if is_expanded else 10,
+    )
+    ax.set_xlim(-0.6, n_targets - 0.4)
+    ax.set_ylim(0, ylim_top)
     ax.grid(axis="y", linestyle="--", alpha=0.4)
     ax.set_axisbelow(True)
-    ax.legend(frameon=True)
+    ax.legend(frameon=True, loc="upper left" if is_expanded else "upper right", bbox_to_anchor=(0.0, 0.91) if is_expanded else None)
 
-    ax.bar_label(rects1, padding=4, fontsize=9.5, fontweight="bold")
-    ax.bar_label(rects2, padding=4, fontsize=9.5, fontweight="bold")
+    lbl_size = 8.2 if is_expanded else 9.5
+    ax.bar_label(rects1, padding=3, fontsize=lbl_size, fontweight="bold")
+    ax.bar_label(rects2, padding=3, fontsize=lbl_size, fontweight="bold")
 
     output_path = FIGURES_DIR / "01_sequence_length_comparison.png"
     plt.savefig(output_path, dpi=300, bbox_inches="tight")
@@ -104,10 +190,17 @@ def plot_length_comparison(labels: list[str], mrna_df: pd.DataFrame, cds_df: pd.
 
 def plot_gc_comparison(labels: list[str], mrna_df: pd.DataFrame, cds_df: pd.DataFrame):
     """Figure 2: Grouped bar chart comparing mRNA and CDS GC percentages across targets."""
-    x = np.arange(len(labels))
+    n_targets = len(labels)
+    is_expanded = n_targets > 3
+    x = np.arange(n_targets)
     width = 0.36
 
-    fig, ax = plt.subplots(figsize=(9, 5.5))
+    fig, ax = plt.subplots(figsize=(16, 6.5) if is_expanded else (9, 5.5))
+    ordered_antigens = list(mrna_df.index)
+    max_gc = float(max(mrna_df["GC_percentage"].max(), cds_df["GC_percentage"].max()))
+    ylim_top = max(92.0 if is_expanded else 75.0, max_gc * 1.24)
+    _annotate_sequence_groups(ax, ordered_antigens, bars_per_target=1, top_y=ylim_top * 0.97)
+
     rects1 = ax.bar(
         x - width / 2,
         mrna_df["GC_percentage"],
@@ -116,6 +209,7 @@ def plot_gc_comparison(labels: list[str], mrna_df: pd.DataFrame, cds_df: pd.Data
         color="#2A9D8F",
         edgecolor="black",
         linewidth=0.7,
+        zorder=2,
     )
     rects2 = ax.bar(
         x + width / 2,
@@ -125,22 +219,34 @@ def plot_gc_comparison(labels: list[str], mrna_df: pd.DataFrame, cds_df: pd.Data
         color="#E9C46A",
         edgecolor="black",
         linewidth=0.7,
+        zorder=2,
     )
 
-    ax.axhline(50.0, color="#6C757D", linestyle=":", linewidth=1.2, label="50% GC Reference")
+    ax.axhline(50.0, color="#6C757D", linestyle=":", linewidth=1.2, label="50% GC Reference", zorder=1)
 
-    ax.set_title("GC Content (%) Comparison Across Human CAR-T Targets", pad=14)
+    ax.set_title(
+        f"GC Content (%) Comparison Across {n_targets} Human CAR-T Surface Targets",
+        pad=14,
+    )
     ax.set_ylabel("GC Percentage (%)")
     ax.set_xlabel("Target Antigen (Official Gene Symbol)")
     ax.set_xticks(x)
-    ax.set_xticklabels(labels)
-    ax.set_ylim(0, 75)
+    ax.set_xticklabels(
+        labels,
+        rotation=45 if is_expanded else 0,
+        ha="right" if is_expanded else "center",
+        fontsize=9.5 if is_expanded else 10,
+    )
+    ax.set_xlim(-0.6, n_targets - 0.4)
+    ax.set_ylim(0, ylim_top)
     ax.grid(axis="y", linestyle="--", alpha=0.4)
     ax.set_axisbelow(True)
-    ax.legend(frameon=True)
+    ax.legend(frameon=True, loc="upper left" if is_expanded else "upper right", ncol=3 if is_expanded else 1, bbox_to_anchor=(0.0, 0.91) if is_expanded else None)
 
-    ax.bar_label(rects1, fmt="%.2f%%", padding=4, fontsize=9.5, fontweight="bold")
-    ax.bar_label(rects2, fmt="%.2f%%", padding=4, fontsize=9.5, fontweight="bold")
+    fmt_str = "%.1f%%" if is_expanded else "%.2f%%"
+    lbl_size = 7.8 if is_expanded else 9.5
+    ax.bar_label(rects1, fmt=fmt_str, padding=3, fontsize=lbl_size, fontweight="bold")
+    ax.bar_label(rects2, fmt=fmt_str, padding=3, fontsize=lbl_size, fontweight="bold")
 
     output_path = FIGURES_DIR / "02_gc_percentage_comparison.png"
     plt.savefig(output_path, dpi=300, bbox_inches="tight")
@@ -150,17 +256,22 @@ def plot_gc_comparison(labels: list[str], mrna_df: pd.DataFrame, cds_df: pd.Data
 
 def plot_nucleotide_composition(df: pd.DataFrame):
     """Figure 3: Stacked bar chart showing A, T, G, C, and ambiguous base percentages."""
-    order_map = {"CD19": 0, "CD20": 1, "CD22": 2}
+    ordered_antigens = _ordered_antigens_from_df(df)
+    order_map = {ant: idx for idx, ant in enumerate(ordered_antigens)}
     type_map = {"mRNA": 0, "CDS": 1}
     df_sorted = df.copy()
     df_sorted["t_order"] = df_sorted["target_antigen"].map(order_map)
     df_sorted["s_order"] = df_sorted["sequence_type"].map(type_map)
-    df_sorted = df_sorted.sort_values(["t_order", "s_order"])
+    df_sorted = df_sorted.sort_values(["t_order", "s_order"]).reset_index(drop=True)
 
-    x_labels = [
-        f"{row['target_antigen']} ({row['gene_symbol']})\n[{row['sequence_type']}]"
-        for _, row in df_sorted.iterrows()
-    ]
+    is_expanded = len(ordered_antigens) > 3
+    x_labels = []
+    for _, row in df_sorted.iterrows():
+        ant = str(row["target_antigen"])
+        sym = str(row["gene_symbol"])
+        seq_t = str(row["sequence_type"])
+        head = ant if ant == sym else f"{ant} ({sym})"
+        x_labels.append(f"{head} [{seq_t}]" if is_expanded else f"{ant} ({sym})\n[{seq_t}]")
 
     total = df_sorted["sequence_length_bp"]
     a_pct = df_sorted["A_count"] / total * 100
@@ -169,14 +280,17 @@ def plot_nucleotide_composition(df: pd.DataFrame):
     c_pct = df_sorted["C_count"] / total * 100
     ambig_pct = df_sorted["total_ambiguous_percentage"]
 
-    fig, ax = plt.subplots(figsize=(10.5, 5.8))
+    fig, ax = plt.subplots(figsize=(18, 6.8) if is_expanded else (10.5, 5.8))
     x = np.arange(len(x_labels))
-    width = 0.55
+    width = 0.62 if is_expanded else 0.55
 
-    ax.bar(x, a_pct, width, label="A (%)", color="#4C72B0", edgecolor="white")
-    ax.bar(x, t_pct, width, bottom=a_pct, label="T (%)", color="#DD8452", edgecolor="white")
-    ax.bar(x, g_pct, width, bottom=a_pct + t_pct, label="G (%)", color="#55A868", edgecolor="white")
-    ax.bar(x, c_pct, width, bottom=a_pct + t_pct + g_pct, label="C (%)", color="#C44E52", edgecolor="white")
+    if is_expanded:
+        _annotate_sequence_groups(ax, ordered_antigens, bars_per_target=2, top_y=110.5)
+
+    ax.bar(x, a_pct, width, label="A (%)", color="#4C72B0", edgecolor="white", zorder=2)
+    ax.bar(x, t_pct, width, bottom=a_pct, label="T (%)", color="#DD8452", edgecolor="white", zorder=2)
+    ax.bar(x, g_pct, width, bottom=a_pct + t_pct, label="G (%)", color="#55A868", edgecolor="white", zorder=2)
+    ax.bar(x, c_pct, width, bottom=a_pct + t_pct + g_pct, label="C (%)", color="#C44E52", edgecolor="white", zorder=2)
     ax.bar(
         x,
         ambig_pct,
@@ -184,15 +298,30 @@ def plot_nucleotide_composition(df: pd.DataFrame):
         bottom=a_pct + t_pct + g_pct + c_pct,
         label="N / Ambiguous (%)",
         color="#333333",
+        zorder=2,
     )
 
-    ax.set_title("Nucleotide Base Composition Across Reference Sequences (A, T, G, C, Ambiguous)", pad=14)
+    ax.set_title(
+        f"Nucleotide Base Composition Across {len(ordered_antigens)} Human Reference Targets (mRNA & CDS)",
+        pad=14,
+    )
     ax.set_ylabel("Nucleotide Composition (%)")
-    ax.set_xlabel("Target Sequence & Type")
+    ax.set_xlabel("Target Sequence & Type", labelpad=8)
     ax.set_xticks(x)
-    ax.set_xticklabels(x_labels, fontsize=9.5)
-    ax.set_ylim(0, 108)
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.14), ncol=5, frameon=True)
+    ax.set_xticklabels(
+        x_labels,
+        rotation=45 if is_expanded else 0,
+        ha="right" if is_expanded else "center",
+        fontsize=8.6 if is_expanded else 9.5,
+    )
+    ax.set_xlim(-0.7, len(x_labels) - 0.3)
+    ax.set_ylim(0, 113 if is_expanded else 108)
+    ax.legend(
+        loc="upper center",
+        bbox_to_anchor=(0.5, -0.36 if is_expanded else -0.14),
+        ncol=5,
+        frameon=True,
+    )
 
     output_path = FIGURES_DIR / "03_nucleotide_composition_qc.png"
     plt.savefig(output_path, dpi=300, bbox_inches="tight")
@@ -393,15 +522,28 @@ def plot_bcell_development_atlas(
                 ax.axvline(idx - 0.5, color="#888888", linestyle="--", linewidth=0.9, zorder=2)
             start_idx = idx
 
+    comp_label_map = {
+        "bone_marrow": "Bone Marrow",
+        "peripheral_blood": "Peripheral\nBlood",
+        "peripheral_blood_and_spleen": "PB &\nSpleen",
+        "peripheral_blood_and_secondary_lymphoid": "PB & Sec.\nLymphoid",
+        "secondary_lymphoid": "Secondary\nLymphoid",
+        "secondary_lymphoid_organ": "Secondary\nLymphoid",
+        "mucosa": "Mucosa",
+        "bone_marrow_and_mucosa": "BM &\nMucosa",
+    }
     for comp_name, s_idx, e_idx in comp_spans:
         mid = (s_idx + e_idx) / 2.0
+        comp_label = comp_label_map.get(
+            str(comp_name), str(comp_name).replace("_", " ").title()
+        )
         ax.text(
             mid,
-            -0.85,
-            str(comp_name).replace("_", " ").title(),
+            -0.78,
+            comp_label,
             ha="center",
             va="bottom",
-            fontsize=9.5,
+            fontsize=8.6,
             fontweight="bold",
             color="#2B5C8F",
         )
@@ -426,10 +568,17 @@ def plot_bcell_development_atlas(
                 ax.axhline(idx - 0.5, color="#888888", linestyle="-", linewidth=0.8, zorder=2)
             t_start = idx
 
-    cbar = fig.colorbar(scatter, ax=ax, pad=0.14, fraction=0.025)
+    cbar = fig.colorbar(
+        scatter,
+        ax=ax,
+        pad=0.22,
+        fraction=0.025,
+        shrink=0.68,
+        anchor=(0.0, 0.08),
+    )
     cbar.set_label("Donor-Level Mean RNA Expression", fontsize=9.5, fontweight="bold")
 
-    # Dot size legend for % expressing
+    # Dot size legend for % expressing placed cleanly above colorbar, right of tier labels
     legend_pcts = [25, 50, 75, 100]
     legend_handles = [
         ax.scatter(
@@ -447,20 +596,21 @@ def plot_bcell_development_atlas(
         handles=legend_handles,
         title="% Expressing",
         loc="upper left",
-        bbox_to_anchor=(1.02, 1.0),
+        bbox_to_anchor=(1.22, 1.0),
         frameon=True,
         fontsize=8.5,
         title_fontsize=9,
     )
 
     plot_title = title or "Normal Human B-Cell Development Reference Atlas (Donor-Level RNA Expression)"
-    ax.set_title(plot_title, pad=26)
-    ax.set_xlabel("Developmental Stage (Grouped by Anatomical Compartment)")
+    ax.set_title(plot_title, pad=40)
+    ax.set_xlabel("Developmental Stage (Grouped by Anatomical Compartment)", labelpad=8)
     ax.set_ylabel("Target / Marker Gene")
 
+    fig.subplots_adjust(bottom=0.22, top=0.88)
     fig.text(
         0.5,
-        0.01,
+        0.015,
         "Note: Donor-level RNA summary only; RNA expression does not prove surface protein density or CAR recognition.",
         ha="center",
         va="bottom",
@@ -552,10 +702,10 @@ def _render_disease_heatmap_panel(
     ax.set_xticks(range(n_cols))
     if show_x_labels:
         x_labels = [
-            f"{c_row['disease']} [{c_row['dataset_accession']}]\n{c_row['stratum_label']}"
+            f"{c_row['disease']} [{c_row['dataset_accession']}]\n{_format_stratum_display(c_row['stratum_label'])}"
             for _, c_row in col_df.iterrows()
         ]
-        ax.set_xticklabels(x_labels, rotation=32, ha="right", fontsize=8.5)
+        ax.set_xticklabels(x_labels, rotation=28, ha="right", fontsize=8.8)
     else:
         ax.set_xticklabels([])
 
@@ -690,10 +840,22 @@ def plot_disease_target_profiles(
         cbar.set_label("Donor-Level Mean RNA Expression", fontsize=9.5, fontweight="bold")
 
     fig_title = title or "Disease-Stratified CAR-T Surface Targets & Biology Markers (LBCL, MCL, R/R B-ALL)"
-    fig.suptitle(fig_title, fontsize=13, fontweight="bold", y=0.98)
+    fig.suptitle(fig_title, fontsize=13, fontweight="bold", y=0.97)
+    pending_diseases = [d for d in ("LBCL", "MCL", "R/R B-ALL") if d not in set(plot_df["disease"])]
+    if pending_diseases:
+        fig.text(
+            0.5,
+            0.935,
+            f"Cohort Pending Download (Phase 3 Pilot Step 3): {', '.join(pending_diseases)}",
+            ha="center",
+            va="top",
+            fontsize=9.2,
+            color="#555555",
+        )
+    fig.subplots_adjust(bottom=0.20, top=0.88)
     fig.text(
         0.5,
-        0.01,
+        0.015,
         "Note: Donor-level RNA summaries within each cohort (no cross-cohort pooling); R/R B-ALL is a precursor ALL (not a lymphoma). RNA does not prove surface protein density.",
         ha="center",
         va="bottom",
@@ -775,8 +937,8 @@ def plot_target_evidence_matrix(
         "Dim08:\nCAR-T Tier",
     ]
     tier_text_map = {
-        "clinically_approved_reference": "Approved Ref",
-        "clinical_trial_evidence": "Clinical Trial",
+        "clinically_approved_reference": "Approved\nRef",
+        "clinical_trial_evidence": "Clinical\nTrial",
         "preclinical_evidence": "Preclinical",
         "hypothesis_exploratory": "Exploratory",
     }
@@ -791,13 +953,14 @@ def plot_target_evidence_matrix(
         len(evidence_df[evidence_df["disease"] == d]) for d in present_diseases
     )
     n_panels = len(present_diseases)
-    fig_w = max(13.5, 5.4 * n_panels)
-    fig_h = max(5.8, 0.48 * max_targets + 2.8)
+    fig_w = max(18.0, 6.8 * n_panels)
+    fig_h = max(6.4, 0.50 * max_targets + 3.0)
 
     fig, axes = plt.subplots(
         nrows=1,
         ncols=n_panels,
         figsize=(fig_w, fig_h),
+        gridspec_kw={"wspace": 0.45} if n_panels > 1 else None,
         squeeze=False,
     )
 
@@ -873,7 +1036,7 @@ def plot_target_evidence_matrix(
                     txt,
                     ha="center",
                     va="center",
-                    fontsize=7.8,
+                    fontsize=7.2,
                     fontweight="bold" if c_idx in {3, 5} else "normal",
                     color=fg_color,
                 )
@@ -892,15 +1055,20 @@ def plot_target_evidence_matrix(
         ax.set_yticklabels(y_labels, fontsize=8.8)
         ax.set_xticks(range(n_cols))
         ax.set_xticklabels(dim_labels, fontsize=8.2)
-        ax.set_title(f"{disease} (Independent Dimensions)", fontsize=11, fontweight="bold", pad=10)
+        if sub["dim01_mean_expression"].isna().all():
+            panel_title = f"{disease} (Independent Dimensions)\nCohort Pending Download (Pilot Step 3)"
+        else:
+            panel_title = f"{disease} (Independent Dimensions)"
+        ax.set_title(panel_title, fontsize=10.5, fontweight="bold", pad=10)
         ax.spines["left"].set_visible(False)
         ax.spines["bottom"].set_visible(False)
 
     fig_title = title or "Non-Composite Multi-Dimensional CAR-T Target Evidence Matrix"
-    fig.suptitle(fig_title, fontsize=13, fontweight="bold", y=0.98)
+    fig.suptitle(fig_title, fontsize=13, fontweight="bold", y=0.97)
+    fig.subplots_adjust(bottom=0.14, top=0.84)
     fig.text(
         0.5,
-        0.01,
+        0.02,
         "Disclaimer: Independent dimensions only (no composite target score). RNA expression does not prove surface protein density or CAR recognition.",
         ha="center",
         va="bottom",
@@ -974,7 +1142,7 @@ def plot_target_coexpression(
             else ""
         )
         y_labels.append(
-            f"{row['disease']} | {row['stratum_label']}\n{row['combination_label']}{thresh_suffix} (n={int(row['donor_count'])})"
+            f"{row['disease']} | {_format_stratum_display(row['stratum_label'])}\n{row['combination_label']}{thresh_suffix} (n={int(row['donor_count'])})"
         )
 
     all_pos = pd.to_numeric(plot_df["all_positive_pct_mean"], errors="coerce").fillna(0.0).to_numpy()
@@ -1050,22 +1218,36 @@ def plot_target_coexpression(
     ax.set_xlabel("Donor-Level Mean Single-Cell Fraction (%)")
     ax.grid(axis="x", linestyle="--", alpha=0.4)
     ax.set_axisbelow(True)
+    fig.subplots_adjust(bottom=0.25, top=0.88)
     ax.legend(
         loc="upper center",
-        bbox_to_anchor=(0.45, -0.11),
+        bbox_to_anchor=(0.45, -0.10),
         ncol=3,
         frameon=True,
         fontsize=8.5,
     )
 
     plot_title = title or "Single-Cell Target Co-Expression & Escape Reservoir Breakdown (Donor-Aware)"
-    ax.set_title(plot_title, pad=14)
-    fig.text(
-        0.5,
-        0.01,
+    ax.set_title(plot_title, pad=22)
+    pending_dis = [d for d in ("LBCL", "MCL", "R/R B-ALL") if d not in set(plot_df["disease"])]
+    if pending_dis:
+        ax.text(
+            0.5,
+            1.01,
+            f"Cohort Pending Download (Phase 5 Pilot Step 3): {', '.join(pending_dis)}",
+            transform=ax.transAxes,
+            ha="center",
+            va="bottom",
+            fontsize=9.2,
+            color="#555555",
+        )
+    ax.text(
+        0.45,
+        -0.27,
         "Caveat: Single-cell RNA co-expression does not prove surface protein co-expression or dual-target CAR superiority.",
+        transform=ax.transAxes,
         ha="center",
-        va="bottom",
+        va="top",
         fontsize=8.3,
         style="italic",
         color="#555555",
@@ -1328,13 +1510,13 @@ def plot_safety_and_tme_context(
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
     n_panels = int(has_safety) + int(has_tme)
-    fig_w = 15.5 if n_panels == 2 else 9.5
-    fig_h = 6.6
+    fig_w = 20.5 if n_panels == 2 else 11.5
+    fig_h = 8.2
     fig, axes = plt.subplots(
         nrows=1,
         ncols=n_panels,
         figsize=(fig_w, fig_h),
-        gridspec_kw={"wspace": 0.42},
+        gridspec_kw={"width_ratios": [1.65, 1.0], "wspace": 0.72} if n_panels == 2 else None,
         squeeze=False,
     )
     ax_idx = 0
@@ -1381,12 +1563,13 @@ def plot_safety_and_tme_context(
                 ):
                     mat[r_idx, c_idx] = float(rec["gtex_rna_tpm"])
 
-        finite_vals = mat[np.isfinite(mat)]
+        log_mat = np.where(np.isfinite(mat), np.log10(np.maximum(mat, 0.0) + 1.0), np.nan)
+        finite_log = log_mat[np.isfinite(log_mat)]
         vmin = 0.0
-        vmax = float(finite_vals.max()) if finite_vals.size and finite_vals.max() > 0 else 1.0
+        vmax = float(finite_log.max()) if finite_log.size and finite_log.max() > 0 else 1.0
 
         cmap = plt.get_cmap("YlOrRd").with_extremes(bad="#EEEEEE")
-        im_a = ax_a.imshow(mat, aspect="auto", cmap=cmap, vmin=vmin, vmax=vmax)
+        im_a = ax_a.imshow(log_mat, aspect="auto", cmap=cmap, vmin=vmin, vmax=vmax)
 
         mid_val = (vmin + vmax) / 2.0
         for r_idx, sym in enumerate(targets_ordered):
@@ -1397,6 +1580,7 @@ def plot_safety_and_tme_context(
                 )
                 prot_tag = "P?" if prot_missing else "P+"
                 val = mat[r_idx, c_idx]
+                log_val = log_mat[r_idx, c_idx]
                 if np.isnan(val):
                     ax_a.text(
                         c_idx,
@@ -1408,7 +1592,7 @@ def plot_safety_and_tme_context(
                         color="#777777",
                     )
                 else:
-                    txt_col = "white" if val > mid_val else "#111111"
+                    txt_col = "white" if log_val > mid_val else "#111111"
                     ax_a.text(
                         c_idx,
                         r_idx,
@@ -1430,16 +1614,16 @@ def plot_safety_and_tme_context(
             [t.replace("_", " ") for t in tissues_ordered],
             rotation=40,
             ha="right",
-            fontsize=7.5,
+            fontsize=7.8,
         )
         ax_a.set_title(
-            "Panel A: Normal Tissue RNA & Protein Availability ([!] non-B liability; P?: missing protein)",
+            "Panel A: Normal Tissue RNA & Protein Availability ([!] non-B liability; P+/P?: HPA protein)",
             fontsize=10.2,
             fontweight="bold",
             pad=10,
         )
         cbar_a = fig.colorbar(im_a, ax=ax_a, fraction=0.035, pad=0.03)
-        cbar_a.set_label("Normal Tissue RNA (TPM)", fontsize=8.5, fontweight="bold")
+        cbar_a.set_label("Normal Tissue RNA: log10(TPM + 1)", fontsize=8.5, fontweight="bold")
 
     if has_tme:
         req_tme = {
@@ -1510,7 +1694,7 @@ def plot_safety_and_tme_context(
         y_labels_b = [
             f"{r['disease']} [{r['dataset_accession']}]"
             f"{' [TME-only]' if bool(r['tme_only_mode']) else ''}\n"
-            f"{r['stratum_label']} (n={int(r['donor_count'])})"
+            f"{_format_stratum_display(r['stratum_label'])} (n={int(r['donor_count'])})"
             for _, r in strata_df.iterrows()
         ]
         ax_b.set_yticks(range(len(strata_df)))
@@ -1530,10 +1714,11 @@ def plot_safety_and_tme_context(
         cbar_b.set_label("Donor-Level Mean Signature", fontsize=8.5, fontweight="bold")
 
     fig_title = title or "Normal Tissue On-Target/Off-Tumor Safety & TME Immune Context"
-    fig.suptitle(fig_title, fontsize=13, fontweight="bold", y=0.98)
+    fig.suptitle(fig_title, fontsize=13, fontweight="bold", y=0.96)
+    fig.subplots_adjust(bottom=0.25, top=0.86)
     fig.text(
         0.5,
-        0.01,
+        0.015,
         "Caveat: Low/absent RNA does not prove protein absence or clinical safety; research and educational use only (not for clinical decision support).",
         ha="center",
         va="bottom",
@@ -1548,11 +1733,29 @@ def plot_safety_and_tme_context(
     return out_path
 
 
-def main():
-    if not PROCESSED_METRICS_PATH.exists():
-        raise FileNotFoundError(f"Metrics file not found: {PROCESSED_METRICS_PATH}")
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Generate GenoQC sequence QC plots.")
+    parser.add_argument(
+        "--metrics-csv",
+        default=None,
+        help="Optional sequence metrics CSV path (defaults to all-surface metrics if present, else primary 3-target metrics).",
+    )
+    return parser.parse_args(argv)
 
-    df = pd.read_csv(PROCESSED_METRICS_PATH)
+
+def main(argv: list[str] | None = None):
+    args = parse_args(argv)
+    if args.metrics_csv:
+        metrics_path = Path(args.metrics_csv)
+    elif ALL_SURFACE_METRICS_PATH.exists():
+        metrics_path = ALL_SURFACE_METRICS_PATH
+    else:
+        metrics_path = PROCESSED_METRICS_PATH
+
+    if not metrics_path.exists():
+        raise FileNotFoundError(f"Metrics file not found: {metrics_path}")
+
+    df = pd.read_csv(metrics_path)
     validate_metrics_dataframe(df)
 
     FIGURES_DIR.mkdir(parents=True, exist_ok=True)
@@ -1560,7 +1763,7 @@ def main():
 
     labels, mrna_df, cds_df = prepare_paired_data(df)
 
-    print("=== Generating GenoQC Scientific Figures (300 DPI) ===")
+    print(f"=== Generating GenoQC Scientific Figures (300 DPI) from {metrics_path} ===")
     plot_length_comparison(labels, mrna_df, cds_df)
     plot_gc_comparison(labels, mrna_df, cds_df)
     plot_nucleotide_composition(df)

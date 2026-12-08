@@ -932,6 +932,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="Directory containing Phase 2-7 figures (integrated mode).",
     )
     parser.add_argument(
+        "--strict",
+        action="store_true",
+        help="Require all integrated Phase 2-7 artifacts to exist (default behavior unless --non-strict).",
+    )
+    parser.add_argument(
         "--non-strict",
         action="store_true",
         help="Allow partial integrated report with 'artifact_not_yet_generated' labels.",

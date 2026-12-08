@@ -456,12 +456,14 @@ def analyze_tme_context(
         require_manifest=require_manifest,
     )
 
+    tme_genes = sorted({g for sig_genes in TME_SIGNATURE_GENES.values() for g in sig_genes})
     expr_df, meta_raw, _ = normalize_input_data(
         adata=adata,
         h5ad_path=h5ad_path,
         expression_df=expression_df,
         metadata_df=metadata_df,
         layer=layer,
+        genes=tme_genes,
     )
     _check_single_cohort_integrity(meta_raw)
 
@@ -477,14 +479,24 @@ def analyze_tme_context(
     meta[donor_col] = meta[donor_col].astype(str).str.strip()
     if subtype_col and subtype_col in meta.columns:
         meta["_subtype"] = (
-            meta[subtype_col].fillna("unspecified").astype(str).str.strip().replace("", "unspecified")
+            meta[subtype_col]
+            .astype("object")
+            .fillna("unspecified")
+            .astype(str)
+            .str.strip()
+            .replace("", "unspecified")
         )
     else:
         meta["_subtype"] = "unspecified"
 
     if treatment_col and treatment_col in meta.columns:
         meta["_treatment_status"] = (
-            meta[treatment_col].fillna("unspecified").astype(str).str.strip().replace("", "unspecified")
+            meta[treatment_col]
+            .astype("object")
+            .fillna("unspecified")
+            .astype(str)
+            .str.strip()
+            .replace("", "unspecified")
         )
     else:
         meta["_treatment_status"] = "unspecified"
@@ -735,7 +747,7 @@ def build_cart_engineering_context(
 def save_safety_immunology_outputs(
     *,
     safety_result: dict[str, Any] | None = None,
-    tme_result: dict[str, Any] | None = None,
+    tme_result: dict[str, Any] | Sequence[dict[str, Any]] | None = None,
     engineering_context_df: pd.DataFrame | None = None,
     output_tables_dir: Path | str = DEFAULT_TABLES_DIR,
     provenance_path: Path | str | None = None,
@@ -758,11 +770,20 @@ def save_safety_immunology_outputs(
         safety_path = tables_dir / DEFAULT_SAFETY_FILENAME
         safety_df.to_csv(safety_path, index=False)
 
+    tme_list: list[dict[str, Any]] = []
+    if tme_result is not None:
+        if isinstance(tme_result, dict):
+            tme_list = [tme_result]
+        else:
+            tme_list = list(tme_result)
+
     tme_parts: list[pd.DataFrame] = []
     tme_only_df: pd.DataFrame | None = None
-    if tme_result is not None:
-        tme_only_df = tme_result["tme_summary_df"]
-        tme_parts.append(tme_only_df)
+    if tme_list:
+        tme_dfs = [r["tme_summary_df"] for r in tme_list if not r["tme_summary_df"].empty]
+        if tme_dfs:
+            tme_only_df = pd.concat(tme_dfs, ignore_index=True)
+            tme_parts.append(tme_only_df)
     if engineering_context_df is None:
         engineering_context_df = build_cart_engineering_context()
     tme_parts.append(engineering_context_df)
@@ -773,9 +794,11 @@ def save_safety_immunology_outputs(
 
     prov_out = Path(provenance_path) if provenance_path is not None else tables_dir / DEFAULT_PROVENANCE_FILENAME
     cfg_dir = Path(config_dir) if config_dir is not None else DEFAULT_CONFIG_DIR
-    datasets = []
-    if tme_result is not None and tme_result.get("dataset_accession"):
-        datasets.append(tme_result["dataset_accession"])
+    datasets: list[str] = []
+    for r in tme_list:
+        acc = r.get("dataset_accession")
+        if acc and acc not in datasets:
+            datasets.append(acc)
 
     prov_record = record_analysis_provenance(
         analysis_name="normal_tissue_safety_and_tme_context",
@@ -788,8 +811,12 @@ def save_safety_immunology_outputs(
         ],
         parameters={
             "has_safety_profile": safety_result is not None,
-            "has_tme_profile": tme_result is not None,
-            "tme_only_mode": tme_result.get("tme_only_mode") if tme_result else None,
+            "has_tme_profile": bool(tme_list),
+            "tme_only_mode": (
+                [bool(r.get("tme_only_mode")) for r in tme_list]
+                if len(tme_list) > 1
+                else (tme_list[0].get("tme_only_mode") if tme_list else None)
+            ),
             "clinical_decision_support": False,
         },
         datasets=datasets,
@@ -848,6 +875,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--subtype-col", default="subtype", help="Subtype column in adata.obs.")
     parser.add_argument("--treatment-col", default="treatment_status", help="Treatment column in adata.obs.")
     parser.add_argument(
+        "--all-surface-safety",
+        action="store_true",
+        help="Profile all 11 human CAR-T surface targets in Panel A regardless of --disease TME filter.",
+    )
+    parser.add_argument(
         "--output-tables-dir",
         default=str(DEFAULT_TABLES_DIR),
         help="Directory for output CSVs and provenance JSON.",
@@ -870,7 +902,7 @@ def main(argv: list[str] | None = None) -> None:
         input_files.append(args.hpa_csv)
 
     safety_res = profile_normal_tissue_safety(
-        disease=args.disease,
+        disease=None if args.all_surface_safety else args.disease,
         gtex_path=args.gtex_csv,
         hpa_path=args.hpa_csv,
     )
