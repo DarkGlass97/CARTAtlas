@@ -1,0 +1,264 @@
+schema_version: "1.0"
+scope:
+  organism: "Homo sapiens"
+  tax_id: 9606
+  research_mode: "100% dry-lab computational research"
+  clinical_decision_making: false
+
+primary_reference_targets:
+  CD19:
+    target_antigen: "CD19"
+    gene_symbol: "CD19"
+    aliases: ["B4", "CVID3"]
+    ncbi_gene_id: 930
+    uniprot_id: "P15391"
+    subcellular_location: "plasma_membrane"
+    role: "surface_reference"
+    is_cart_surface_target: true
+    status: "canonical_reference"
+  MS4A1:
+    target_antigen: "CD20"
+    gene_symbol: "MS4A1"
+    aliases: ["CD20", "B1"]
+    ncbi_gene_id: 931
+    uniprot_id: "P11836"
+    subcellular_location: "plasma_membrane"
+    role: "surface_reference"
+    is_cart_surface_target: true
+    status: "canonical_reference"
+  CD22:
+    target_antigen: "CD22"
+    gene_symbol: "CD22"
+    aliases: ["SIGLEC2", "BL-CAM"]
+    ncbi_gene_id: 933
+    uniprot_id: "P20273"
+    subcellular_location: "plasma_membrane"
+    role: "surface_reference"
+    is_cart_surface_target: true
+    status: "canonical_reference"
+
+alternative_surface_candidates:
+  CD79B:
+    target_antigen: "CD79B"
+    gene_symbol: "CD79B"
+    aliases: ["B29", "IGB"]
+    ncbi_gene_id: 974
+    uniprot_id: "P40259"
+    subcellular_location: "plasma_membrane"
+    role: "surface_candidate"
+    is_cart_surface_target: true
+    status: "research_candidate"
+  CD37:
+    target_antigen: "CD37"
+    gene_symbol: "CD37"
+    aliases: ["TSPAN26", "GP52-40"]
+    ncbi_gene_id: 951
+    uniprot_id: "P11049"
+    subcellular_location: "plasma_membrane"
+    role: "surface_candidate"
+    is_cart_surface_target: true
+    status: "research_candidate"
+  TNFRSF13C:
+    target_antigen: "BAFF-R"
+    gene_symbol: "TNFRSF13C"
+    aliases: ["BAFF-R", "BAFFR", "CD268"]
+    ncbi_gene_id: 115650
+    uniprot_id: "Q96RJ3"
+    subcellular_location: "plasma_membrane"
+    role: "surface_candidate"
+    is_cart_surface_target: true
+    status: "research_candidate"
+  CD72:
+    target_antigen: "CD72"
+    gene_symbol: "CD72"
+    aliases: ["LYB2"]
+    ncbi_gene_id: 971
+    uniprot_id: "P21854"
+    subcellular_location: "plasma_membrane"
+    role: "surface_candidate"
+    is_cart_surface_target: true
+    status: "research_candidate"
+  ROR1:
+    target_antigen: "ROR1"
+    gene_symbol: "ROR1"
+    aliases: ["NTRKR1"]
+    ncbi_gene_id: 4919
+    uniprot_id: "Q01973"
+    subcellular_location: "plasma_membrane"
+    role: "surface_candidate"
+    is_cart_surface_target: true
+    status: "research_candidate"
+  CD40:
+    target_antigen: "CD40"
+    gene_symbol: "CD40"
+    aliases: ["TNFRSF5", "Bp50"]
+    ncbi_gene_id: 958
+    uniprot_id: "P25942"
+    subcellular_location: "plasma_membrane"
+    role: "surface_candidate"
+    is_cart_surface_target: true
+    status: "research_candidate"
+  CD38:
+    target_antigen: "CD38"
+    gene_symbol: "CD38"
+    aliases: ["ADPRC1", "T10"]
+    ncbi_gene_id: 952
+    uniprot_id: "P28907"
+    subcellular_location: "plasma_membrane"
+    role: "surface_candidate"
+    is_cart_surface_target: true
+    status: "research_candidate"
+  CD24:
+    target_antigen: "CD24"
+    gene_symbol: "CD24"
+    aliases: ["CD24A"]
+    ncbi_gene_id: 100133941
+    uniprot_id: "P25063"
+    subcellular_location: "plasma_membrane"
+    role: "surface_candidate"
+    is_cart_surface_target: true
+    status: "research_candidate"
+    disease_restriction: "R/R B-ALL"
+    safety_flag: "broad granulocyte and epithelial expression"
+
+non_target_markers:
+  PAX5:
+    gene_symbol: "PAX5"
+    aliases: ["BSAP"]
+    ncbi_gene_id: 5079
+    subcellular_location: "nucleus"
+    marker_category: "transcription_factor"
+    is_cart_surface_target: false
+  EBF1:
+    gene_symbol: "EBF1"
+    aliases: ["EBF", "COE1"]
+    ncbi_gene_id: 1879
+    subcellular_location: "nucleus"
+    marker_category: "transcription_factor"
+    is_cart_surface_target: false
+  TCF3:
+    gene_symbol: "TCF3"
+    aliases: ["E2A", "E12", "E47"]
+    ncbi_gene_id: 6929
+    subcellular_location: "nucleus"
+    marker_category: "transcription_factor"
+    is_cart_surface_target: false
+  IKZF1:
+    gene_symbol: "IKZF1"
+    aliases: ["IKAROS"]
+    ncbi_gene_id: 10320
+    subcellular_location: "nucleus"
+    marker_category: "transcription_factor"
+    is_cart_surface_target: false
+  DNTT:
+    gene_symbol: "DNTT"
+    aliases: ["TDT"]
+    ncbi_gene_id: 1791
+    subcellular_location: "nucleus"
+    marker_category: "vdj_recombination_enzyme"
+    is_cart_surface_target: false
+  RAG1:
+    gene_symbol: "RAG1"
+    aliases: []
+    ncbi_gene_id: 5896
+    subcellular_location: "nucleus"
+    marker_category: "vdj_recombination_enzyme"
+    is_cart_surface_target: false
+  RAG2:
+    gene_symbol: "RAG2"
+    aliases: []
+    ncbi_gene_id: 5897
+    subcellular_location: "nucleus"
+    marker_category: "vdj_recombination_enzyme"
+    is_cart_surface_target: false
+  VPREB1:
+    gene_symbol: "VPREB1"
+    aliases: ["CD179a", "VPREB"]
+    ncbi_gene_id: 7441
+    subcellular_location: "endoplasmic_reticulum_and_pre_bcr_complex"
+    marker_category: "surrogate_light_chain_stage_marker"
+    is_cart_surface_target: false
+  IGLL1:
+    gene_symbol: "IGLL1"
+    aliases: ["CD179b", "LAMBDA5"]
+    ncbi_gene_id: 3543
+    subcellular_location: "endoplasmic_reticulum_and_pre_bcr_complex"
+    marker_category: "surrogate_light_chain_stage_marker"
+    is_cart_surface_target: false
+  MME:
+    gene_symbol: "MME"
+    aliases: ["CD10", "CALLA", "NEP"]
+    ncbi_gene_id: 4311
+    subcellular_location: "plasma_membrane"
+    marker_category: "diagnostic_stage_marker"
+    is_cart_surface_target: false
+  BCL6:
+    gene_symbol: "BCL6"
+    aliases: ["BCL5", "ZNF51"]
+    ncbi_gene_id: 604
+    subcellular_location: "nucleus"
+    marker_category: "transcription_factor"
+    is_cart_surface_target: false
+  IRF4:
+    gene_symbol: "IRF4"
+    aliases: ["MUM1", "LSIRF"]
+    ncbi_gene_id: 3662
+    subcellular_location: "nucleus"
+    marker_category: "transcription_factor"
+    is_cart_surface_target: false
+  PRDM1:
+    gene_symbol: "PRDM1"
+    aliases: ["BLIMP1"]
+    ncbi_gene_id: 639
+    subcellular_location: "nucleus"
+    marker_category: "transcription_factor"
+    is_cart_surface_target: false
+  XBP1:
+    gene_symbol: "XBP1"
+    aliases: ["TREB5"]
+    ncbi_gene_id: 7494
+    subcellular_location: "nucleus_and_endoplasmic_reticulum"
+    marker_category: "transcription_factor"
+    is_cart_surface_target: false
+  SDC1:
+    gene_symbol: "SDC1"
+    aliases: ["CD138", "SYND1"]
+    ncbi_gene_id: 6382
+    subcellular_location: "plasma_membrane"
+    marker_category: "diagnostic_plasma_cell_marker"
+    is_cart_surface_target: false
+  BCL2:
+    gene_symbol: "BCL2"
+    aliases: ["PPP1R50"]
+    ncbi_gene_id: 596
+    subcellular_location: "mitochondrion_outer_membrane"
+    marker_category: "apoptosis_regulator"
+    is_cart_surface_target: false
+  MYC:
+    gene_symbol: "MYC"
+    aliases: ["c-Myc", "bHLHe39"]
+    ncbi_gene_id: 4609
+    subcellular_location: "nucleus"
+    marker_category: "transcription_factor"
+    is_cart_surface_target: false
+  CCND1:
+    gene_symbol: "CCND1"
+    aliases: ["BCL1", "PRAD1", "Cyclin D1"]
+    ncbi_gene_id: 595
+    subcellular_location: "nucleus"
+    marker_category: "cell_cycle_diagnostic_marker"
+    is_cart_surface_target: false
+  SOX11:
+    gene_symbol: "SOX11"
+    aliases: []
+    ncbi_gene_id: 6664
+    subcellular_location: "nucleus"
+    marker_category: "transcription_factor_diagnostic_marker"
+    is_cart_surface_target: false
+  CD5:
+    gene_symbol: "CD5"
+    aliases: ["LEU1", "T1"]
+    ncbi_gene_id: 921
+    subcellular_location: "plasma_membrane"
+    marker_category: "diagnostic_lineage_marker"
+    is_cart_surface_target: false

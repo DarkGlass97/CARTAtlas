@@ -1,5 +1,7 @@
+import argparse
 import os
 import re
+import sys
 import time
 from datetime import datetime
 from pathlib import Path
@@ -10,36 +12,67 @@ from Bio.SeqFeature import ExactPosition
 from Bio.SeqRecord import SeqRecord
 import pandas as pd
 
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
-# Strict biological scope: Homo sapiens (TaxID: 9606) CD19, CD20 (MS4A1), and CD22 only
-TARGETS = [
-    {
-        "target_antigen": "CD19",
-        "gene_symbol": "CD19",
-        "ncbi_gene_id": 930,
-        "organism": "Homo sapiens",
-        "tax_id": 9606,
-    },
-    {
-        "target_antigen": "CD20",
-        "gene_symbol": "MS4A1",
-        "ncbi_gene_id": 931,
-        "organism": "Homo sapiens",
-        "tax_id": 9606,
-    },
-    {
-        "target_antigen": "CD22",
-        "gene_symbol": "CD22",
-        "ncbi_gene_id": 933,
-        "organism": "Homo sapiens",
-        "tax_id": 9606,
-    },
-]
+from src.panels import (  # noqa: E402
+    EXPECTED_ORGANISM,
+    EXPECTED_TAX_ID,
+    get_alternative_surface_candidates,
+    get_primary_reference_targets,
+    validate_protein_accession,
+    validate_transcript_accession,
+)
+
+
+# Declaratively loaded default reference panel: Homo sapiens (TaxID: 9606) CD19, CD20 (MS4A1), and CD22
+TARGETS = get_primary_reference_targets()
 
 RAW_DATA_DIR = Path("data/raw")
 ACCESSION_VERSION_RE = re.compile(r"^NM_\d+\.\d+$")
+PREDICTED_ACCESSION_VERSION_RE = re.compile(r"^XM_\d+\.\d+$")
 PROTEIN_VERSION_RE = re.compile(r"^NP_\d+\.\d+$")
+PREDICTED_PROTEIN_VERSION_RE = re.compile(r"^XP_\d+\.\d+$")
 VALID_STOP_CODONS = {"TAA", "TAG", "TGA"}
+
+
+def get_targets_for_panel(panel: str = "primary", disease: str | None = None) -> list[dict]:
+    """Resolve target metadata list from declarative YAML panels."""
+    if panel == "primary":
+        return get_primary_reference_targets()
+    if panel == "alternative":
+        return get_alternative_surface_candidates(disease=disease)
+    if panel == "all_surface":
+        primary = get_primary_reference_targets()
+        seen = {item["gene_symbol"] for item in primary}
+        combined = list(primary)
+        for cand in get_alternative_surface_candidates(disease=disease):
+            if cand["gene_symbol"] not in seen:
+                combined.append(cand)
+                seen.add(cand["gene_symbol"])
+        return combined
+    raise ValueError(
+        f"Invalid panel '{panel}'; expected one of 'primary', 'alternative', 'all_surface'."
+    )
+
+
+def is_valid_transcript_accession(accession: str, allow_predicted: bool = False) -> bool:
+    """Validate curated RefSeq (NM_) and optionally predicted RefSeq (XM_) transcript accessions."""
+    try:
+        validate_transcript_accession(accession, allow_predicted=allow_predicted)
+        return True
+    except ValueError:
+        return False
+
+
+def is_valid_protein_accession(accession: str, allow_predicted: bool = False) -> bool:
+    """Validate curated RefSeq (NP_) and optionally predicted RefSeq (XP_) protein accessions."""
+    try:
+        validate_protein_accession(accession, allow_predicted=allow_predicted)
+        return True
+    except ValueError:
+        return False
 
 
 def configure_entrez() -> float:
@@ -201,10 +234,16 @@ def extract_utr_lengths(mrna_record, cds_feature, cds_seq_len: int) -> dict:
     }
 
 
-def validate_cds_and_protein(cds_seq: Seq, cds_feature, target_info: dict, transcript_id: str) -> dict:
+def validate_cds_and_protein(
+    cds_seq: Seq,
+    cds_feature,
+    target_info: dict,
+    transcript_id: str,
+    allow_predicted: bool = False,
+) -> dict:
     """
     Perform strict biological validation on an extracted CDS and compare its
-    translation against the GenBank annotated RefSeq protein (NP_) sequence.
+    translation against the GenBank annotated RefSeq protein (NP_, or XP_ when allow_predicted=True) sequence.
     """
     gene_symbol = target_info["gene_symbol"]
     seq_str = str(cds_seq).upper()
@@ -263,7 +302,7 @@ def validate_cds_and_protein(cds_seq: Seq, cds_feature, target_info: dict, trans
             f"[{gene_symbol} | {transcript_id}] CDS feature is missing 'protein_id' qualifier."
         )
     protein_id = protein_ids[0].strip()
-    if not PROTEIN_VERSION_RE.match(protein_id):
+    if not is_valid_protein_accession(protein_id, allow_predicted=allow_predicted):
         raise ValueError(
             f"[{gene_symbol} | {transcript_id}] Invalid RefSeq protein accession.version: '{protein_id}'."
         )
@@ -288,20 +327,25 @@ def validate_cds_and_protein(cds_seq: Seq, cds_feature, target_info: dict, trans
     }
 
 
-def select_and_validate_transcript(target_info: dict, records: list) -> dict:
+def select_and_validate_transcript(
+    target_info: dict,
+    records: list,
+    allow_predicted: bool = False,
+) -> dict:
     """
     Validate retrieved GenBank records against expected organism, tax_id, and NCBI Gene ID,
     enforce strict MANE Select uniqueness (no silent fallback), and extract/validate CDS and UTRs.
     """
     gene_symbol = target_info["gene_symbol"]
     expected_gene_id = target_info["ncbi_gene_id"]
-    expected_organism = target_info["organism"]
-    expected_tax_id = target_info["tax_id"]
+    expected_organism = target_info.get("organism", EXPECTED_ORGANISM)
+    expected_tax_id = target_info.get("tax_id", EXPECTED_TAX_ID)
 
-    # Filter for RefSeq NM_ records belonging to the expected organism and Gene ID
+    # Filter for RefSeq NM_ (or XM_ when allow_predicted=True) records belonging to the expected organism and Gene ID
+    allowed_prefixes = ("NM_", "XM_") if allow_predicted else ("NM_",)
     nm_records = []
     for rec in records:
-        if not rec.id.startswith("NM_"):
+        if not rec.id.startswith(allowed_prefixes):
             continue
         if rec.annotations.get("organism") != expected_organism:
             continue
@@ -314,8 +358,9 @@ def select_and_validate_transcript(target_info: dict, records: list) -> dict:
         nm_records.append(rec)
 
     if not nm_records:
+        prefix_label = "NM_/XM_" if allow_predicted else "NM_"
         raise ValueError(
-            f"[{gene_symbol}] No RefSeq NM_ records matched organism '{expected_organism}' "
+            f"[{gene_symbol}] No RefSeq {prefix_label} records matched organism '{expected_organism}' "
             f"(TaxID {expected_tax_id}) and NCBI Gene ID {expected_gene_id}."
         )
 
@@ -334,9 +379,10 @@ def select_and_validate_transcript(target_info: dict, records: list) -> dict:
         )
 
     selected_mrna = mane_records[0]
-    if not ACCESSION_VERSION_RE.match(selected_mrna.id):
+    if not is_valid_transcript_accession(selected_mrna.id, allow_predicted=allow_predicted):
+        prefix_label = "NM_/XM_" if allow_predicted else "NM_"
         raise ValueError(
-            f"[{gene_symbol}] Selected transcript '{selected_mrna.id}' lacks a valid NM_ accession.version."
+            f"[{gene_symbol}] Selected transcript '{selected_mrna.id}' lacks a valid {prefix_label} accession.version."
         )
 
     # Extract and validate the annotated CDS feature
@@ -349,7 +395,11 @@ def select_and_validate_transcript(target_info: dict, records: list) -> dict:
     cds_seq = cds_feature.extract(selected_mrna.seq)
 
     protein_validation = validate_cds_and_protein(
-        cds_seq, cds_feature, target_info, selected_mrna.id
+        cds_seq,
+        cds_feature,
+        target_info,
+        selected_mrna.id,
+        allow_predicted=allow_predicted,
     )
     utr_info = extract_utr_lengths(selected_mrna, cds_feature, len(cds_seq))
 
@@ -387,7 +437,10 @@ def select_and_validate_transcript(target_info: dict, records: list) -> dict:
 
 
 def fetch_canonical_data(
-    target_info: dict, id_list: list[str], request_delay: float = 0.4
+    target_info: dict,
+    id_list: list[str],
+    request_delay: float = 0.4,
+    allow_predicted: bool = False,
 ) -> dict:
     """Fetch GenBank records from NCBI for a target and validate its MANE Select transcript."""
     gene_symbol = target_info["gene_symbol"]
@@ -413,17 +466,53 @@ def fetch_canonical_data(
             f"received {len(records)}."
         )
 
-    return select_and_validate_transcript(target_info, records)
+    return select_and_validate_transcript(target_info, records, allow_predicted=allow_predicted)
 
 
-def main(force_refresh: bool = False):
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    """Parse CLI arguments for NCBI RefSeq target acquisition."""
+    parser = argparse.ArgumentParser(
+        description="Acquire and validate human CAR-T target RefSeq transcripts from NCBI Entrez."
+    )
+    parser.add_argument(
+        "--panel",
+        choices=["primary", "alternative", "all_surface"],
+        default="primary",
+        help="Target panel from config/target_panels.yaml to retrieve (default: primary).",
+    )
+    parser.add_argument(
+        "--disease",
+        default=None,
+        help="Optional approved disease filter (LBCL, MCL, or R/R B-ALL) for alternative/all_surface panels.",
+    )
+    parser.add_argument(
+        "--allow-predicted",
+        action="store_true",
+        help="Permit predicted RefSeq XM_/XP_ accessions in addition to curated NM_/NP_ accessions.",
+    )
+    parser.add_argument(
+        "--force-refresh",
+        action="store_true",
+        help="Re-download and overwrite existing metadata/FASTA files.",
+    )
+    return parser.parse_args(argv)
+
+
+def main(
+    force_refresh: bool = False,
+    panel: str = "primary",
+    disease: str | None = None,
+    allow_predicted: bool = False,
+):
+    targets = get_targets_for_panel(panel=panel, disease=disease)
     request_delay = configure_entrez()
     RAW_DATA_DIR.mkdir(parents=True, exist_ok=True)
-    metadata_path = RAW_DATA_DIR / "ncbi_metadata.csv"
+    metadata_filename = "ncbi_metadata.csv" if panel == "primary" else f"ncbi_metadata_{panel}.csv"
+    metadata_path = RAW_DATA_DIR / metadata_filename
 
     if metadata_path.exists() and not force_refresh:
         print(f"[INFO] Data already exist at: {metadata_path}")
-        print("Use main(force_refresh=True) to re-download and re-validate.")
+        print("Use main(force_refresh=True) or --force-refresh to re-download and re-validate.")
         return
 
     all_mrna_records: list[SeqRecord] = []
@@ -432,10 +521,14 @@ def main(force_refresh: bool = False):
     metadata_rows: list[dict] = []
     download_date = datetime.now().strftime("%Y-%m-%d")
 
-    print("=== NCBI RefSeq Data Acquisition & Biological Validation Started (CD19, MS4A1/CD20, CD22) ===\n")
+    target_labels = ", ".join(
+        f"{t['gene_symbol']}/{t['target_antigen']}" if t["gene_symbol"] != t["target_antigen"] else t["gene_symbol"]
+        for t in targets
+    )
+    print(f"=== NCBI RefSeq Data Acquisition & Biological Validation Started ({target_labels}) ===\n")
 
     # Stage 1: Acquire and validate all targets in memory before writing any files (fail-fast)
-    for target in TARGETS:
+    for target in targets:
         gene = target["gene_symbol"]
         antigen = target["target_antigen"]
         print(
@@ -446,7 +539,12 @@ def main(force_refresh: bool = False):
         id_list = search_refseq_transcripts(gene, target["organism"], request_delay=request_delay)
         time.sleep(request_delay)
 
-        result = fetch_canonical_data(target, id_list, request_delay=request_delay)
+        result = fetch_canonical_data(
+            target,
+            id_list,
+            request_delay=request_delay,
+            allow_predicted=allow_predicted,
+        )
 
         mrna_rec = result["mrna_record"]
         cds_rec = result["cds_record"]
@@ -501,12 +599,18 @@ def main(force_refresh: bool = False):
             f"Retrieved NM_ records: {result['total_refseq_nm_records']}\n"
         )
 
-    # Stage 2: Write outputs only after all 3 targets pass mandatory validation
+    # Stage 2: Write outputs only after all targets pass mandatory validation
     for file_path, record in per_target_files:
         SeqIO.write(record, file_path, "fasta")
 
-    SeqIO.write(all_mrna_records, RAW_DATA_DIR / "all_targets_mrna_raw.fasta", "fasta")
-    SeqIO.write(all_cds_records, RAW_DATA_DIR / "all_targets_cds_raw.fasta", "fasta")
+    mrna_bundle_name = (
+        "all_targets_mrna_raw.fasta" if panel == "primary" else f"{panel}_targets_mrna_raw.fasta"
+    )
+    cds_bundle_name = (
+        "all_targets_cds_raw.fasta" if panel == "primary" else f"{panel}_targets_cds_raw.fasta"
+    )
+    SeqIO.write(all_mrna_records, RAW_DATA_DIR / mrna_bundle_name, "fasta")
+    SeqIO.write(all_cds_records, RAW_DATA_DIR / cds_bundle_name, "fasta")
 
     df_meta = pd.DataFrame(metadata_rows)
     df_meta.to_csv(metadata_path, index=False)
@@ -514,4 +618,10 @@ def main(force_refresh: bool = False):
 
 
 if __name__ == "__main__":
-    main()
+    cli_args = parse_args()
+    main(
+        force_refresh=cli_args.force_refresh,
+        panel=cli_args.panel,
+        disease=cli_args.disease,
+        allow_predicted=cli_args.allow_predicted,
+    )

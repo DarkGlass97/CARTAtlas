@@ -1,0 +1,66 @@
+schema_version: "1.0"
+scope:
+  organism: "Homo sapiens"
+  tax_id: 9606
+  approved_disease_groups: ["LBCL", "MCL", "R/R B-ALL"]
+  research_mode: "100% dry-lab computational research"
+
+diseases:
+  LBCL:
+    full_name: "Large B-Cell Lymphoma"
+    cell_of_origin_context: ["Germinal Center B", "Activated B"]
+    subtypes:
+      GCB:
+        label: "Germinal Center B-cell-like"
+        characteristic_markers: ["BCL6", "MME", "MYC", "BCL2"]
+      ABC:
+        label: "Activated B-cell-like"
+        characteristic_markers: ["IRF4", "PRDM1", "BCL2", "MYC"]
+    biology_notes: >
+      Mature B-cell lymphoma encompassing GCB and ABC cell-of-origin states.
+      Evaluated for reference CAR-T surface targets and alternative mature
+      B-cell surface candidates across tumor cell states.
+    primary_reference_targets: ["CD19", "MS4A1", "CD22"]
+    disease_relevant_candidates: ["CD79B", "CD37", "TNFRSF13C", "CD72", "CD40", "CD38", "ROR1"]
+    excluded_candidates: ["CD24"]
+
+  MCL:
+    full_name: "Mantle Cell Lymphoma"
+    cell_of_origin_context: ["Mature Naive B", "Memory B"]
+    subtypes:
+      classical_nodal:
+        label: "Classical Nodal MCL"
+        characteristic_markers: ["CCND1", "SOX11", "CD5", "PAX5"]
+      leukemic_non_nodal:
+        label: "Leukemic Non-Nodal MCL"
+        characteristic_markers: ["CCND1", "CD5"]
+        low_or_absent_markers: ["SOX11"]
+    biology_notes: >
+      Characterized by CCND1 overexpression (t(11;14)), frequent SOX11 expression
+      in classical nodal disease, and aberrant CD5 co-expression on mature B cells.
+      ROR1 is a prominent research candidate in MCL alongside B-cell surface targets.
+    primary_reference_targets: ["CD19", "MS4A1", "CD22"]
+    disease_relevant_candidates: ["ROR1", "CD79B", "CD37", "TNFRSF13C", "CD72", "CD40", "CD38"]
+    excluded_candidates: ["CD24"]
+
+  "R/R B-ALL":
+    full_name: "Relapsed/Refractory B-Cell Acute Lymphoblastic Leukemia"
+    cell_of_origin_context: ["Pro-B", "Pre-BI", "Large Pre-BII", "Small Pre-BII"]
+    subtypes:
+      early_precursor_signature:
+        label: "Pro-B / Pre-B Leukemic States"
+        characteristic_markers: ["DNTT", "RAG1", "RAG2", "VPREB1", "IGLL1", "MME", "PAX5", "EBF1", "TCF3", "IKZF1"]
+      treatment_timepoints: ["pre_treatment_diagnosis", "relapse_post_therapy"]
+      lineage_plasticity_and_escape:
+        notes: >
+          Tracks developmental arrest states, pre-treatment vs. relapse target
+          heterogeneity, and potential myeloid/early-progenitor lineage plasticity
+          markers when evaluating CD19/CD22 loss or alternative surface candidates.
+        lineage_plasticity_markers: ["CD34", "MME", "DNTT", "PAX5", "EBF1", "IKZF1"]
+    biology_notes: >
+      Precursor B-cell malignancy spanning Pro-B and Pre-B developmental states.
+      MS4A1 (CD20) expression is frequently variable or low in early Pro-B/Pre-BI
+      states, motivating evaluation of CD22, CD79B, CD72, TNFRSF13C, CD38, ROR1,
+      and disease-restricted CD24 (flagged for broad granulocyte/epithelial expression).
+    primary_reference_targets: ["CD19", "MS4A1", "CD22"]
+    disease_relevant_candidates: ["CD79B", "CD37", "TNFRSF13C", "CD72", "ROR1", "CD40", "CD38", "CD24"]

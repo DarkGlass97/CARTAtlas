@@ -1,0 +1,117 @@
+schema_version: "1.0"
+scope:
+  organism: "Homo sapiens"
+  tax_id: 9606
+  research_mode: "100% dry-lab computational research"
+
+required_fields:
+  - accession_id
+  - source_url
+  - publication
+  - version
+  - download_date
+  - organism
+  - disease_annotation
+  - sample_count
+  - cell_count
+  - treatment_status
+  - tissue_origin
+  - processing_method
+  - inclusion_status
+  - inclusion_exclusion_rationale
+
+datasets:
+  GSE182434:
+    accession_id: "GSE182434"
+    source_url: "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE182434"
+    publication: "Steen et al., Cancer Cell 2021 (PMID: 34597589; DOI: 10.1016/j.ccell.2021.09.009)"
+    version: "pending_download"
+    download_date: null
+    organism: "Homo sapiens"
+    disease_annotation: "LBCL"
+    sample_count: 14
+    cell_count: null
+    treatment_status: "mixed_or_annotated_in_series_metadata"
+    tissue_origin: "lymph_node_and_tonsil_control"
+    processing_method: "scRNA-seq (10x Genomics; sorted B-cell and non-B-cell paired fractions)"
+    inclusion_status: "included"
+    inclusion_exclusion_rationale: >
+      Primary scRNA-seq reference cohort for LBCL (ABC and GCB subtypes) with
+      paired B-cell and microenvironment fractions suitable for malignant B-cell
+      target expression profiling.
+
+  GSE32018:
+    accession_id: "GSE32018"
+    source_url: "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE32018"
+    publication: "Gomez-Abad et al., Blood 2011 (PMID: 21937691; DOI: 10.1182/blood-2011-03-340893)"
+    version: "pending_download"
+    download_date: null
+    organism: "Homo sapiens"
+    disease_annotation: "MCL"
+    sample_count: 114
+    cell_count: null
+    treatment_status: "pre_treatment_diagnostic_biopsy"
+    tissue_origin: "lymph_node_and_tonsil_control"
+    processing_method: "bulk_microarray_gene_expression"
+    inclusion_status: "included_bulk_reference"
+    inclusion_exclusion_rationale: >
+      Multi-subtype B-NHL bulk cohort (114 total samples) containing an MCL
+      subset alongside normal lymph node/tonsil controls; requires subtype
+      filtering to isolate MCL samples prior to analysis.
+
+  GSE184031:
+    accession_id: "GSE184031"
+    source_url: "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE184031"
+    publication: "GEO direct submission (no standalone primary PMID indexed)"
+    version: "pending_download"
+    download_date: null
+    organism: "Homo sapiens"
+    disease_annotation: "MCL"
+    sample_count: null
+    cell_count: null
+    treatment_status: "unknown_pending_metadata_inspection"
+    tissue_origin: "peripheral_blood_or_lymphoid_mcl_samples"
+    processing_method: "scRNA-seq (CD19+ depleted)"
+    inclusion_status: "excluded_from_malignant_bcell_quantification"
+    inclusion_exclusion_rationale: >
+      Explicitly excluded from malignant B-cell target quantification because
+      CD19+ depletion removes canonical B-cell populations and introduces
+      severe selection bias for B-cell surface target expression.
+
+  GSE130116:
+    accession_id: "GSE130116"
+    source_url: "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE130116"
+    publication: "Witkowski et al., Cancer Cell 2020 (PMID: 32470390; DOI: 10.1016/j.ccell.2020.04.015)"
+    version: "pending_download"
+    download_date: null
+    organism: "Homo sapiens"
+    disease_annotation: "R/R B-ALL"
+    sample_count: null
+    cell_count: null
+    treatment_status: "paired_diagnosis_remission_relapse"
+    tissue_origin: "bone_marrow"
+    processing_method: "scRNA-seq (10x Genomics; sorted CD19+ and CD19-CD45+ fractions)"
+    inclusion_status: "included"
+    inclusion_exclusion_rationale: >
+      Paired diagnosis, remission, and relapse human B-ALL bone marrow scRNA-seq
+      cohort enabling comparison of pre-treatment vs. relapse target expression
+      and developmental state shifts.
+
+  GSE132509:
+    accession_id: "GSE132509"
+    source_url: "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE132509"
+    publication: "Caron et al., Scientific Reports 2020 (DOI: 10.1038/s41598-020-64929-x)"
+    version: "pending_download"
+    download_date: null
+    organism: "Homo sapiens"
+    disease_annotation: "R/R B-ALL"
+    sample_count: null
+    cell_count: null
+    treatment_status: "pediatric_diagnosis_pre_b_all"
+    tissue_origin: "bone_marrow"
+    processing_method: "scRNA-seq (10x Genomics 3')"
+    inclusion_status: "included"
+    inclusion_exclusion_rationale: >
+      Pediatric Pre-B ALL and healthy pediatric bone marrow scRNA-seq cohort
+      providing single-cell developmental trajectory context for early B-cell
+      precursor states.

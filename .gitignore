@@ -12,3 +12,12 @@ __pycache__/
 # IDE settings
 .vscode/
 .idea/
+
+# Large raw omics & count matrix files
+*.h5ad
+*.fastq*
+*.bam
+*.mtx*
+data/raw/**/*.csv
+data/raw/**/*.tsv
+!data/raw/ncbi_metadata.csv

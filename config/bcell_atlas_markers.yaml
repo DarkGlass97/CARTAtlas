@@ -1,0 +1,130 @@
+schema_version: "1.0"
+scope:
+  organism: "Homo sapiens"
+  tax_id: 9606
+  topology: "branched_directed_acyclic_graph"
+  description: >
+    12 normal human B-cell developmental stages modeled as a branched
+    differentiation graph (bone marrow lymphopoiesis -> peripheral maturation ->
+    branched germinal-center and extrafollicular effector/memory fates).
+
+stages:
+  Pro-B:
+    stage_id: "pro_b"
+    compartment: "bone_marrow"
+    parent_stages: []
+    branch_targets: ["Pre-BI"]
+    canonical_markers:
+      positive: ["CD34", "DNTT", "PAX5", "EBF1", "TCF3", "IKZF1", "RAG1", "RAG2", "MME", "CD19"]
+      low_or_absent: ["MS4A1", "SDC1"]
+    notes: "Early B-lineage commitment and IGH D-J recombination; CD19 onset."
+
+  Pre-BI:
+    stage_id: "pre_b_1"
+    compartment: "bone_marrow"
+    parent_stages: ["Pro-B"]
+    branch_targets: ["Large Pre-BII"]
+    canonical_markers:
+      positive: ["PAX5", "EBF1", "TCF3", "IKZF1", "DNTT", "RAG1", "RAG2", "VPREB1", "IGLL1", "MME", "CD19", "CD22", "CD79B"]
+      low_or_absent: ["MS4A1", "SDC1"]
+    notes: "V-DJ IGH rearrangement and surrogate light-chain (VPREB1/IGLL1) assembly."
+
+  Large Pre-BII:
+    stage_id: "large_pre_b_2"
+    compartment: "bone_marrow"
+    parent_stages: ["Pre-BI"]
+    branch_targets: ["Small Pre-BII"]
+    canonical_markers:
+      positive: ["PAX5", "EBF1", "VPREB1", "IGLL1", "CD19", "CD22", "CD79B", "CD24", "MME", "MKI67"]
+      low_or_absent: ["DNTT", "RAG1", "RAG2"]
+    notes: "Pre-BCR-driven proliferative expansion with transient downregulation of RAG1/RAG2."
+
+  Small Pre-BII:
+    stage_id: "small_pre_b_2"
+    compartment: "bone_marrow"
+    parent_stages: ["Large Pre-BII"]
+    branch_targets: ["Immature B"]
+    canonical_markers:
+      positive: ["PAX5", "IKZF1", "RAG1", "RAG2", "CD19", "CD22", "CD79B", "CD24", "MME", "MS4A1"]
+      low_or_absent: ["VPREB1", "IGLL1", "DNTT"]
+    notes: "Cell-cycle exit and IGK/IGL light-chain VJ recombination; MS4A1 (CD20) upregulation begins."
+
+  Immature B:
+    stage_id: "immature_b"
+    compartment: "bone_marrow"
+    parent_stages: ["Small Pre-BII"]
+    branch_targets: ["Transitional B"]
+    canonical_markers:
+      positive: ["CD19", "MS4A1", "CD22", "CD79B", "CD37", "CD72", "CD24", "PAX5", "IGHM"]
+      low_or_absent: ["DNTT", "RAG1", "RAG2", "VPREB1", "IGLL1"]
+    notes: "Surface IgM+ BCR expression and central tolerance selection before bone marrow egress."
+
+  Transitional B:
+    stage_id: "transitional_b"
+    compartment: "peripheral_blood_and_spleen"
+    parent_stages: ["Immature B"]
+    branch_targets: ["Mature Naive B"]
+    canonical_markers:
+      positive: ["CD19", "MS4A1", "CD22", "CD79B", "CD37", "CD72", "TNFRSF13C", "CD24", "CD38", "MME", "IGHM"]
+      low_or_absent: ["BCL6", "PRDM1", "SDC1"]
+    notes: "Recent bone marrow emigrants expressing high CD24/CD38 and acquiring BAFF-R (TNFRSF13C)."
+
+  Mature Naive B:
+    stage_id: "mature_naive_b"
+    compartment: "peripheral_blood_and_secondary_lymphoid"
+    parent_stages: ["Transitional B"]
+    branch_targets: ["Activated B"]
+    canonical_markers:
+      positive: ["CD19", "MS4A1", "CD22", "CD79B", "CD37", "TNFRSF13C", "CD72", "CD40", "PAX5", "IGHD", "IGHM"]
+      low_or_absent: ["CD27", "CD38", "BCL6", "PRDM1", "SDC1"]
+    notes: "Recirculating IgD+IgM+ follicular/naive B cells poised for antigen encounter."
+
+  Activated B:
+    stage_id: "activated_b"
+    compartment: "secondary_lymphoid_organ"
+    parent_stages: ["Mature Naive B"]
+    branch_targets: ["Germinal Center B", "Memory B", "Plasmablast"]
+    canonical_markers:
+      positive: ["CD19", "MS4A1", "CD22", "CD79B", "CD37", "TNFRSF13C", "CD40", "IRF4", "MYC", "CD69", "CD86"]
+      low_or_absent: ["PRDM1", "SDC1"]
+    notes: "Branched decision hub following BCR/CD40 stimulation: enters GC reaction, extrafollicular memory, or plasmablast differentiation."
+
+  Germinal Center B:
+    stage_id: "germinal_center_b"
+    compartment: "secondary_lymphoid_organ"
+    parent_stages: ["Activated B"]
+    branch_targets: ["Memory B", "Plasmablast"]
+    canonical_markers:
+      positive: ["CD19", "MS4A1", "CD22", "CD79B", "CD37", "CD40", "CD38", "MME", "BCL6", "PAX5", "AICDA", "MKI67"]
+      low_or_absent: ["BCL2", "PRDM1", "SDC1"]
+    notes: "Dark/light zone somatic hypermutation and affinity maturation driven by BCL6; branches to Memory B or Plasmablast."
+
+  Memory B:
+    stage_id: "memory_b"
+    compartment: "peripheral_blood_and_secondary_lymphoid"
+    parent_stages: ["Activated B", "Germinal Center B"]
+    branch_targets: ["Plasmablast"]
+    canonical_markers:
+      positive: ["CD19", "MS4A1", "CD22", "CD79B", "CD37", "TNFRSF13C", "CD72", "CD40", "CD27", "BCL2", "PAX5"]
+      low_or_absent: ["BCL6", "PRDM1", "SDC1"]
+    notes: "Long-lived quiescent antigen-experienced B cells (GC-dependent or extrafollicular); antigen recall reactivation to plasmablasts/secondary responses is modeled downstream toward Plasmablast in the forward developmental DAG."
+
+  Plasmablast:
+    stage_id: "plasmablast"
+    compartment: "peripheral_blood_and_secondary_lymphoid"
+    parent_stages: ["Activated B", "Germinal Center B", "Memory B"]
+    branch_targets: ["Plasma Cell"]
+    canonical_markers:
+      positive: ["CD38", "IRF4", "PRDM1", "XBP1", "CD19", "CD27", "MKI67"]
+      low_or_absent: ["MS4A1", "PAX5", "BCL6", "TNFRSF13C"]
+    notes: "Proliferating antibody-secreting precursors; PAX5/MS4A1 repression and PRDM1/IRF4/XBP1 induction."
+
+  Plasma Cell:
+    stage_id: "plasma_cell"
+    compartment: "bone_marrow_and_mucosa"
+    parent_stages: ["Plasmablast"]
+    branch_targets: []
+    canonical_markers:
+      positive: ["SDC1", "CD38", "IRF4", "PRDM1", "XBP1"]
+      low_or_absent: ["CD19", "MS4A1", "CD22", "PAX5", "BCL6", "TNFRSF13C"]
+    notes: "Terminally differentiated antibody-secreting cell; typically loses canonical mature B-cell surface targets (MS4A1, CD22, often CD19)."
