@@ -1,0 +1,88 @@
+{
+  "analysis_name": "normal_tissue_safety_and_tme_context",
+  "timestamp_utc": "2026-12-08T11:17:45.877816+00:00",
+  "organism": "Homo sapiens",
+  "tax_id": 9606,
+  "research_mode": "100% dry-lab computational research",
+  "python_version": "3.11.18",
+  "input_files": [
+    {
+      "path": "/Users/kayfur9705/bioinfo/projects/GenoQC/data/raw/reference/gtex_normal_tissue_tpm.csv",
+      "exists": true,
+      "size_bytes": 6489,
+      "sha256": "f495159afedd8187f6eebdf4762e8ac595edbc6eeb47c5fdac8c13f1f9ce3861"
+    },
+    {
+      "path": "/Users/kayfur9705/bioinfo/projects/GenoQC/data/raw/reference/hpa_normal_tissue_protein.csv",
+      "exists": true,
+      "size_bytes": 7922,
+      "sha256": "03e394e23b00d1a626d48eae5a2c81a81e7b2e4842becd293252b73c6f399e37"
+    },
+    {
+      "path": "/Users/kayfur9705/bioinfo/projects/GenoQC/data/processed/gse182434_lbcl_tme_tcells.h5ad",
+      "exists": true,
+      "size_bytes": 122705348,
+      "sha256": "8b5d136eb83f39c1916d57fa56d3eb0c430b21f6b3ebae41805fb39b3f90f715"
+    },
+    {
+      "path": "/Users/kayfur9705/bioinfo/projects/GenoQC/data/processed/gse184031_mcl_tme_tcells.h5ad",
+      "exists": true,
+      "size_bytes": 27705874,
+      "sha256": "d5ff51840bf3a042deb985daa4b68ae647613a4dae3f01741eebfed740813285"
+    },
+    {
+      "path": "/Users/kayfur9705/bioinfo/projects/GenoQC/data/processed/gse130116_rr_ball_tme_tcells.h5ad",
+      "exists": true,
+      "size_bytes": 380034623,
+      "sha256": "cfe1da7795b9b28b42dbf506b37d06545f6dafe20ac7290c14c3696213ea9fe6"
+    }
+  ],
+  "config_versions": [
+    {
+      "path": "/Users/kayfur9705/bioinfo/projects/GenoQC/config/target_panels.yaml",
+      "exists": true,
+      "size_bytes": 7571,
+      "sha256": "896974840dd064737ae237e8edadae771b17725262d26eef7eb1f8f8473d392f",
+      "schema_version": "1.0"
+    },
+    {
+      "path": "/Users/kayfur9705/bioinfo/projects/GenoQC/config/disease_panels.yaml",
+      "exists": true,
+      "size_bytes": 3193,
+      "sha256": "bdf911525c268616a3755b09692b606f38b9b2ce0fee73fe0ca2f309855a7bc0",
+      "schema_version": "1.0"
+    },
+    {
+      "path": "/Users/kayfur9705/bioinfo/projects/GenoQC/config/dataset_manifest.yaml",
+      "exists": true,
+      "size_bytes": 6623,
+      "sha256": "8222e0698dc34a1c729e4cf30573e110b4b4df6e5a57028d2dc43288d4eaa6b7",
+      "schema_version": "1.0"
+    }
+  ],
+  "parameters": {
+    "has_safety_profile": true,
+    "has_tme_profile": true,
+    "tme_only_mode": [
+      false,
+      true,
+      false
+    ],
+    "clinical_decision_support": false
+  },
+  "datasets": [
+    "GSE182434",
+    "GSE184031",
+    "GSE130116"
+  ],
+  "evidence_gap_disclaimers": [
+    "RNA expression does not prove surface protein density or CAR recognition",
+    "rna_absence_does_not_prove_protein_absence",
+    "low_normal_tissue_rna_does_not_guarantee_safety",
+    "research_and_educational_use_only_not_for_clinical_decision_support"
+  ],
+  "extra_metadata": {
+    "safety_csv": "/Users/kayfur9705/bioinfo/projects/GenoQC/results/tables/safety_normal_tissue_profile.csv",
+    "tme_cart_context_csv": "/Users/kayfur9705/bioinfo/projects/GenoQC/results/tables/immunology_tme_cart_context.csv"
+  }
+}

@@ -1,0 +1,4 @@
+Human Protein Atlas (HPA) Database Skill License Notification
+Timestamp: 2026-12-08
+User notified to check Human Protein Atlas licence terms at:
+- https://www.proteinatlas.org/about/licence

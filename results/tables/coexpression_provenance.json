@@ -1,0 +1,67 @@
+{
+  "analysis_name": "single_cell_target_coexpression_analysis",
+  "timestamp_utc": "2026-12-08T11:18:04.116398+00:00",
+  "organism": "Homo sapiens",
+  "tax_id": 9606,
+  "research_mode": "100% dry-lab computational research",
+  "python_version": "3.11.18",
+  "input_files": [
+    {
+      "path": "/Users/kayfur9705/bioinfo/projects/GenoQC/data/processed/gse182434_lbcl_malignant_bcells.h5ad",
+      "exists": true,
+      "size_bytes": 84883418,
+      "sha256": "4764638a9a81a37caf3aa88cbfb6a82f1b9799cb2e120de6ecee49c517d31fae"
+    },
+    {
+      "path": "/Users/kayfur9705/bioinfo/projects/GenoQC/data/processed/gse130116_rr_ball_bcells.h5ad",
+      "exists": true,
+      "size_bytes": 334080701,
+      "sha256": "27cdf3baf6cb59bf658287ac7bb9b6c1424711134bfed3e8606fe6592705a29b"
+    }
+  ],
+  "config_versions": [
+    {
+      "path": "/Users/kayfur9705/bioinfo/projects/GenoQC/config/target_panels.yaml",
+      "exists": true,
+      "size_bytes": 7571,
+      "sha256": "896974840dd064737ae237e8edadae771b17725262d26eef7eb1f8f8473d392f",
+      "schema_version": "1.0"
+    },
+    {
+      "path": "/Users/kayfur9705/bioinfo/projects/GenoQC/config/disease_panels.yaml",
+      "exists": true,
+      "size_bytes": 3193,
+      "sha256": "bdf911525c268616a3755b09692b606f38b9b2ce0fee73fe0ca2f309855a7bc0",
+      "schema_version": "1.0"
+    },
+    {
+      "path": "/Users/kayfur9705/bioinfo/projects/GenoQC/config/dataset_manifest.yaml",
+      "exists": true,
+      "size_bytes": 6623,
+      "sha256": "8222e0698dc34a1c729e4cf30573e110b4b4df6e5a57028d2dc43288d4eaa6b7",
+      "schema_version": "1.0"
+    }
+  ],
+  "parameters": {
+    "modality": "single_cell",
+    "diseases": [
+      "LBCL",
+      "R/R B-ALL"
+    ],
+    "cross_cohort_pooling": false
+  },
+  "datasets": [
+    "GSE182434",
+    "GSE130116"
+  ],
+  "evidence_gap_disclaimers": [
+    "RNA expression does not prove surface protein density or CAR recognition",
+    "single_cell_rna_coexpression_does_not_prove_surface_protein_coexpression",
+    "dual_target_superiority_not_assumed_from_rna_alone",
+    "serial_vs_tandem_vs_bicistronic_car_efficacy_requires_preclinical_clinical_validation"
+  ],
+  "extra_metadata": {
+    "coexpression_donor_metrics_csv": "/Users/kayfur9705/bioinfo/projects/GenoQC/results/tables/coexpression_donor_metrics.csv",
+    "coexpression_summary_csv": "/Users/kayfur9705/bioinfo/projects/GenoQC/results/tables/coexpression_summary.csv"
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "analysis_name": "bcell_development_reference_atlas",
+  "timestamp_utc": "2026-12-08T11:17:30.815957+00:00",
+  "organism": "Homo sapiens",
+  "tax_id": 9606,
+  "research_mode": "100% dry-lab computational research",
+  "python_version": "3.11.18",
+  "input_files": [],
+  "config_versions": [
+    {
+      "path": "/Users/kayfur9705/bioinfo/projects/GenoQC/config/target_panels.yaml",
+      "exists": true,
+      "size_bytes": 7571,
+      "sha256": "896974840dd064737ae237e8edadae771b17725262d26eef7eb1f8f8473d392f",
+      "schema_version": "1.0"
+    },
+    {
+      "path": "/Users/kayfur9705/bioinfo/projects/GenoQC/config/bcell_atlas_markers.yaml",
+      "exists": true,
+      "size_bytes": 5859,
+      "sha256": "959c5ab051edb3a9d58a411c881a47bd7faf2cb33bcda852c04691651e5040fd",
+      "schema_version": "1.0"
+    }
+  ],
+  "parameters": {
+    "stage_col": "bcell_stage",
+    "donor_col": "donor_id",
+    "tissue_col": "tissue_origin",
+    "layer": null,
+    "expr_threshold": 0.0,
+    "unknown_stage_policy": "exclude",
+    "tissues_sampled": [
+      "tonsil"
+    ]
+  },
+  "datasets": [
+    "GSE182434",
+    "GSE130116"
+  ],
+  "evidence_gap_disclaimers": [
+    "RNA expression does not prove surface protein density or CAR recognition"
+  ],
+  "extra_metadata": {
+    "sampled_stages": [
+      "Plasma Cell"
+    ],
+    "unsampled_stages": [
+      "Pro-B",
+      "Pre-BI",
+      "Large Pre-BII",
+      "Small Pre-BII",
+      "Immature B",
+      "Transitional B",
+      "Mature Naive B",
+      "Activated B",
+      "Germinal Center B",
+      "Memory B",
+      "Plasmablast"
+    ],
+    "excluded_cells": {
+      "excluded_cell_count": 4410,
+      "excluded_stage_counts": {
+        "unassigned_healthy_bm_bcell": 2664,
+        "unassigned_coarse_B_cells": 1746
+      }
+    },
+    "summary_csv": "/Users/kayfur9705/bioinfo/projects/GenoQC/results/tables/bcell_development_atlas_summary.csv",
+    "donor_metrics_csv": "/Users/kayfur9705/bioinfo/projects/GenoQC/results/tables/bcell_development_donor_metrics.csv"
+  }
+}

@@ -1,0 +1,4190 @@
+{
+  "organism": "Homo sapiens",
+  "tax_id": 9606,
+  "research_mode": "100% dry-lab computational research",
+  "composite_scoring_disabled": true,
+  "rna_proves_surface_density": false,
+  "clinical_recommendation": false,
+  "disclaimers": [
+    "RNA expression does not prove surface protein density or CAR recognition",
+    "No composite target score or clinical prioritization ranking is computed."
+  ],
+  "evidence_dimensions": [
+    "dim01_disease_rna_expression",
+    "dim02_normal_bcell_development",
+    "dim03_single_cell_distribution",
+    "dim04_tumor_heterogeneity",
+    "dim05_protein_level_evidence",
+    "dim06_normal_tissue_expression",
+    "dim07_disease_subtype_relevance",
+    "dim08_existing_cart_evidence",
+    "dim09_antigen_escape_considerations",
+    "dim10_safety_limitations"
+  ],
+  "excluded_targets_by_disease": {
+    "LBCL": [
+      {
+        "gene_symbol": "CD24",
+        "disease": "LBCL",
+        "disease_restriction": "R/R B-ALL",
+        "safety_flag": "broad granulocyte and epithelial expression",
+        "exclusion_reason": "Excluded from LBCL evaluation due to disease restriction ('R/R B-ALL')."
+      }
+    ],
+    "MCL": [
+      {
+        "gene_symbol": "CD24",
+        "disease": "MCL",
+        "disease_restriction": "R/R B-ALL",
+        "safety_flag": "broad granulocyte and epithelial expression",
+        "exclusion_reason": "Excluded from MCL evaluation due to disease restriction ('R/R B-ALL')."
+      }
+    ],
+    "R/R B-ALL": []
+  },
+  "records": [
+    {
+      "organism": "Homo sapiens",
+      "tax_id": 9606,
+      "disease": "LBCL",
+      "disease_category": "B-cell lymphoma",
+      "target_symbol": "CD19",
+      "target_antigen": "CD19",
+      "target_role": "surface_reference",
+      "ncbi_gene_id": 930,
+      "uniprot_id": "P15391",
+      "is_cart_surface_target": true,
+      "rna_proves_surface_density": false,
+      "clinical_recommendation": false,
+      "dim01_disease_rna_expression": {
+        "status": "measured",
+        "mean_expression": 0.9879645336119725,
+        "median_expression": 0.9879645336119725,
+        "pct_expressing": 81.1267370726199,
+        "donor_count": 4,
+        "strata_evaluated": [
+          "ABC | not_specified_in_geo_metadata | malignant",
+          "GCB | not_specified_in_geo_metadata | malignant"
+        ],
+        "vs_control_diff_mean": NaN,
+        "vs_control_fdr_bh": NaN
+      },
+      "dim02_normal_bcell_development": {
+        "atlas_data_status": "measured",
+        "canonical_positive_stages": [
+          "Pro-B",
+          "Pre-BI",
+          "Large Pre-BII",
+          "Small Pre-BII",
+          "Immature B",
+          "Transitional B",
+          "Mature Naive B",
+          "Activated B",
+          "Germinal Center B",
+          "Memory B",
+          "Plasmablast"
+        ],
+        "canonical_low_or_absent_stages": [
+          "Plasma Cell"
+        ],
+        "sampled_stages": [
+          "Plasma Cell"
+        ],
+        "unsampled_stages": [
+          "Activated B",
+          "Germinal Center B",
+          "Immature B",
+          "Large Pre-BII",
+          "Mature Naive B",
+          "Memory B",
+          "Plasmablast",
+          "Pre-BI",
+          "Pro-B",
+          "Small Pre-BII",
+          "Transitional B"
+        ],
+        "peak_sampled_stage": "Plasma Cell",
+        "peak_sampled_mean_expression": 0.416976360976696
+      },
+      "dim03_single_cell_distribution": {
+        "status": "measured",
+        "donor_mean_pct_expressing": 81.48454333565296,
+        "donor_median_pct_expressing": 81.7553071712361,
+        "pct_expressing_iqr": 3.4456745095691588,
+        "expression_iqr": 0.2693946467585052,
+        "low_fraction_flag": false,
+        "high_dispersion_flag": false
+      },
+      "dim04_tumor_heterogeneity": {
+        "status": "measured",
+        "n_donors": 4,
+        "inter_donor_cv": 0.24709315022922196,
+        "inter_donor_range": 0.5337650265444254,
+        "subtypes_observed": [
+          "ABC",
+          "GCB"
+        ],
+        "intra_subtype_mean_range": 0.0344438237711433
+      },
+      "dim05_protein_level_evidence": {
+        "status": "available",
+        "summary": "Protein evidence present from HPA_IHC_and_UniProt",
+        "sources": [
+          "HPA_IHC_and_UniProt"
+        ],
+        "imputed_from_rna": false,
+        "details": {
+          "provided_evidence": {
+            "source": "HPA_IHC_and_UniProt",
+            "hpa_tissues_measured": 10,
+            "hpa_tissues_detected": 4,
+            "detected_tissue_levels": {
+              "colon_transverse": "low",
+              "bone_marrow": "medium",
+              "spleen": "high",
+              "lymph_node": "high"
+            },
+            "hpa_reliability": [
+              "enhanced"
+            ],
+            "uniprot_id": "P15391",
+            "extracellular_topology": "Single-pass type I membrane protein; extracellular Ig-like domains (aa 20-291)"
+          }
+        }
+      },
+      "dim06_normal_tissue_expression": {
+        "tissue_audit_status": "loaded",
+        "known_non_bcell_liabilities": [
+          "Normal B-lineage cells across Pro-B through Memory B / Plasmablast"
+        ],
+        "safety_flag": "",
+        "audit_details": {
+          "gtex_tissues_sampled": 9,
+          "gtex_max_tpm": 182.87,
+          "top_gtex_tissue": "spleen",
+          "hpa_tissues_measured": 10,
+          "non_bcell_liability_flag": false
+        }
+      },
+      "dim07_disease_subtype_relevance": {
+        "disease": "LBCL",
+        "disease_category": "B-cell lymphoma",
+        "disease_restriction": null,
+        "subtype_relevance_rationale": "Broadly expressed across GCB and ABC LBCL; primary CAR-T reference antigen."
+      },
+      "dim08_existing_cart_evidence": {
+        "evidence_tier": "clinically_approved_reference",
+        "notes": "FDA/EMA-approved CAR-T reference antigen across LBCL, MCL, and R/R B-ALL."
+      },
+      "dim09_antigen_escape_considerations": {
+        "considerations": "CD19 antigen loss or epitope modulation reported in post-CAR-T relapses (~20-30%)."
+      },
+      "dim10_safety_limitations": {
+        "safety_limitations": "On-target/off-tumor normal B-cell aplasia, hypogammaglobulinemia, CRS, and ICANS class risks.",
+        "safety_flag": ""
+      }
+    },
+    {
+      "organism": "Homo sapiens",
+      "tax_id": 9606,
+      "disease": "LBCL",
+      "disease_category": "B-cell lymphoma",
+      "target_symbol": "MS4A1",
+      "target_antigen": "CD20",
+      "target_role": "surface_reference",
+      "ncbi_gene_id": 931,
+      "uniprot_id": "P11836",
+      "is_cart_surface_target": true,
+      "rna_proves_surface_density": false,
+      "clinical_recommendation": false,
+      "dim01_disease_rna_expression": {
+        "status": "measured",
+        "mean_expression": 2.4073421487237896,
+        "median_expression": 2.4073421487237896,
+        "pct_expressing": 96.06952278636687,
+        "donor_count": 4,
+        "strata_evaluated": [
+          "ABC | not_specified_in_geo_metadata | malignant",
+          "GCB | not_specified_in_geo_metadata | malignant"
+        ],
+        "vs_control_diff_mean": NaN,
+        "vs_control_fdr_bh": NaN
+      },
+      "dim02_normal_bcell_development": {
+        "atlas_data_status": "measured",
+        "canonical_positive_stages": [
+          "Small Pre-BII",
+          "Immature B",
+          "Transitional B",
+          "Mature Naive B",
+          "Activated B",
+          "Germinal Center B",
+          "Memory B"
+        ],
+        "canonical_low_or_absent_stages": [
+          "Pro-B",
+          "Pre-BI",
+          "Plasmablast",
+          "Plasma Cell"
+        ],
+        "sampled_stages": [
+          "Plasma Cell"
+        ],
+        "unsampled_stages": [
+          "Activated B",
+          "Germinal Center B",
+          "Immature B",
+          "Large Pre-BII",
+          "Mature Naive B",
+          "Memory B",
+          "Plasmablast",
+          "Pre-BI",
+          "Pro-B",
+          "Small Pre-BII",
+          "Transitional B"
+        ],
+        "peak_sampled_stage": "Plasma Cell",
+        "peak_sampled_mean_expression": 0.7685312792658806
+      },
+      "dim03_single_cell_distribution": {
+        "status": "measured",
+        "donor_mean_pct_expressing": 95.25301453021538,
+        "donor_median_pct_expressing": 97.83086148606964,
+        "pct_expressing_iqr": 2.880873519893086,
+        "expression_iqr": 0.31339830908537625,
+        "low_fraction_flag": false,
+        "high_dispersion_flag": false
+      },
+      "dim04_tumor_heterogeneity": {
+        "status": "measured",
+        "n_donors": 4,
+        "inter_donor_cv": 0.12697070725789178,
+        "inter_donor_range": 0.6791354589052976,
+        "subtypes_observed": [
+          "ABC",
+          "GCB"
+        ],
+        "intra_subtype_mean_range": 0.4918555249988126
+      },
+      "dim05_protein_level_evidence": {
+        "status": "available",
+        "summary": "Protein evidence present from HPA_IHC_and_UniProt",
+        "sources": [
+          "HPA_IHC_and_UniProt"
+        ],
+        "imputed_from_rna": false,
+        "details": {
+          "provided_evidence": {
+            "source": "HPA_IHC_and_UniProt",
+            "hpa_tissues_measured": 10,
+            "hpa_tissues_detected": 4,
+            "detected_tissue_levels": {
+              "colon_transverse": "low",
+              "bone_marrow": "medium",
+              "spleen": "high",
+              "lymph_node": "high"
+            },
+            "hpa_reliability": [
+              "enhanced"
+            ],
+            "uniprot_id": "P11836",
+            "extracellular_topology": "Four-pass transmembrane protein; two extracellular loops (ECL1, ECL2 aa 142-184)"
+          }
+        }
+      },
+      "dim06_normal_tissue_expression": {
+        "tissue_audit_status": "loaded",
+        "known_non_bcell_liabilities": [
+          "Normal B-lineage cells from Small Pre-BII through Memory B (absent on Pro-B/Plasma Cell)"
+        ],
+        "safety_flag": "",
+        "audit_details": {
+          "gtex_tissues_sampled": 9,
+          "gtex_max_tpm": 297.745,
+          "top_gtex_tissue": "spleen",
+          "hpa_tissues_measured": 10,
+          "non_bcell_liability_flag": false
+        }
+      },
+      "dim07_disease_subtype_relevance": {
+        "disease": "LBCL",
+        "disease_category": "B-cell lymphoma",
+        "disease_restriction": null,
+        "subtype_relevance_rationale": "Widely expressed in mature GCB/ABC LBCL; standard-of-care rituximab target."
+      },
+      "dim08_existing_cart_evidence": {
+        "evidence_tier": "clinical_trial_evidence",
+        "notes": "Extensively validated mAb target (rituximab); CD20 and CD19/CD20 bispecific CAR-Ts in clinical trials."
+      },
+      "dim09_antigen_escape_considerations": {
+        "considerations": "Prior anti-CD20 exposure can drive MS4A1 downregulation or splice-isoform escape."
+      },
+      "dim10_safety_limitations": {
+        "safety_limitations": "Normal B-cell depletion and humoral immunodeficiency; minimal non-hematopoietic tissue expression.",
+        "safety_flag": ""
+      }
+    },
+    {
+      "organism": "Homo sapiens",
+      "tax_id": 9606,
+      "disease": "LBCL",
+      "disease_category": "B-cell lymphoma",
+      "target_symbol": "CD22",
+      "target_antigen": "CD22",
+      "target_role": "surface_reference",
+      "ncbi_gene_id": 933,
+      "uniprot_id": "P20273",
+      "is_cart_surface_target": true,
+      "rna_proves_surface_density": false,
+      "clinical_recommendation": false,
+      "dim01_disease_rna_expression": {
+        "status": "measured",
+        "mean_expression": 0.5825717822460535,
+        "median_expression": 0.5825717822460535,
+        "pct_expressing": 56.145679486900534,
+        "donor_count": 4,
+        "strata_evaluated": [
+          "ABC | not_specified_in_geo_metadata | malignant",
+          "GCB | not_specified_in_geo_metadata | malignant"
+        ],
+        "vs_control_diff_mean": NaN,
+        "vs_control_fdr_bh": NaN
+      },
+      "dim02_normal_bcell_development": {
+        "atlas_data_status": "measured",
+        "canonical_positive_stages": [
+          "Pre-BI",
+          "Large Pre-BII",
+          "Small Pre-BII",
+          "Immature B",
+          "Transitional B",
+          "Mature Naive B",
+          "Activated B",
+          "Germinal Center B",
+          "Memory B"
+        ],
+        "canonical_low_or_absent_stages": [
+          "Plasma Cell"
+        ],
+        "sampled_stages": [
+          "Plasma Cell"
+        ],
+        "unsampled_stages": [
+          "Activated B",
+          "Germinal Center B",
+          "Immature B",
+          "Large Pre-BII",
+          "Mature Naive B",
+          "Memory B",
+          "Plasmablast",
+          "Pre-BI",
+          "Pro-B",
+          "Small Pre-BII",
+          "Transitional B"
+        ],
+        "peak_sampled_stage": "Plasma Cell",
+        "peak_sampled_mean_expression": 0.5712807029485703
+      },
+      "dim03_single_cell_distribution": {
+        "status": "measured",
+        "donor_mean_pct_expressing": 58.10001862575587,
+        "donor_median_pct_expressing": 61.299952217498145,
+        "pct_expressing_iqr": 24.37780236280259,
+        "expression_iqr": 0.19323522796210402,
+        "low_fraction_flag": false,
+        "high_dispersion_flag": false
+      },
+      "dim04_tumor_heterogeneity": {
+        "status": "measured",
+        "n_donors": 4,
+        "inter_donor_cv": 0.5044544709687686,
+        "inter_donor_range": 0.7107122633926131,
+        "subtypes_observed": [
+          "ABC",
+          "GCB"
+        ],
+        "intra_subtype_mean_range": 0.018165450516134385
+      },
+      "dim05_protein_level_evidence": {
+        "status": "available",
+        "summary": "Protein evidence present from HPA_IHC_and_UniProt",
+        "sources": [
+          "HPA_IHC_and_UniProt"
+        ],
+        "imputed_from_rna": false,
+        "details": {
+          "provided_evidence": {
+            "source": "HPA_IHC_and_UniProt",
+            "hpa_tissues_measured": 10,
+            "hpa_tissues_detected": 2,
+            "detected_tissue_levels": {
+              "spleen": "high",
+              "lymph_node": "medium"
+            },
+            "hpa_reliability": [
+              "enhanced"
+            ],
+            "uniprot_id": "P20273",
+            "extracellular_topology": "Single-pass type I membrane protein; 7 extracellular Ig-like domains (aa 20-687)"
+          }
+        }
+      },
+      "dim06_normal_tissue_expression": {
+        "tissue_audit_status": "loaded",
+        "known_non_bcell_liabilities": [
+          "Normal B-lineage cells from Pre-BI through Memory B"
+        ],
+        "safety_flag": "",
+        "audit_details": {
+          "gtex_tissues_sampled": 9,
+          "gtex_max_tpm": 205.526,
+          "top_gtex_tissue": "spleen",
+          "hpa_tissues_measured": 10,
+          "non_bcell_liability_flag": false
+        }
+      },
+      "dim07_disease_subtype_relevance": {
+        "disease": "LBCL",
+        "disease_category": "B-cell lymphoma",
+        "disease_restriction": null,
+        "subtype_relevance_rationale": "Expressed across GCB/ABC LBCL as mature B-cell Siglec receptor."
+      },
+      "dim08_existing_cart_evidence": {
+        "evidence_tier": "clinical_trial_evidence",
+        "notes": "Multiple Phase 1/2 CD22 and CD19/CD22 CAR-T trials in R/R B-ALL and LBCL."
+      },
+      "dim09_antigen_escape_considerations": {
+        "considerations": "Variable surface density and post-CAR-T CD22 site-density reduction."
+      },
+      "dim10_safety_limitations": {
+        "safety_limitations": "B-cell aplasia; HLH/IEC-HS-like inflammatory toxicities observed in high-burden B-ALL trials.",
+        "safety_flag": ""
+      }
+    },
+    {
+      "organism": "Homo sapiens",
+      "tax_id": 9606,
+      "disease": "LBCL",
+      "disease_category": "B-cell lymphoma",
+      "target_symbol": "CD79B",
+      "target_antigen": "CD79B",
+      "target_role": "surface_candidate",
+      "ncbi_gene_id": 974,
+      "uniprot_id": "P40259",
+      "is_cart_surface_target": true,
+      "rna_proves_surface_density": false,
+      "clinical_recommendation": false,
+      "dim01_disease_rna_expression": {
+        "status": "measured",
+        "mean_expression": 2.2407944004063105,
+        "median_expression": 2.2407944004063105,
+        "pct_expressing": 94.91574808893108,
+        "donor_count": 4,
+        "strata_evaluated": [
+          "ABC | not_specified_in_geo_metadata | malignant",
+          "GCB | not_specified_in_geo_metadata | malignant"
+        ],
+        "vs_control_diff_mean": NaN,
+        "vs_control_fdr_bh": NaN
+      },
+      "dim02_normal_bcell_development": {
+        "atlas_data_status": "measured",
+        "canonical_positive_stages": [
+          "Pre-BI",
+          "Large Pre-BII",
+          "Small Pre-BII",
+          "Immature B",
+          "Transitional B",
+          "Mature Naive B",
+          "Activated B",
+          "Germinal Center B",
+          "Memory B"
+        ],
+        "canonical_low_or_absent_stages": [],
+        "sampled_stages": [
+          "Plasma Cell"
+        ],
+        "unsampled_stages": [
+          "Activated B",
+          "Germinal Center B",
+          "Immature B",
+          "Large Pre-BII",
+          "Mature Naive B",
+          "Memory B",
+          "Plasmablast",
+          "Pre-BI",
+          "Pro-B",
+          "Small Pre-BII",
+          "Transitional B"
+        ],
+        "peak_sampled_stage": "Plasma Cell",
+        "peak_sampled_mean_expression": 1.084379604458809
+      },
+      "dim03_single_cell_distribution": {
+        "status": "measured",
+        "donor_mean_pct_expressing": 93.64327146834222,
+        "donor_median_pct_expressing": 95.3029313102157,
+        "pct_expressing_iqr": 6.479543094156313,
+        "expression_iqr": 0.5056606236856964,
+        "low_fraction_flag": false,
+        "high_dispersion_flag": false
+      },
+      "dim04_tumor_heterogeneity": {
+        "status": "measured",
+        "n_donors": 4,
+        "inter_donor_cv": 0.2867095903520552,
+        "inter_donor_range": 1.374493891208372,
+        "subtypes_observed": [
+          "ABC",
+          "GCB"
+        ],
+        "intra_subtype_mean_range": 0.732246631321867
+      },
+      "dim05_protein_level_evidence": {
+        "status": "available",
+        "summary": "Protein evidence present from HPA_IHC_and_UniProt",
+        "sources": [
+          "HPA_IHC_and_UniProt"
+        ],
+        "imputed_from_rna": false,
+        "details": {
+          "provided_evidence": {
+            "source": "HPA_IHC_and_UniProt",
+            "hpa_tissues_measured": 10,
+            "hpa_tissues_detected": 3,
+            "detected_tissue_levels": {
+              "colon_transverse": "low",
+              "spleen": "high",
+              "lymph_node": "high"
+            },
+            "hpa_reliability": [
+              "enhanced"
+            ],
+            "uniprot_id": "P40259",
+            "extracellular_topology": "Single-pass type I membrane protein; extracellular Ig-like V-type domain (aa 29-159)"
+          }
+        }
+      },
+      "dim06_normal_tissue_expression": {
+        "tissue_audit_status": "loaded",
+        "known_non_bcell_liabilities": [
+          "Normal B-lineage cells from Pre-BI through Memory B as part of BCR Ig-beta heterodimer"
+        ],
+        "safety_flag": "",
+        "audit_details": {
+          "gtex_tissues_sampled": 9,
+          "gtex_max_tpm": 285.973,
+          "top_gtex_tissue": "spleen",
+          "hpa_tissues_measured": 10,
+          "non_bcell_liability_flag": false
+        }
+      },
+      "dim07_disease_subtype_relevance": {
+        "disease": "LBCL",
+        "disease_category": "B-cell lymphoma",
+        "disease_restriction": null,
+        "subtype_relevance_rationale": "Enriched in ABC-DLBCL (frequently mutated ITAMs) and active BCR-signaling LBCL."
+      },
+      "dim08_existing_cart_evidence": {
+        "evidence_tier": "clinical_trial_evidence",
+        "notes": "Clinically validated ADC target (polatuzumab vedotin) in LBCL; CD79B CAR-T evaluated in early clinical/preclinical studies."
+      },
+      "dim09_antigen_escape_considerations": {
+        "considerations": "ITAM-domain mutations (ABC-DLBCL) can stabilize surface BCR, though BCR downregulation remains a theoretical escape route."
+      },
+      "dim10_safety_limitations": {
+        "safety_limitations": "On-target normal B-cell aplasia; potential BCR signaling perturbation.",
+        "safety_flag": ""
+      }
+    },
+    {
+      "organism": "Homo sapiens",
+      "tax_id": 9606,
+      "disease": "LBCL",
+      "disease_category": "B-cell lymphoma",
+      "target_symbol": "CD37",
+      "target_antigen": "CD37",
+      "target_role": "surface_candidate",
+      "ncbi_gene_id": 951,
+      "uniprot_id": "P11049",
+      "is_cart_surface_target": true,
+      "rna_proves_surface_density": false,
+      "clinical_recommendation": false,
+      "dim01_disease_rna_expression": {
+        "status": "measured",
+        "mean_expression": 2.5651118931135413,
+        "median_expression": 2.5651118931135413,
+        "pct_expressing": 95.92426318117319,
+        "donor_count": 4,
+        "strata_evaluated": [
+          "ABC | not_specified_in_geo_metadata | malignant",
+          "GCB | not_specified_in_geo_metadata | malignant"
+        ],
+        "vs_control_diff_mean": NaN,
+        "vs_control_fdr_bh": NaN
+      },
+      "dim02_normal_bcell_development": {
+        "atlas_data_status": "measured",
+        "canonical_positive_stages": [
+          "Immature B",
+          "Transitional B",
+          "Mature Naive B",
+          "Activated B",
+          "Germinal Center B",
+          "Memory B"
+        ],
+        "canonical_low_or_absent_stages": [],
+        "sampled_stages": [
+          "Plasma Cell"
+        ],
+        "unsampled_stages": [
+          "Activated B",
+          "Germinal Center B",
+          "Immature B",
+          "Large Pre-BII",
+          "Mature Naive B",
+          "Memory B",
+          "Plasmablast",
+          "Pre-BI",
+          "Pro-B",
+          "Small Pre-BII",
+          "Transitional B"
+        ],
+        "peak_sampled_stage": "Plasma Cell",
+        "peak_sampled_mean_expression": 0.6326207429170608
+      },
+      "dim03_single_cell_distribution": {
+        "status": "measured",
+        "donor_mean_pct_expressing": 96.54661242593149,
+        "donor_median_pct_expressing": 96.14930615535211,
+        "pct_expressing_iqr": 3.7007650921858044,
+        "expression_iqr": 0.8689503054509369,
+        "low_fraction_flag": false,
+        "high_dispersion_flag": false
+      },
+      "dim04_tumor_heterogeneity": {
+        "status": "measured",
+        "n_donors": 4,
+        "inter_donor_cv": 0.34578044427943744,
+        "inter_donor_range": 2.3080854406746036,
+        "subtypes_observed": [
+          "ABC",
+          "GCB"
+        ],
+        "intra_subtype_mean_range": 1.226828489786635
+      },
+      "dim05_protein_level_evidence": {
+        "status": "available",
+        "summary": "Protein evidence present from HPA_IHC_and_UniProt",
+        "sources": [
+          "HPA_IHC_and_UniProt"
+        ],
+        "imputed_from_rna": false,
+        "details": {
+          "provided_evidence": {
+            "source": "HPA_IHC_and_UniProt",
+            "hpa_tissues_measured": 10,
+            "hpa_tissues_detected": 5,
+            "detected_tissue_levels": {
+              "kidney_cortex": "high",
+              "colon_transverse": "low",
+              "bone_marrow": "low",
+              "spleen": "medium",
+              "lymph_node": "medium"
+            },
+            "hpa_reliability": [
+              "enhanced"
+            ],
+            "uniprot_id": "P11049",
+            "extracellular_topology": "Four-pass tetraspanin; small and large extracellular loops (EC2 aa 108-242)"
+          }
+        }
+      },
+      "dim06_normal_tissue_expression": {
+        "tissue_audit_status": "loaded",
+        "known_non_bcell_liabilities": [
+          "Normal B cells (Immature B through Memory B); lower expression on T cells, NK cells, and myeloid subsets"
+        ],
+        "safety_flag": "",
+        "audit_details": {
+          "gtex_tissues_sampled": 9,
+          "gtex_max_tpm": 355.951,
+          "top_gtex_tissue": "whole_blood",
+          "hpa_tissues_measured": 10,
+          "non_bcell_liability_flag": true
+        }
+      },
+      "dim07_disease_subtype_relevance": {
+        "disease": "LBCL",
+        "disease_category": "B-cell lymphoma",
+        "disease_restriction": null,
+        "subtype_relevance_rationale": "Highly expressed on mature B-cell lymphomas (GCB and ABC LBCL)."
+      },
+      "dim08_existing_cart_evidence": {
+        "evidence_tier": "clinical_trial_evidence",
+        "notes": "Phase 1 CAR-37 clinical evaluation in B-cell malignancies and preclinical dual-targeting constructs."
+      },
+      "dim09_antigen_escape_considerations": {
+        "considerations": "occasional baseline CD37-negative LBCL subsets reported; post-CAR-T escape data insufficient_evidence."
+      },
+      "dim10_safety_limitations": {
+        "safety_limitations": "Normal B-cell aplasia plus potential off-tumor fratricide/cytopenia risk on non-B leukocytes requires verification.",
+        "safety_flag": ""
+      }
+    },
+    {
+      "organism": "Homo sapiens",
+      "tax_id": 9606,
+      "disease": "LBCL",
+      "disease_category": "B-cell lymphoma",
+      "target_symbol": "TNFRSF13C",
+      "target_antigen": "BAFF-R",
+      "target_role": "surface_candidate",
+      "ncbi_gene_id": 115650,
+      "uniprot_id": "Q96RJ3",
+      "is_cart_surface_target": true,
+      "rna_proves_surface_density": false,
+      "clinical_recommendation": false,
+      "dim01_disease_rna_expression": {
+        "status": "measured",
+        "mean_expression": 0.28301312472219375,
+        "median_expression": 0.28301312472219375,
+        "pct_expressing": 34.4672041705121,
+        "donor_count": 4,
+        "strata_evaluated": [
+          "ABC | not_specified_in_geo_metadata | malignant",
+          "GCB | not_specified_in_geo_metadata | malignant"
+        ],
+        "vs_control_diff_mean": NaN,
+        "vs_control_fdr_bh": NaN
+      },
+      "dim02_normal_bcell_development": {
+        "atlas_data_status": "measured",
+        "canonical_positive_stages": [
+          "Transitional B",
+          "Mature Naive B",
+          "Activated B",
+          "Memory B"
+        ],
+        "canonical_low_or_absent_stages": [
+          "Plasmablast",
+          "Plasma Cell"
+        ],
+        "sampled_stages": [
+          "Plasma Cell"
+        ],
+        "unsampled_stages": [
+          "Activated B",
+          "Germinal Center B",
+          "Immature B",
+          "Large Pre-BII",
+          "Mature Naive B",
+          "Memory B",
+          "Plasmablast",
+          "Pre-BI",
+          "Pro-B",
+          "Small Pre-BII",
+          "Transitional B"
+        ],
+        "peak_sampled_stage": "Plasma Cell",
+        "peak_sampled_mean_expression": 0.4520132794976234
+      },
+      "dim03_single_cell_distribution": {
+        "status": "measured",
+        "donor_mean_pct_expressing": 30.66090299095557,
+        "donor_median_pct_expressing": 32.341851696690405,
+        "pct_expressing_iqr": 16.101664706198857,
+        "expression_iqr": 0.2221136176954249,
+        "low_fraction_flag": false,
+        "high_dispersion_flag": false
+      },
+      "dim04_tumor_heterogeneity": {
+        "status": "measured",
+        "n_donors": 4,
+        "inter_donor_cv": 0.5811065937128901,
+        "inter_donor_range": 0.27375589200138933,
+        "subtypes_observed": [
+          "ABC",
+          "GCB"
+        ],
+        "intra_subtype_mean_range": 0.16629036090604252
+      },
+      "dim05_protein_level_evidence": {
+        "status": "available",
+        "summary": "Protein evidence present from HPA_IHC_and_UniProt",
+        "sources": [
+          "HPA_IHC_and_UniProt"
+        ],
+        "imputed_from_rna": false,
+        "details": {
+          "provided_evidence": {
+            "source": "HPA_IHC_and_UniProt",
+            "hpa_tissues_measured": 10,
+            "hpa_tissues_detected": 4,
+            "detected_tissue_levels": {
+              "colon_transverse": "low",
+              "bone_marrow": "medium",
+              "spleen": "high",
+              "lymph_node": "high"
+            },
+            "hpa_reliability": [
+              "enhanced"
+            ],
+            "uniprot_id": "Q96RJ3",
+            "extracellular_topology": "Single-pass type III membrane protein; extracellular BAFF-binding domain (aa 1-78)"
+          }
+        }
+      },
+      "dim06_normal_tissue_expression": {
+        "tissue_audit_status": "loaded",
+        "known_non_bcell_liabilities": [
+          "Normal mature B cells (Transitional B through Memory B; lost on Plasma Cells)"
+        ],
+        "safety_flag": "",
+        "audit_details": {
+          "gtex_tissues_sampled": 9,
+          "gtex_max_tpm": 98.95,
+          "top_gtex_tissue": "spleen",
+          "hpa_tissues_measured": 10,
+          "non_bcell_liability_flag": false
+        }
+      },
+      "dim07_disease_subtype_relevance": {
+        "disease": "LBCL",
+        "disease_category": "B-cell lymphoma",
+        "disease_restriction": null,
+        "subtype_relevance_rationale": "BAFF-R signaling supports mature GCB/ABC LBCL survival."
+      },
+      "dim08_existing_cart_evidence": {
+        "evidence_tier": "clinical_trial_evidence",
+        "notes": "BAFF-R CAR-T in Phase 1 clinical trials for R/R B-cell malignancies including CD19-negative relapse."
+      },
+      "dim09_antigen_escape_considerations": {
+        "considerations": "BAFF-R survival dependency may constrain loss, though rare somatic TNFRSF13C alterations occur."
+      },
+      "dim10_safety_limitations": {
+        "safety_limitations": "Mature B-cell depletion while potentially sparing earliest Pro-B and terminally differentiated Plasma Cells.",
+        "safety_flag": ""
+      }
+    },
+    {
+      "organism": "Homo sapiens",
+      "tax_id": 9606,
+      "disease": "LBCL",
+      "disease_category": "B-cell lymphoma",
+      "target_symbol": "CD72",
+      "target_antigen": "CD72",
+      "target_role": "surface_candidate",
+      "ncbi_gene_id": 971,
+      "uniprot_id": "P21854",
+      "is_cart_surface_target": true,
+      "rna_proves_surface_density": false,
+      "clinical_recommendation": false,
+      "dim01_disease_rna_expression": {
+        "status": "measured",
+        "mean_expression": 0.7149432379636189,
+        "median_expression": 0.7149432379636189,
+        "pct_expressing": 59.25485052428742,
+        "donor_count": 4,
+        "strata_evaluated": [
+          "ABC | not_specified_in_geo_metadata | malignant",
+          "GCB | not_specified_in_geo_metadata | malignant"
+        ],
+        "vs_control_diff_mean": NaN,
+        "vs_control_fdr_bh": NaN
+      },
+      "dim02_normal_bcell_development": {
+        "atlas_data_status": "measured",
+        "canonical_positive_stages": [
+          "Immature B",
+          "Transitional B",
+          "Mature Naive B",
+          "Memory B"
+        ],
+        "canonical_low_or_absent_stages": [],
+        "sampled_stages": [
+          "Plasma Cell"
+        ],
+        "unsampled_stages": [
+          "Activated B",
+          "Germinal Center B",
+          "Immature B",
+          "Large Pre-BII",
+          "Mature Naive B",
+          "Memory B",
+          "Plasmablast",
+          "Pre-BI",
+          "Pro-B",
+          "Small Pre-BII",
+          "Transitional B"
+        ],
+        "peak_sampled_stage": "Plasma Cell",
+        "peak_sampled_mean_expression": 0.0860296085476875
+      },
+      "dim03_single_cell_distribution": {
+        "status": "measured",
+        "donor_mean_pct_expressing": 65.06123588316632,
+        "donor_median_pct_expressing": 62.32910441939384,
+        "pct_expressing_iqr": 34.4986491641943,
+        "expression_iqr": 0.7311513639132632,
+        "low_fraction_flag": false,
+        "high_dispersion_flag": true
+      },
+      "dim04_tumor_heterogeneity": {
+        "status": "measured",
+        "n_donors": 4,
+        "inter_donor_cv": 0.5756223107363906,
+        "inter_donor_range": 0.9212612617633964,
+        "subtypes_observed": [
+          "ABC",
+          "GCB"
+        ],
+        "intra_subtype_mean_range": 0.3870558040148566
+      },
+      "dim05_protein_level_evidence": {
+        "status": "available",
+        "summary": "Protein evidence present from HPA_IHC_and_UniProt",
+        "sources": [
+          "HPA_IHC_and_UniProt"
+        ],
+        "imputed_from_rna": false,
+        "details": {
+          "provided_evidence": {
+            "source": "HPA_IHC_and_UniProt",
+            "hpa_tissues_measured": 10,
+            "hpa_tissues_detected": 3,
+            "detected_tissue_levels": {
+              "bone_marrow": "medium",
+              "spleen": "high",
+              "lymph_node": "medium"
+            },
+            "hpa_reliability": [
+              "enhanced"
+            ],
+            "uniprot_id": "P21854",
+            "extracellular_topology": "Single-pass type II membrane protein; extracellular C-type lectin domain (aa 117-359)"
+          }
+        }
+      },
+      "dim06_normal_tissue_expression": {
+        "tissue_audit_status": "loaded",
+        "known_non_bcell_liabilities": [
+          "Normal B-lineage cells (Immature B through Memory B); restricted myeloid/NK subset expression"
+        ],
+        "safety_flag": "",
+        "audit_details": {
+          "gtex_tissues_sampled": 9,
+          "gtex_max_tpm": 110.242,
+          "top_gtex_tissue": "spleen",
+          "hpa_tissues_measured": 10,
+          "non_bcell_liability_flag": true
+        }
+      },
+      "dim07_disease_subtype_relevance": {
+        "disease": "LBCL",
+        "disease_category": "B-cell lymphoma",
+        "disease_restriction": null,
+        "subtype_relevance_rationale": "Pan-B-cell inhibitory co-receptor expressed across mature LBCL."
+      },
+      "dim08_existing_cart_evidence": {
+        "evidence_tier": "preclinical_evidence",
+        "notes": "Preclinical nanobody-based CD72 CAR-T demonstrated activity in B-ALL and B-cell lymphoma models."
+      },
+      "dim09_antigen_escape_considerations": {
+        "considerations": "insufficient_evidence on clinical antigen-loss resistance."
+      },
+      "dim10_safety_limitations": {
+        "safety_limitations": "Normal B-cell aplasia; potential low-level expression on non-B immune subsets requires Phase 7 tissue audit.",
+        "safety_flag": ""
+      }
+    },
+    {
+      "organism": "Homo sapiens",
+      "tax_id": 9606,
+      "disease": "LBCL",
+      "disease_category": "B-cell lymphoma",
+      "target_symbol": "ROR1",
+      "target_antigen": "ROR1",
+      "target_role": "surface_candidate",
+      "ncbi_gene_id": 4919,
+      "uniprot_id": "Q01973",
+      "is_cart_surface_target": true,
+      "rna_proves_surface_density": false,
+      "clinical_recommendation": false,
+      "dim01_disease_rna_expression": {
+        "status": "measured",
+        "mean_expression": 0.00221733737431185,
+        "median_expression": 0.00221733737431185,
+        "pct_expressing": 0.27517453260415436,
+        "donor_count": 4,
+        "strata_evaluated": [
+          "ABC | not_specified_in_geo_metadata | malignant",
+          "GCB | not_specified_in_geo_metadata | malignant"
+        ],
+        "vs_control_diff_mean": NaN,
+        "vs_control_fdr_bh": NaN
+      },
+      "dim02_normal_bcell_development": {
+        "atlas_data_status": "measured",
+        "canonical_positive_stages": [],
+        "canonical_low_or_absent_stages": [],
+        "sampled_stages": [
+          "Plasma Cell"
+        ],
+        "unsampled_stages": [
+          "Activated B",
+          "Germinal Center B",
+          "Immature B",
+          "Large Pre-BII",
+          "Mature Naive B",
+          "Memory B",
+          "Plasmablast",
+          "Pre-BI",
+          "Pro-B",
+          "Small Pre-BII",
+          "Transitional B"
+        ],
+        "peak_sampled_stage": "Plasma Cell",
+        "peak_sampled_mean_expression": 0.0
+      },
+      "dim03_single_cell_distribution": {
+        "status": "measured",
+        "donor_mean_pct_expressing": 0.35230230676596563,
+        "donor_median_pct_expressing": 0.1686846003653742,
+        "pct_expressing_iqr": 0.307720675608501,
+        "expression_iqr": 0.0022014568414091005,
+        "low_fraction_flag": true,
+        "high_dispersion_flag": false
+      },
+      "dim04_tumor_heterogeneity": {
+        "status": "measured",
+        "n_donors": 4,
+        "inter_donor_cv": 1.3014516578897746,
+        "inter_donor_range": 0.007760087004847401,
+        "subtypes_observed": [
+          "ABC",
+          "GCB"
+        ],
+        "intra_subtype_mean_range": 0.0022175017488555004
+      },
+      "dim05_protein_level_evidence": {
+        "status": "missing_protein_evidence",
+        "summary": "missing_protein_evidence",
+        "sources": [],
+        "imputed_from_rna": false,
+        "details": {}
+      },
+      "dim06_normal_tissue_expression": {
+        "tissue_audit_status": "loaded",
+        "known_non_bcell_liabilities": [
+          "Low-level expression reported in selected normal adult tissues (parathyroid, pancreas, adipose, GI/lung epithelium)"
+        ],
+        "safety_flag": "",
+        "audit_details": {
+          "gtex_tissues_sampled": 9,
+          "gtex_max_tpm": 5.02837,
+          "top_gtex_tissue": "lung",
+          "hpa_tissues_measured": 0,
+          "non_bcell_liability_flag": true
+        }
+      },
+      "dim07_disease_subtype_relevance": {
+        "disease": "LBCL",
+        "disease_category": "B-cell lymphoma",
+        "disease_restriction": null,
+        "subtype_relevance_rationale": "Expressed only in minor/subset LBCL cases; not a pan-LBCL antigen."
+      },
+      "dim08_existing_cart_evidence": {
+        "evidence_tier": "clinical_trial_evidence",
+        "notes": "Phase 1 ROR1 CAR-T trials conducted in MCL, CLL, and solid tumors."
+      },
+      "dim09_antigen_escape_considerations": {
+        "considerations": "Subset-restricted baseline expression in LBCL limits uniform coverage; escape data insufficient_evidence."
+      },
+      "dim10_safety_limitations": {
+        "safety_limitations": "On-target/off-tumor normal adult epithelial/endocrine expression liabilities warrant strict Phase 7 tissue profiling.",
+        "safety_flag": ""
+      }
+    },
+    {
+      "organism": "Homo sapiens",
+      "tax_id": 9606,
+      "disease": "LBCL",
+      "disease_category": "B-cell lymphoma",
+      "target_symbol": "CD40",
+      "target_antigen": "CD40",
+      "target_role": "surface_candidate",
+      "ncbi_gene_id": 958,
+      "uniprot_id": "P25942",
+      "is_cart_surface_target": true,
+      "rna_proves_surface_density": false,
+      "clinical_recommendation": false,
+      "dim01_disease_rna_expression": {
+        "status": "measured",
+        "mean_expression": 1.0909215387282094,
+        "median_expression": 1.0909215387282094,
+        "pct_expressing": 82.2251440279618,
+        "donor_count": 4,
+        "strata_evaluated": [
+          "ABC | not_specified_in_geo_metadata | malignant",
+          "GCB | not_specified_in_geo_metadata | malignant"
+        ],
+        "vs_control_diff_mean": NaN,
+        "vs_control_fdr_bh": NaN
+      },
+      "dim02_normal_bcell_development": {
+        "atlas_data_status": "measured",
+        "canonical_positive_stages": [
+          "Mature Naive B",
+          "Activated B",
+          "Germinal Center B",
+          "Memory B"
+        ],
+        "canonical_low_or_absent_stages": [],
+        "sampled_stages": [
+          "Plasma Cell"
+        ],
+        "unsampled_stages": [
+          "Activated B",
+          "Germinal Center B",
+          "Immature B",
+          "Large Pre-BII",
+          "Mature Naive B",
+          "Memory B",
+          "Plasmablast",
+          "Pre-BI",
+          "Pro-B",
+          "Small Pre-BII",
+          "Transitional B"
+        ],
+        "peak_sampled_stage": "Plasma Cell",
+        "peak_sampled_mean_expression": 0.3233469828963279
+      },
+      "dim03_single_cell_distribution": {
+        "status": "measured",
+        "donor_mean_pct_expressing": 81.43928798873836,
+        "donor_median_pct_expressing": 80.00326676288176,
+        "pct_expressing_iqr": 10.872627367176605,
+        "expression_iqr": 0.22413616099214095,
+        "low_fraction_flag": false,
+        "high_dispersion_flag": false
+      },
+      "dim04_tumor_heterogeneity": {
+        "status": "measured",
+        "n_donors": 4,
+        "inter_donor_cv": 0.2574708385650637,
+        "inter_donor_range": 0.6303286792203003,
+        "subtypes_observed": [
+          "ABC",
+          "GCB"
+        ],
+        "intra_subtype_mean_range": 0.1490771336044614
+      },
+      "dim05_protein_level_evidence": {
+        "status": "available",
+        "summary": "Protein evidence present from HPA_IHC_and_UniProt",
+        "sources": [
+          "HPA_IHC_and_UniProt"
+        ],
+        "imputed_from_rna": false,
+        "details": {
+          "provided_evidence": {
+            "source": "HPA_IHC_and_UniProt",
+            "hpa_tissues_measured": 10,
+            "hpa_tissues_detected": 3,
+            "detected_tissue_levels": {
+              "lung": "medium",
+              "spleen": "high",
+              "lymph_node": "high"
+            },
+            "hpa_reliability": [
+              "enhanced"
+            ],
+            "uniprot_id": "P25942",
+            "extracellular_topology": "Single-pass type I TNF receptor; 4 extracellular TNFR-Cys domains (aa 21-193)"
+          }
+        }
+      },
+      "dim06_normal_tissue_expression": {
+        "tissue_audit_status": "loaded",
+        "known_non_bcell_liabilities": [
+          "Broad expression on dendritic cells, macrophages, endothelial cells, and epithelial subsets"
+        ],
+        "safety_flag": "",
+        "audit_details": {
+          "gtex_tissues_sampled": 9,
+          "gtex_max_tpm": 52.1703,
+          "top_gtex_tissue": "lung",
+          "hpa_tissues_measured": 10,
+          "non_bcell_liability_flag": true
+        }
+      },
+      "dim07_disease_subtype_relevance": {
+        "disease": "LBCL",
+        "disease_category": "B-cell lymphoma",
+        "disease_restriction": null,
+        "subtype_relevance_rationale": "Expressed on GCB and ABC LBCL alongside microenvironmental APCs."
+      },
+      "dim08_existing_cart_evidence": {
+        "evidence_tier": "preclinical_evidence",
+        "notes": "Preclinical CAR-T / antibody studies; agonistic CD40 antibodies limited clinically by CRS/hepatotoxicity."
+      },
+      "dim09_antigen_escape_considerations": {
+        "considerations": "insufficient_evidence for CAR-T escape; baseline stromal/immune CD40 expression complicates specificity."
+      },
+      "dim10_safety_limitations": {
+        "safety_limitations": "High on-target/off-tumor risk on professional APCs, vascular endothelium, and hepatic/epithelial tissues.",
+        "safety_flag": ""
+      }
+    },
+    {
+      "organism": "Homo sapiens",
+      "tax_id": 9606,
+      "disease": "LBCL",
+      "disease_category": "B-cell lymphoma",
+      "target_symbol": "CD38",
+      "target_antigen": "CD38",
+      "target_role": "surface_candidate",
+      "ncbi_gene_id": 952,
+      "uniprot_id": "P28907",
+      "is_cart_surface_target": true,
+      "rna_proves_surface_density": false,
+      "clinical_recommendation": false,
+      "dim01_disease_rna_expression": {
+        "status": "measured",
+        "mean_expression": 0.18154277014829806,
+        "median_expression": 0.18154277014829806,
+        "pct_expressing": 24.420883893242483,
+        "donor_count": 4,
+        "strata_evaluated": [
+          "ABC | not_specified_in_geo_metadata | malignant",
+          "GCB | not_specified_in_geo_metadata | malignant"
+        ],
+        "vs_control_diff_mean": NaN,
+        "vs_control_fdr_bh": NaN
+      },
+      "dim02_normal_bcell_development": {
+        "atlas_data_status": "measured",
+        "canonical_positive_stages": [
+          "Transitional B",
+          "Germinal Center B",
+          "Plasmablast",
+          "Plasma Cell"
+        ],
+        "canonical_low_or_absent_stages": [
+          "Mature Naive B"
+        ],
+        "sampled_stages": [
+          "Plasma Cell"
+        ],
+        "unsampled_stages": [
+          "Activated B",
+          "Germinal Center B",
+          "Immature B",
+          "Large Pre-BII",
+          "Mature Naive B",
+          "Memory B",
+          "Plasmablast",
+          "Pre-BI",
+          "Pro-B",
+          "Small Pre-BII",
+          "Transitional B"
+        ],
+        "peak_sampled_stage": "Plasma Cell",
+        "peak_sampled_mean_expression": 1.5101658910512925
+      },
+      "dim03_single_cell_distribution": {
+        "status": "measured",
+        "donor_mean_pct_expressing": 20.367722454132164,
+        "donor_median_pct_expressing": 20.581535400083787,
+        "pct_expressing_iqr": 11.353306570476644,
+        "expression_iqr": 0.07707175709660447,
+        "low_fraction_flag": true,
+        "high_dispersion_flag": false
+      },
+      "dim04_tumor_heterogeneity": {
+        "status": "measured",
+        "n_donors": 4,
+        "inter_donor_cv": 0.5851825569357839,
+        "inter_donor_range": 0.20882898033260458,
+        "subtypes_observed": [
+          "ABC",
+          "GCB"
+        ],
+        "intra_subtype_mean_range": 0.13576746633443168
+      },
+      "dim05_protein_level_evidence": {
+        "status": "available",
+        "summary": "Protein evidence present from HPA_IHC_and_UniProt",
+        "sources": [
+          "HPA_IHC_and_UniProt"
+        ],
+        "imputed_from_rna": false,
+        "details": {
+          "provided_evidence": {
+            "source": "HPA_IHC_and_UniProt",
+            "hpa_tissues_measured": 10,
+            "hpa_tissues_detected": 3,
+            "detected_tissue_levels": {
+              "bone_marrow": "medium",
+              "spleen": "medium",
+              "lymph_node": "high"
+            },
+            "hpa_reliability": [
+              "enhanced"
+            ],
+            "uniprot_id": "P28907",
+            "extracellular_topology": "Single-pass type II ectoenzyme; extracellular catalytic ectodomain (aa 45-300)"
+          }
+        }
+      },
+      "dim06_normal_tissue_expression": {
+        "tissue_audit_status": "loaded",
+        "known_non_bcell_liabilities": [
+          "Activated T/NK cells, monocytes, plasma cells, hematopoietic progenitors, and normal tissues"
+        ],
+        "safety_flag": "",
+        "audit_details": {
+          "gtex_tissues_sampled": 9,
+          "gtex_max_tpm": 26.2992,
+          "top_gtex_tissue": "spleen",
+          "hpa_tissues_measured": 10,
+          "non_bcell_liability_flag": true
+        }
+      },
+      "dim07_disease_subtype_relevance": {
+        "disease": "LBCL",
+        "disease_category": "B-cell lymphoma",
+        "disease_restriction": null,
+        "subtype_relevance_rationale": "Elevated in plasmablastic/ABC-like or high-grade proliferative LBCL states."
+      },
+      "dim08_existing_cart_evidence": {
+        "evidence_tier": "clinical_trial_evidence",
+        "notes": "Clinical CD38 CAR-T trials in multiple myeloma and T-ALL/B-ALL exploratory cohorts; daratumumab benchmarked."
+      },
+      "dim09_antigen_escape_considerations": {
+        "considerations": "Variable expression across LBCL subsets; insufficient_evidence for CAR-T escape."
+      },
+      "dim10_safety_limitations": {
+        "safety_limitations": "CAR-T self-fratricide on activated T cells, broad hematopoietic cytopenias, and NK/myeloid depletion.",
+        "safety_flag": ""
+      }
+    },
+    {
+      "organism": "Homo sapiens",
+      "tax_id": 9606,
+      "disease": "MCL",
+      "disease_category": "B-cell lymphoma",
+      "target_symbol": "CD19",
+      "target_antigen": "CD19",
+      "target_role": "surface_reference",
+      "ncbi_gene_id": 930,
+      "uniprot_id": "P15391",
+      "is_cart_surface_target": true,
+      "rna_proves_surface_density": false,
+      "clinical_recommendation": false,
+      "dim01_disease_rna_expression": {
+        "status": "measured",
+        "mean_expression": 4.070117523272832,
+        "median_expression": 4.070117523272832,
+        "pct_expressing": NaN,
+        "donor_count": 24,
+        "strata_evaluated": [
+          "MCL | not_specified_in_geo_metadata | malignant"
+        ],
+        "vs_control_diff_mean": -0.8071756508105841,
+        "vs_control_fdr_bh": 0.1253172550183958
+      },
+      "dim02_normal_bcell_development": {
+        "atlas_data_status": "measured",
+        "canonical_positive_stages": [
+          "Pro-B",
+          "Pre-BI",
+          "Large Pre-BII",
+          "Small Pre-BII",
+          "Immature B",
+          "Transitional B",
+          "Mature Naive B",
+          "Activated B",
+          "Germinal Center B",
+          "Memory B",
+          "Plasmablast"
+        ],
+        "canonical_low_or_absent_stages": [
+          "Plasma Cell"
+        ],
+        "sampled_stages": [
+          "Plasma Cell"
+        ],
+        "unsampled_stages": [
+          "Activated B",
+          "Germinal Center B",
+          "Immature B",
+          "Large Pre-BII",
+          "Mature Naive B",
+          "Memory B",
+          "Plasmablast",
+          "Pre-BI",
+          "Pro-B",
+          "Small Pre-BII",
+          "Transitional B"
+        ],
+        "peak_sampled_stage": "Plasma Cell",
+        "peak_sampled_mean_expression": 0.416976360976696
+      },
+      "dim03_single_cell_distribution": {
+        "status": "bulk_or_pct_unavailable",
+        "donor_mean_pct_expressing": NaN,
+        "donor_median_pct_expressing": NaN,
+        "pct_expressing_iqr": NaN,
+        "expression_iqr": 1.3795546293258667,
+        "low_fraction_flag": null,
+        "high_dispersion_flag": null
+      },
+      "dim04_tumor_heterogeneity": {
+        "status": "measured",
+        "n_donors": 24,
+        "inter_donor_cv": 0.2661989161665581,
+        "inter_donor_range": 4.385448932647705,
+        "subtypes_observed": [
+          "MCL"
+        ],
+        "intra_subtype_mean_range": 1.4631032447020216
+      },
+      "dim05_protein_level_evidence": {
+        "status": "available",
+        "summary": "Protein evidence present from HPA_IHC_and_UniProt",
+        "sources": [
+          "HPA_IHC_and_UniProt"
+        ],
+        "imputed_from_rna": false,
+        "details": {
+          "provided_evidence": {
+            "source": "HPA_IHC_and_UniProt",
+            "hpa_tissues_measured": 10,
+            "hpa_tissues_detected": 4,
+            "detected_tissue_levels": {
+              "colon_transverse": "low",
+              "bone_marrow": "medium",
+              "spleen": "high",
+              "lymph_node": "high"
+            },
+            "hpa_reliability": [
+              "enhanced"
+            ],
+            "uniprot_id": "P15391",
+            "extracellular_topology": "Single-pass type I membrane protein; extracellular Ig-like domains (aa 20-291)"
+          }
+        }
+      },
+      "dim06_normal_tissue_expression": {
+        "tissue_audit_status": "loaded",
+        "known_non_bcell_liabilities": [
+          "Normal B-lineage cells across Pro-B through Memory B / Plasmablast"
+        ],
+        "safety_flag": "",
+        "audit_details": {
+          "gtex_tissues_sampled": 9,
+          "gtex_max_tpm": 182.87,
+          "top_gtex_tissue": "spleen",
+          "hpa_tissues_measured": 10,
+          "non_bcell_liability_flag": false
+        }
+      },
+      "dim07_disease_subtype_relevance": {
+        "disease": "MCL",
+        "disease_category": "B-cell lymphoma",
+        "disease_restriction": null,
+        "subtype_relevance_rationale": "Consistently expressed across classical nodal and leukemic MCL; primary reference antigen."
+      },
+      "dim08_existing_cart_evidence": {
+        "evidence_tier": "clinically_approved_reference",
+        "notes": "FDA/EMA-approved CAR-T reference antigen across LBCL, MCL, and R/R B-ALL."
+      },
+      "dim09_antigen_escape_considerations": {
+        "considerations": "CD19 downregulation or clonal escape documented in post-brexu-cel relapse cohorts."
+      },
+      "dim10_safety_limitations": {
+        "safety_limitations": "On-target/off-tumor normal B-cell aplasia, hypogammaglobulinemia, CRS, and ICANS class risks.",
+        "safety_flag": ""
+      }
+    },
+    {
+      "organism": "Homo sapiens",
+      "tax_id": 9606,
+      "disease": "MCL",
+      "disease_category": "B-cell lymphoma",
+      "target_symbol": "MS4A1",
+      "target_antigen": "CD20",
+      "target_role": "surface_reference",
+      "ncbi_gene_id": 931,
+      "uniprot_id": "P11836",
+      "is_cart_surface_target": true,
+      "rna_proves_surface_density": false,
+      "clinical_recommendation": false,
+      "dim01_disease_rna_expression": {
+        "status": "measured",
+        "mean_expression": 6.352663854757945,
+        "median_expression": 6.352663854757945,
+        "pct_expressing": NaN,
+        "donor_count": 24,
+        "strata_evaluated": [
+          "MCL | not_specified_in_geo_metadata | malignant"
+        ],
+        "vs_control_diff_mean": 0.5102094579965639,
+        "vs_control_fdr_bh": 0.129006190167628
+      },
+      "dim02_normal_bcell_development": {
+        "atlas_data_status": "measured",
+        "canonical_positive_stages": [
+          "Small Pre-BII",
+          "Immature B",
+          "Transitional B",
+          "Mature Naive B",
+          "Activated B",
+          "Germinal Center B",
+          "Memory B"
+        ],
+        "canonical_low_or_absent_stages": [
+          "Pro-B",
+          "Pre-BI",
+          "Plasmablast",
+          "Plasma Cell"
+        ],
+        "sampled_stages": [
+          "Plasma Cell"
+        ],
+        "unsampled_stages": [
+          "Activated B",
+          "Germinal Center B",
+          "Immature B",
+          "Large Pre-BII",
+          "Mature Naive B",
+          "Memory B",
+          "Plasmablast",
+          "Pre-BI",
+          "Pro-B",
+          "Small Pre-BII",
+          "Transitional B"
+        ],
+        "peak_sampled_stage": "Plasma Cell",
+        "peak_sampled_mean_expression": 0.7685312792658806
+      },
+      "dim03_single_cell_distribution": {
+        "status": "bulk_or_pct_unavailable",
+        "donor_mean_pct_expressing": NaN,
+        "donor_median_pct_expressing": NaN,
+        "pct_expressing_iqr": NaN,
+        "expression_iqr": 0.6542274951934814,
+        "low_fraction_flag": null,
+        "high_dispersion_flag": null
+      },
+      "dim04_tumor_heterogeneity": {
+        "status": "measured",
+        "n_donors": 24,
+        "inter_donor_cv": 0.17297850603319043,
+        "inter_donor_range": 4.572898864746094,
+        "subtypes_observed": [
+          "MCL"
+        ],
+        "intra_subtype_mean_range": 0.8603042165438337
+      },
+      "dim05_protein_level_evidence": {
+        "status": "available",
+        "summary": "Protein evidence present from HPA_IHC_and_UniProt",
+        "sources": [
+          "HPA_IHC_and_UniProt"
+        ],
+        "imputed_from_rna": false,
+        "details": {
+          "provided_evidence": {
+            "source": "HPA_IHC_and_UniProt",
+            "hpa_tissues_measured": 10,
+            "hpa_tissues_detected": 4,
+            "detected_tissue_levels": {
+              "colon_transverse": "low",
+              "bone_marrow": "medium",
+              "spleen": "high",
+              "lymph_node": "high"
+            },
+            "hpa_reliability": [
+              "enhanced"
+            ],
+            "uniprot_id": "P11836",
+            "extracellular_topology": "Four-pass transmembrane protein; two extracellular loops (ECL1, ECL2 aa 142-184)"
+          }
+        }
+      },
+      "dim06_normal_tissue_expression": {
+        "tissue_audit_status": "loaded",
+        "known_non_bcell_liabilities": [
+          "Normal B-lineage cells from Small Pre-BII through Memory B (absent on Pro-B/Plasma Cell)"
+        ],
+        "safety_flag": "",
+        "audit_details": {
+          "gtex_tissues_sampled": 9,
+          "gtex_max_tpm": 297.745,
+          "top_gtex_tissue": "spleen",
+          "hpa_tissues_measured": 10,
+          "non_bcell_liability_flag": false
+        }
+      },
+      "dim07_disease_subtype_relevance": {
+        "disease": "MCL",
+        "disease_category": "B-cell lymphoma",
+        "disease_restriction": null,
+        "subtype_relevance_rationale": "Strongly expressed in mature MCL; standard-of-care anti-CD20 backbone."
+      },
+      "dim08_existing_cart_evidence": {
+        "evidence_tier": "clinical_trial_evidence",
+        "notes": "Extensively validated mAb target (rituximab); CD20 and CD19/CD20 bispecific CAR-Ts in clinical trials."
+      },
+      "dim09_antigen_escape_considerations": {
+        "considerations": "CD20 loss or internalization following rituximab-containing frontline regimens."
+      },
+      "dim10_safety_limitations": {
+        "safety_limitations": "Normal B-cell depletion and humoral immunodeficiency; minimal non-hematopoietic tissue expression.",
+        "safety_flag": ""
+      }
+    },
+    {
+      "organism": "Homo sapiens",
+      "tax_id": 9606,
+      "disease": "MCL",
+      "disease_category": "B-cell lymphoma",
+      "target_symbol": "CD22",
+      "target_antigen": "CD22",
+      "target_role": "surface_reference",
+      "ncbi_gene_id": 933,
+      "uniprot_id": "P20273",
+      "is_cart_surface_target": true,
+      "rna_proves_surface_density": false,
+      "clinical_recommendation": false,
+      "dim01_disease_rna_expression": {
+        "status": "measured",
+        "mean_expression": 3.0525681575139365,
+        "median_expression": 3.0525681575139365,
+        "pct_expressing": NaN,
+        "donor_count": 24,
+        "strata_evaluated": [
+          "MCL | not_specified_in_geo_metadata | malignant"
+        ],
+        "vs_control_diff_mean": 0.3512926529615354,
+        "vs_control_fdr_bh": 0.0910159109227459
+      },
+      "dim02_normal_bcell_development": {
+        "atlas_data_status": "measured",
+        "canonical_positive_stages": [
+          "Pre-BI",
+          "Large Pre-BII",
+          "Small Pre-BII",
+          "Immature B",
+          "Transitional B",
+          "Mature Naive B",
+          "Activated B",
+          "Germinal Center B",
+          "Memory B"
+        ],
+        "canonical_low_or_absent_stages": [
+          "Plasma Cell"
+        ],
+        "sampled_stages": [
+          "Plasma Cell"
+        ],
+        "unsampled_stages": [
+          "Activated B",
+          "Germinal Center B",
+          "Immature B",
+          "Large Pre-BII",
+          "Mature Naive B",
+          "Memory B",
+          "Plasmablast",
+          "Pre-BI",
+          "Pro-B",
+          "Small Pre-BII",
+          "Transitional B"
+        ],
+        "peak_sampled_stage": "Plasma Cell",
+        "peak_sampled_mean_expression": 0.5712807029485703
+      },
+      "dim03_single_cell_distribution": {
+        "status": "bulk_or_pct_unavailable",
+        "donor_mean_pct_expressing": NaN,
+        "donor_median_pct_expressing": NaN,
+        "pct_expressing_iqr": NaN,
+        "expression_iqr": 0.5633725523948669,
+        "low_fraction_flag": null,
+        "high_dispersion_flag": null
+      },
+      "dim04_tumor_heterogeneity": {
+        "status": "measured",
+        "n_donors": 24,
+        "inter_donor_cv": 0.16007786907591204,
+        "inter_donor_range": 2.1756420135498047,
+        "subtypes_observed": [
+          "MCL"
+        ],
+        "intra_subtype_mean_range": 0.5504836809067499
+      },
+      "dim05_protein_level_evidence": {
+        "status": "available",
+        "summary": "Protein evidence present from HPA_IHC_and_UniProt",
+        "sources": [
+          "HPA_IHC_and_UniProt"
+        ],
+        "imputed_from_rna": false,
+        "details": {
+          "provided_evidence": {
+            "source": "HPA_IHC_and_UniProt",
+            "hpa_tissues_measured": 10,
+            "hpa_tissues_detected": 2,
+            "detected_tissue_levels": {
+              "spleen": "high",
+              "lymph_node": "medium"
+            },
+            "hpa_reliability": [
+              "enhanced"
+            ],
+            "uniprot_id": "P20273",
+            "extracellular_topology": "Single-pass type I membrane protein; 7 extracellular Ig-like domains (aa 20-687)"
+          }
+        }
+      },
+      "dim06_normal_tissue_expression": {
+        "tissue_audit_status": "loaded",
+        "known_non_bcell_liabilities": [
+          "Normal B-lineage cells from Pre-BI through Memory B"
+        ],
+        "safety_flag": "",
+        "audit_details": {
+          "gtex_tissues_sampled": 9,
+          "gtex_max_tpm": 205.526,
+          "top_gtex_tissue": "spleen",
+          "hpa_tissues_measured": 10,
+          "non_bcell_liability_flag": false
+        }
+      },
+      "dim07_disease_subtype_relevance": {
+        "disease": "MCL",
+        "disease_category": "B-cell lymphoma",
+        "disease_restriction": null,
+        "subtype_relevance_rationale": "Expressed across mature MCL B cells alongside BCR components."
+      },
+      "dim08_existing_cart_evidence": {
+        "evidence_tier": "clinical_trial_evidence",
+        "notes": "Multiple Phase 1/2 CD22 and CD19/CD22 CAR-T trials in R/R B-ALL and LBCL."
+      },
+      "dim09_antigen_escape_considerations": {
+        "considerations": "Moderate baseline expression; limited clinical CAR-T escape data (insufficient_evidence)."
+      },
+      "dim10_safety_limitations": {
+        "safety_limitations": "B-cell aplasia; HLH/IEC-HS-like inflammatory toxicities observed in high-burden B-ALL trials.",
+        "safety_flag": ""
+      }
+    },
+    {
+      "organism": "Homo sapiens",
+      "tax_id": 9606,
+      "disease": "MCL",
+      "disease_category": "B-cell lymphoma",
+      "target_symbol": "CD79B",
+      "target_antigen": "CD79B",
+      "target_role": "surface_candidate",
+      "ncbi_gene_id": 974,
+      "uniprot_id": "P40259",
+      "is_cart_surface_target": true,
+      "rna_proves_surface_density": false,
+      "clinical_recommendation": false,
+      "dim01_disease_rna_expression": {
+        "status": "measured",
+        "mean_expression": 4.611443718274434,
+        "median_expression": 4.611443718274434,
+        "pct_expressing": NaN,
+        "donor_count": 24,
+        "strata_evaluated": [
+          "MCL | not_specified_in_geo_metadata | malignant"
+        ],
+        "vs_control_diff_mean": 0.1235609574195661,
+        "vs_control_fdr_bh": 0.3534513124674415
+      },
+      "dim02_normal_bcell_development": {
+        "atlas_data_status": "measured",
+        "canonical_positive_stages": [
+          "Pre-BI",
+          "Large Pre-BII",
+          "Small Pre-BII",
+          "Immature B",
+          "Transitional B",
+          "Mature Naive B",
+          "Activated B",
+          "Germinal Center B",
+          "Memory B"
+        ],
+        "canonical_low_or_absent_stages": [],
+        "sampled_stages": [
+          "Plasma Cell"
+        ],
+        "unsampled_stages": [
+          "Activated B",
+          "Germinal Center B",
+          "Immature B",
+          "Large Pre-BII",
+          "Mature Naive B",
+          "Memory B",
+          "Plasmablast",
+          "Pre-BI",
+          "Pro-B",
+          "Small Pre-BII",
+          "Transitional B"
+        ],
+        "peak_sampled_stage": "Plasma Cell",
+        "peak_sampled_mean_expression": 1.084379604458809
+      },
+      "dim03_single_cell_distribution": {
+        "status": "bulk_or_pct_unavailable",
+        "donor_mean_pct_expressing": NaN,
+        "donor_median_pct_expressing": NaN,
+        "pct_expressing_iqr": NaN,
+        "expression_iqr": 0.34072279930114746,
+        "low_fraction_flag": null,
+        "high_dispersion_flag": null
+      },
+      "dim04_tumor_heterogeneity": {
+        "status": "measured",
+        "n_donors": 24,
+        "inter_donor_cv": 0.093074532742482,
+        "inter_donor_range": 2.0172173976898193,
+        "subtypes_observed": [
+          "MCL"
+        ],
+        "intra_subtype_mean_range": 0.19234091327303915
+      },
+      "dim05_protein_level_evidence": {
+        "status": "available",
+        "summary": "Protein evidence present from HPA_IHC_and_UniProt",
+        "sources": [
+          "HPA_IHC_and_UniProt"
+        ],
+        "imputed_from_rna": false,
+        "details": {
+          "provided_evidence": {
+            "source": "HPA_IHC_and_UniProt",
+            "hpa_tissues_measured": 10,
+            "hpa_tissues_detected": 3,
+            "detected_tissue_levels": {
+              "colon_transverse": "low",
+              "spleen": "high",
+              "lymph_node": "high"
+            },
+            "hpa_reliability": [
+              "enhanced"
+            ],
+            "uniprot_id": "P40259",
+            "extracellular_topology": "Single-pass type I membrane protein; extracellular Ig-like V-type domain (aa 29-159)"
+          }
+        }
+      },
+      "dim06_normal_tissue_expression": {
+        "tissue_audit_status": "loaded",
+        "known_non_bcell_liabilities": [
+          "Normal B-lineage cells from Pre-BI through Memory B as part of BCR Ig-beta heterodimer"
+        ],
+        "safety_flag": "",
+        "audit_details": {
+          "gtex_tissues_sampled": 9,
+          "gtex_max_tpm": 285.973,
+          "top_gtex_tissue": "spleen",
+          "hpa_tissues_measured": 10,
+          "non_bcell_liability_flag": false
+        }
+      },
+      "dim07_disease_subtype_relevance": {
+        "disease": "MCL",
+        "disease_category": "B-cell lymphoma",
+        "disease_restriction": null,
+        "subtype_relevance_rationale": "Key BCR complex subunit in BCR-dependent MCL."
+      },
+      "dim08_existing_cart_evidence": {
+        "evidence_tier": "clinical_trial_evidence",
+        "notes": "Clinically validated ADC target (polatuzumab vedotin) in LBCL; CD79B CAR-T evaluated in early clinical/preclinical studies."
+      },
+      "dim09_antigen_escape_considerations": {
+        "considerations": "BCR-dependent survival supports retention, though clinical CAR-T escape data are insufficient_evidence."
+      },
+      "dim10_safety_limitations": {
+        "safety_limitations": "On-target normal B-cell aplasia; potential BCR signaling perturbation.",
+        "safety_flag": ""
+      }
+    },
+    {
+      "organism": "Homo sapiens",
+      "tax_id": 9606,
+      "disease": "MCL",
+      "disease_category": "B-cell lymphoma",
+      "target_symbol": "CD37",
+      "target_antigen": "CD37",
+      "target_role": "surface_candidate",
+      "ncbi_gene_id": 951,
+      "uniprot_id": "P11049",
+      "is_cart_surface_target": true,
+      "rna_proves_surface_density": false,
+      "clinical_recommendation": false,
+      "dim01_disease_rna_expression": {
+        "status": "measured",
+        "mean_expression": 3.4929895102977753,
+        "median_expression": 3.4929895102977753,
+        "pct_expressing": NaN,
+        "donor_count": 24,
+        "strata_evaluated": [
+          "MCL | not_specified_in_geo_metadata | malignant"
+        ],
+        "vs_control_diff_mean": 0.1125269555128536,
+        "vs_control_fdr_bh": 0.3534513124674415
+      },
+      "dim02_normal_bcell_development": {
+        "atlas_data_status": "measured",
+        "canonical_positive_stages": [
+          "Immature B",
+          "Transitional B",
+          "Mature Naive B",
+          "Activated B",
+          "Germinal Center B",
+          "Memory B"
+        ],
+        "canonical_low_or_absent_stages": [],
+        "sampled_stages": [
+          "Plasma Cell"
+        ],
+        "unsampled_stages": [
+          "Activated B",
+          "Germinal Center B",
+          "Immature B",
+          "Large Pre-BII",
+          "Mature Naive B",
+          "Memory B",
+          "Plasmablast",
+          "Pre-BI",
+          "Pro-B",
+          "Small Pre-BII",
+          "Transitional B"
+        ],
+        "peak_sampled_stage": "Plasma Cell",
+        "peak_sampled_mean_expression": 0.6326207429170608
+      },
+      "dim03_single_cell_distribution": {
+        "status": "bulk_or_pct_unavailable",
+        "donor_mean_pct_expressing": NaN,
+        "donor_median_pct_expressing": NaN,
+        "pct_expressing_iqr": NaN,
+        "expression_iqr": 0.30091291666030884,
+        "low_fraction_flag": null,
+        "high_dispersion_flag": null
+      },
+      "dim04_tumor_heterogeneity": {
+        "status": "measured",
+        "n_donors": 24,
+        "inter_donor_cv": 0.09696670072750846,
+        "inter_donor_range": 1.5833911895751953,
+        "subtypes_observed": [
+          "MCL"
+        ],
+        "intra_subtype_mean_range": 0.3473517327081592
+      },
+      "dim05_protein_level_evidence": {
+        "status": "available",
+        "summary": "Protein evidence present from HPA_IHC_and_UniProt",
+        "sources": [
+          "HPA_IHC_and_UniProt"
+        ],
+        "imputed_from_rna": false,
+        "details": {
+          "provided_evidence": {
+            "source": "HPA_IHC_and_UniProt",
+            "hpa_tissues_measured": 10,
+            "hpa_tissues_detected": 5,
+            "detected_tissue_levels": {
+              "kidney_cortex": "high",
+              "colon_transverse": "low",
+              "bone_marrow": "low",
+              "spleen": "medium",
+              "lymph_node": "medium"
+            },
+            "hpa_reliability": [
+              "enhanced"
+            ],
+            "uniprot_id": "P11049",
+            "extracellular_topology": "Four-pass tetraspanin; small and large extracellular loops (EC2 aa 108-242)"
+          }
+        }
+      },
+      "dim06_normal_tissue_expression": {
+        "tissue_audit_status": "loaded",
+        "known_non_bcell_liabilities": [
+          "Normal B cells (Immature B through Memory B); lower expression on T cells, NK cells, and myeloid subsets"
+        ],
+        "safety_flag": "",
+        "audit_details": {
+          "gtex_tissues_sampled": 9,
+          "gtex_max_tpm": 355.951,
+          "top_gtex_tissue": "whole_blood",
+          "hpa_tissues_measured": 10,
+          "non_bcell_liability_flag": true
+        }
+      },
+      "dim07_disease_subtype_relevance": {
+        "disease": "MCL",
+        "disease_category": "B-cell lymphoma",
+        "disease_restriction": null,
+        "subtype_relevance_rationale": "Expressed across mature MCL tumor cells."
+      },
+      "dim08_existing_cart_evidence": {
+        "evidence_tier": "clinical_trial_evidence",
+        "notes": "Phase 1 CAR-37 clinical evaluation in B-cell malignancies and preclinical dual-targeting constructs."
+      },
+      "dim09_antigen_escape_considerations": {
+        "considerations": "insufficient_evidence regarding acquired resistance under CAR-37 selective pressure."
+      },
+      "dim10_safety_limitations": {
+        "safety_limitations": "Normal B-cell aplasia plus potential off-tumor fratricide/cytopenia risk on non-B leukocytes requires verification.",
+        "safety_flag": ""
+      }
+    },
+    {
+      "organism": "Homo sapiens",
+      "tax_id": 9606,
+      "disease": "MCL",
+      "disease_category": "B-cell lymphoma",
+      "target_symbol": "TNFRSF13C",
+      "target_antigen": "BAFF-R",
+      "target_role": "surface_candidate",
+      "ncbi_gene_id": 115650,
+      "uniprot_id": "Q96RJ3",
+      "is_cart_surface_target": true,
+      "rna_proves_surface_density": false,
+      "clinical_recommendation": false,
+      "dim01_disease_rna_expression": {
+        "status": "measured",
+        "mean_expression": 3.1910820504029593,
+        "median_expression": 3.1910820504029593,
+        "pct_expressing": NaN,
+        "donor_count": 24,
+        "strata_evaluated": [
+          "MCL | not_specified_in_geo_metadata | malignant"
+        ],
+        "vs_control_diff_mean": 0.8447211560530543,
+        "vs_control_fdr_bh": 0.000159848901098
+      },
+      "dim02_normal_bcell_development": {
+        "atlas_data_status": "measured",
+        "canonical_positive_stages": [
+          "Transitional B",
+          "Mature Naive B",
+          "Activated B",
+          "Memory B"
+        ],
+        "canonical_low_or_absent_stages": [
+          "Plasmablast",
+          "Plasma Cell"
+        ],
+        "sampled_stages": [
+          "Plasma Cell"
+        ],
+        "unsampled_stages": [
+          "Activated B",
+          "Germinal Center B",
+          "Immature B",
+          "Large Pre-BII",
+          "Mature Naive B",
+          "Memory B",
+          "Plasmablast",
+          "Pre-BI",
+          "Pro-B",
+          "Small Pre-BII",
+          "Transitional B"
+        ],
+        "peak_sampled_stage": "Plasma Cell",
+        "peak_sampled_mean_expression": 0.4520132794976234
+      },
+      "dim03_single_cell_distribution": {
+        "status": "bulk_or_pct_unavailable",
+        "donor_mean_pct_expressing": NaN,
+        "donor_median_pct_expressing": NaN,
+        "pct_expressing_iqr": NaN,
+        "expression_iqr": 0.7389582395553589,
+        "low_fraction_flag": null,
+        "high_dispersion_flag": null
+      },
+      "dim04_tumor_heterogeneity": {
+        "status": "measured",
+        "n_donors": 24,
+        "inter_donor_cv": 0.14674373127822302,
+        "inter_donor_range": 1.9823570251464844,
+        "subtypes_observed": [
+          "MCL"
+        ],
+        "intra_subtype_mean_range": 0.9192743996779131
+      },
+      "dim05_protein_level_evidence": {
+        "status": "available",
+        "summary": "Protein evidence present from HPA_IHC_and_UniProt",
+        "sources": [
+          "HPA_IHC_and_UniProt"
+        ],
+        "imputed_from_rna": false,
+        "details": {
+          "provided_evidence": {
+            "source": "HPA_IHC_and_UniProt",
+            "hpa_tissues_measured": 10,
+            "hpa_tissues_detected": 4,
+            "detected_tissue_levels": {
+              "colon_transverse": "low",
+              "bone_marrow": "medium",
+              "spleen": "high",
+              "lymph_node": "high"
+            },
+            "hpa_reliability": [
+              "enhanced"
+            ],
+            "uniprot_id": "Q96RJ3",
+            "extracellular_topology": "Single-pass type III membrane protein; extracellular BAFF-binding domain (aa 1-78)"
+          }
+        }
+      },
+      "dim06_normal_tissue_expression": {
+        "tissue_audit_status": "loaded",
+        "known_non_bcell_liabilities": [
+          "Normal mature B cells (Transitional B through Memory B; lost on Plasma Cells)"
+        ],
+        "safety_flag": "",
+        "audit_details": {
+          "gtex_tissues_sampled": 9,
+          "gtex_max_tpm": 98.95,
+          "top_gtex_tissue": "spleen",
+          "hpa_tissues_measured": 10,
+          "non_bcell_liability_flag": false
+        }
+      },
+      "dim07_disease_subtype_relevance": {
+        "disease": "MCL",
+        "disease_category": "B-cell lymphoma",
+        "disease_restriction": null,
+        "subtype_relevance_rationale": "Highly expressed in mature nodal and leukemic MCL."
+      },
+      "dim08_existing_cart_evidence": {
+        "evidence_tier": "clinical_trial_evidence",
+        "notes": "BAFF-R CAR-T in Phase 1 clinical trials for R/R B-cell malignancies including CD19-negative relapse."
+      },
+      "dim09_antigen_escape_considerations": {
+        "considerations": "Maintained on mature MCL cells; clinical CAR-T escape data insufficient_evidence."
+      },
+      "dim10_safety_limitations": {
+        "safety_limitations": "Mature B-cell depletion while potentially sparing earliest Pro-B and terminally differentiated Plasma Cells.",
+        "safety_flag": ""
+      }
+    },
+    {
+      "organism": "Homo sapiens",
+      "tax_id": 9606,
+      "disease": "MCL",
+      "disease_category": "B-cell lymphoma",
+      "target_symbol": "CD72",
+      "target_antigen": "CD72",
+      "target_role": "surface_candidate",
+      "ncbi_gene_id": 971,
+      "uniprot_id": "P21854",
+      "is_cart_surface_target": true,
+      "rna_proves_surface_density": false,
+      "clinical_recommendation": false,
+      "dim01_disease_rna_expression": {
+        "status": "measured",
+        "mean_expression": 5.113897333542506,
+        "median_expression": 5.113897333542506,
+        "pct_expressing": NaN,
+        "donor_count": 24,
+        "strata_evaluated": [
+          "MCL | not_specified_in_geo_metadata | malignant"
+        ],
+        "vs_control_diff_mean": 0.2992302370377082,
+        "vs_control_fdr_bh": 0.2809652829996224
+      },
+      "dim02_normal_bcell_development": {
+        "atlas_data_status": "measured",
+        "canonical_positive_stages": [
+          "Immature B",
+          "Transitional B",
+          "Mature Naive B",
+          "Memory B"
+        ],
+        "canonical_low_or_absent_stages": [],
+        "sampled_stages": [
+          "Plasma Cell"
+        ],
+        "unsampled_stages": [
+          "Activated B",
+          "Germinal Center B",
+          "Immature B",
+          "Large Pre-BII",
+          "Mature Naive B",
+          "Memory B",
+          "Plasmablast",
+          "Pre-BI",
+          "Pro-B",
+          "Small Pre-BII",
+          "Transitional B"
+        ],
+        "peak_sampled_stage": "Plasma Cell",
+        "peak_sampled_mean_expression": 0.0860296085476875
+      },
+      "dim03_single_cell_distribution": {
+        "status": "bulk_or_pct_unavailable",
+        "donor_mean_pct_expressing": NaN,
+        "donor_median_pct_expressing": NaN,
+        "pct_expressing_iqr": NaN,
+        "expression_iqr": 0.6485613584518433,
+        "low_fraction_flag": null,
+        "high_dispersion_flag": null
+      },
+      "dim04_tumor_heterogeneity": {
+        "status": "measured",
+        "n_donors": 24,
+        "inter_donor_cv": 0.1318908807287225,
+        "inter_donor_range": 3.029476881027222,
+        "subtypes_observed": [
+          "MCL"
+        ],
+        "intra_subtype_mean_range": 0.4739702528431309
+      },
+      "dim05_protein_level_evidence": {
+        "status": "available",
+        "summary": "Protein evidence present from HPA_IHC_and_UniProt",
+        "sources": [
+          "HPA_IHC_and_UniProt"
+        ],
+        "imputed_from_rna": false,
+        "details": {
+          "provided_evidence": {
+            "source": "HPA_IHC_and_UniProt",
+            "hpa_tissues_measured": 10,
+            "hpa_tissues_detected": 3,
+            "detected_tissue_levels": {
+              "bone_marrow": "medium",
+              "spleen": "high",
+              "lymph_node": "medium"
+            },
+            "hpa_reliability": [
+              "enhanced"
+            ],
+            "uniprot_id": "P21854",
+            "extracellular_topology": "Single-pass type II membrane protein; extracellular C-type lectin domain (aa 117-359)"
+          }
+        }
+      },
+      "dim06_normal_tissue_expression": {
+        "tissue_audit_status": "loaded",
+        "known_non_bcell_liabilities": [
+          "Normal B-lineage cells (Immature B through Memory B); restricted myeloid/NK subset expression"
+        ],
+        "safety_flag": "",
+        "audit_details": {
+          "gtex_tissues_sampled": 9,
+          "gtex_max_tpm": 110.242,
+          "top_gtex_tissue": "spleen",
+          "hpa_tissues_measured": 10,
+          "non_bcell_liability_flag": true
+        }
+      },
+      "dim07_disease_subtype_relevance": {
+        "disease": "MCL",
+        "disease_category": "B-cell lymphoma",
+        "disease_restriction": null,
+        "subtype_relevance_rationale": "Expressed across mature B-cell MCL."
+      },
+      "dim08_existing_cart_evidence": {
+        "evidence_tier": "preclinical_evidence",
+        "notes": "Preclinical nanobody-based CD72 CAR-T demonstrated activity in B-ALL and B-cell lymphoma models."
+      },
+      "dim09_antigen_escape_considerations": {
+        "considerations": "insufficient_evidence on clinical antigen-loss resistance."
+      },
+      "dim10_safety_limitations": {
+        "safety_limitations": "Normal B-cell aplasia; potential low-level expression on non-B immune subsets requires Phase 7 tissue audit.",
+        "safety_flag": ""
+      }
+    },
+    {
+      "organism": "Homo sapiens",
+      "tax_id": 9606,
+      "disease": "MCL",
+      "disease_category": "B-cell lymphoma",
+      "target_symbol": "ROR1",
+      "target_antigen": "ROR1",
+      "target_role": "surface_candidate",
+      "ncbi_gene_id": 4919,
+      "uniprot_id": "Q01973",
+      "is_cart_surface_target": true,
+      "rna_proves_surface_density": false,
+      "clinical_recommendation": false,
+      "dim01_disease_rna_expression": {
+        "status": "measured",
+        "mean_expression": 0.8452011235058308,
+        "median_expression": 0.8452011235058308,
+        "pct_expressing": NaN,
+        "donor_count": 24,
+        "strata_evaluated": [
+          "MCL | not_specified_in_geo_metadata | malignant"
+        ],
+        "vs_control_diff_mean": 2.2811290968496065,
+        "vs_control_fdr_bh": 3.756255042369857e-08
+      },
+      "dim02_normal_bcell_development": {
+        "atlas_data_status": "measured",
+        "canonical_positive_stages": [],
+        "canonical_low_or_absent_stages": [],
+        "sampled_stages": [
+          "Plasma Cell"
+        ],
+        "unsampled_stages": [
+          "Activated B",
+          "Germinal Center B",
+          "Immature B",
+          "Large Pre-BII",
+          "Mature Naive B",
+          "Memory B",
+          "Plasmablast",
+          "Pre-BI",
+          "Pro-B",
+          "Small Pre-BII",
+          "Transitional B"
+        ],
+        "peak_sampled_stage": "Plasma Cell",
+        "peak_sampled_mean_expression": 0.0
+      },
+      "dim03_single_cell_distribution": {
+        "status": "bulk_or_pct_unavailable",
+        "donor_mean_pct_expressing": NaN,
+        "donor_median_pct_expressing": NaN,
+        "pct_expressing_iqr": NaN,
+        "expression_iqr": 1.4796915799379349,
+        "low_fraction_flag": null,
+        "high_dispersion_flag": null
+      },
+      "dim04_tumor_heterogeneity": {
+        "status": "measured",
+        "n_donors": 24,
+        "inter_donor_cv": 1.5276153048186343,
+        "inter_donor_range": 4.300256133079529,
+        "subtypes_observed": [
+          "MCL"
+        ],
+        "intra_subtype_mean_range": 2.326603600134452
+      },
+      "dim05_protein_level_evidence": {
+        "status": "missing_protein_evidence",
+        "summary": "missing_protein_evidence",
+        "sources": [],
+        "imputed_from_rna": false,
+        "details": {}
+      },
+      "dim06_normal_tissue_expression": {
+        "tissue_audit_status": "loaded",
+        "known_non_bcell_liabilities": [
+          "Low-level expression reported in selected normal adult tissues (parathyroid, pancreas, adipose, GI/lung epithelium)"
+        ],
+        "safety_flag": "",
+        "audit_details": {
+          "gtex_tissues_sampled": 9,
+          "gtex_max_tpm": 5.02837,
+          "top_gtex_tissue": "lung",
+          "hpa_tissues_measured": 0,
+          "non_bcell_liability_flag": true
+        }
+      },
+      "dim07_disease_subtype_relevance": {
+        "disease": "MCL",
+        "disease_category": "B-cell lymphoma",
+        "disease_restriction": null,
+        "subtype_relevance_rationale": "Prominent MCL-enriched surface antigen with minimal expression on normal mature B cells."
+      },
+      "dim08_existing_cart_evidence": {
+        "evidence_tier": "clinical_trial_evidence",
+        "notes": "Phase 1 ROR1 CAR-T trials conducted in MCL, CLL, and solid tumors."
+      },
+      "dim09_antigen_escape_considerations": {
+        "considerations": "Heterogeneous surface density across MCL clones; clonal ROR1-low escape possible."
+      },
+      "dim10_safety_limitations": {
+        "safety_limitations": "On-target/off-tumor normal adult epithelial/endocrine expression liabilities warrant strict Phase 7 tissue profiling.",
+        "safety_flag": ""
+      }
+    },
+    {
+      "organism": "Homo sapiens",
+      "tax_id": 9606,
+      "disease": "MCL",
+      "disease_category": "B-cell lymphoma",
+      "target_symbol": "CD40",
+      "target_antigen": "CD40",
+      "target_role": "surface_candidate",
+      "ncbi_gene_id": 958,
+      "uniprot_id": "P25942",
+      "is_cart_surface_target": true,
+      "rna_proves_surface_density": false,
+      "clinical_recommendation": false,
+      "dim01_disease_rna_expression": {
+        "status": "measured",
+        "mean_expression": 2.554258788625399,
+        "median_expression": 2.554258788625399,
+        "pct_expressing": NaN,
+        "donor_count": 24,
+        "strata_evaluated": [
+          "MCL | not_specified_in_geo_metadata | malignant"
+        ],
+        "vs_control_diff_mean": 0.2077524497722964,
+        "vs_control_fdr_bh": 0.2286260749482936
+      },
+      "dim02_normal_bcell_development": {
+        "atlas_data_status": "measured",
+        "canonical_positive_stages": [
+          "Mature Naive B",
+          "Activated B",
+          "Germinal Center B",
+          "Memory B"
+        ],
+        "canonical_low_or_absent_stages": [],
+        "sampled_stages": [
+          "Plasma Cell"
+        ],
+        "unsampled_stages": [
+          "Activated B",
+          "Germinal Center B",
+          "Immature B",
+          "Large Pre-BII",
+          "Mature Naive B",
+          "Memory B",
+          "Plasmablast",
+          "Pre-BI",
+          "Pro-B",
+          "Small Pre-BII",
+          "Transitional B"
+        ],
+        "peak_sampled_stage": "Plasma Cell",
+        "peak_sampled_mean_expression": 0.3233469828963279
+      },
+      "dim03_single_cell_distribution": {
+        "status": "bulk_or_pct_unavailable",
+        "donor_mean_pct_expressing": NaN,
+        "donor_median_pct_expressing": NaN,
+        "pct_expressing_iqr": NaN,
+        "expression_iqr": 0.31755369901657104,
+        "low_fraction_flag": null,
+        "high_dispersion_flag": null
+      },
+      "dim04_tumor_heterogeneity": {
+        "status": "measured",
+        "n_donors": 24,
+        "inter_donor_cv": 0.13464609509337994,
+        "inter_donor_range": 1.5151175260543825,
+        "subtypes_observed": [
+          "MCL"
+        ],
+        "intra_subtype_mean_range": 0.32068502832026713
+      },
+      "dim05_protein_level_evidence": {
+        "status": "available",
+        "summary": "Protein evidence present from HPA_IHC_and_UniProt",
+        "sources": [
+          "HPA_IHC_and_UniProt"
+        ],
+        "imputed_from_rna": false,
+        "details": {
+          "provided_evidence": {
+            "source": "HPA_IHC_and_UniProt",
+            "hpa_tissues_measured": 10,
+            "hpa_tissues_detected": 3,
+            "detected_tissue_levels": {
+              "lung": "medium",
+              "spleen": "high",
+              "lymph_node": "high"
+            },
+            "hpa_reliability": [
+              "enhanced"
+            ],
+            "uniprot_id": "P25942",
+            "extracellular_topology": "Single-pass type I TNF receptor; 4 extracellular TNFR-Cys domains (aa 21-193)"
+          }
+        }
+      },
+      "dim06_normal_tissue_expression": {
+        "tissue_audit_status": "loaded",
+        "known_non_bcell_liabilities": [
+          "Broad expression on dendritic cells, macrophages, endothelial cells, and epithelial subsets"
+        ],
+        "safety_flag": "",
+        "audit_details": {
+          "gtex_tissues_sampled": 9,
+          "gtex_max_tpm": 52.1703,
+          "top_gtex_tissue": "lung",
+          "hpa_tissues_measured": 10,
+          "non_bcell_liability_flag": true
+        }
+      },
+      "dim07_disease_subtype_relevance": {
+        "disease": "MCL",
+        "disease_category": "B-cell lymphoma",
+        "disease_restriction": null,
+        "subtype_relevance_rationale": "Expressed on MCL cells with stromal/T-cell CD40L microenvironmental crosstalk."
+      },
+      "dim08_existing_cart_evidence": {
+        "evidence_tier": "preclinical_evidence",
+        "notes": "Preclinical CAR-T / antibody studies; agonistic CD40 antibodies limited clinically by CRS/hepatotoxicity."
+      },
+      "dim09_antigen_escape_considerations": {
+        "considerations": "insufficient_evidence for CAR-T escape."
+      },
+      "dim10_safety_limitations": {
+        "safety_limitations": "High on-target/off-tumor risk on professional APCs, vascular endothelium, and hepatic/epithelial tissues.",
+        "safety_flag": ""
+      }
+    },
+    {
+      "organism": "Homo sapiens",
+      "tax_id": 9606,
+      "disease": "MCL",
+      "disease_category": "B-cell lymphoma",
+      "target_symbol": "CD38",
+      "target_antigen": "CD38",
+      "target_role": "surface_candidate",
+      "ncbi_gene_id": 952,
+      "uniprot_id": "P28907",
+      "is_cart_surface_target": true,
+      "rna_proves_surface_density": false,
+      "clinical_recommendation": false,
+      "dim01_disease_rna_expression": {
+        "status": "measured",
+        "mean_expression": 1.9517471641302109,
+        "median_expression": 1.9517471641302109,
+        "pct_expressing": NaN,
+        "donor_count": 24,
+        "strata_evaluated": [
+          "MCL | not_specified_in_geo_metadata | malignant"
+        ],
+        "vs_control_diff_mean": -0.4087248914516888,
+        "vs_control_fdr_bh": 0.1294950021216264
+      },
+      "dim02_normal_bcell_development": {
+        "atlas_data_status": "measured",
+        "canonical_positive_stages": [
+          "Transitional B",
+          "Germinal Center B",
+          "Plasmablast",
+          "Plasma Cell"
+        ],
+        "canonical_low_or_absent_stages": [
+          "Mature Naive B"
+        ],
+        "sampled_stages": [
+          "Plasma Cell"
+        ],
+        "unsampled_stages": [
+          "Activated B",
+          "Germinal Center B",
+          "Immature B",
+          "Large Pre-BII",
+          "Mature Naive B",
+          "Memory B",
+          "Plasmablast",
+          "Pre-BI",
+          "Pro-B",
+          "Small Pre-BII",
+          "Transitional B"
+        ],
+        "peak_sampled_stage": "Plasma Cell",
+        "peak_sampled_mean_expression": 1.5101658910512925
+      },
+      "dim03_single_cell_distribution": {
+        "status": "bulk_or_pct_unavailable",
+        "donor_mean_pct_expressing": NaN,
+        "donor_median_pct_expressing": NaN,
+        "pct_expressing_iqr": NaN,
+        "expression_iqr": 0.7199666202068329,
+        "low_fraction_flag": null,
+        "high_dispersion_flag": null
+      },
+      "dim04_tumor_heterogeneity": {
+        "status": "measured",
+        "n_donors": 24,
+        "inter_donor_cv": 0.4265219454250229,
+        "inter_donor_range": 4.347972393035889,
+        "subtypes_observed": [
+          "MCL"
+        ],
+        "intra_subtype_mean_range": 0.5693899542093277
+      },
+      "dim05_protein_level_evidence": {
+        "status": "available",
+        "summary": "Protein evidence present from HPA_IHC_and_UniProt",
+        "sources": [
+          "HPA_IHC_and_UniProt"
+        ],
+        "imputed_from_rna": false,
+        "details": {
+          "provided_evidence": {
+            "source": "HPA_IHC_and_UniProt",
+            "hpa_tissues_measured": 10,
+            "hpa_tissues_detected": 3,
+            "detected_tissue_levels": {
+              "bone_marrow": "medium",
+              "spleen": "medium",
+              "lymph_node": "high"
+            },
+            "hpa_reliability": [
+              "enhanced"
+            ],
+            "uniprot_id": "P28907",
+            "extracellular_topology": "Single-pass type II ectoenzyme; extracellular catalytic ectodomain (aa 45-300)"
+          }
+        }
+      },
+      "dim06_normal_tissue_expression": {
+        "tissue_audit_status": "loaded",
+        "known_non_bcell_liabilities": [
+          "Activated T/NK cells, monocytes, plasma cells, hematopoietic progenitors, and normal tissues"
+        ],
+        "safety_flag": "",
+        "audit_details": {
+          "gtex_tissues_sampled": 9,
+          "gtex_max_tpm": 26.2992,
+          "top_gtex_tissue": "spleen",
+          "hpa_tissues_measured": 10,
+          "non_bcell_liability_flag": true
+        }
+      },
+      "dim07_disease_subtype_relevance": {
+        "disease": "MCL",
+        "disease_category": "B-cell lymphoma",
+        "disease_restriction": null,
+        "subtype_relevance_rationale": "Moderately expressed in subset MCL."
+      },
+      "dim08_existing_cart_evidence": {
+        "evidence_tier": "clinical_trial_evidence",
+        "notes": "Clinical CD38 CAR-T trials in multiple myeloma and T-ALL/B-ALL exploratory cohorts; daratumumab benchmarked."
+      },
+      "dim09_antigen_escape_considerations": {
+        "considerations": "Moderate expression in subset MCL; insufficient_evidence for CAR-T escape."
+      },
+      "dim10_safety_limitations": {
+        "safety_limitations": "CAR-T self-fratricide on activated T cells, broad hematopoietic cytopenias, and NK/myeloid depletion.",
+        "safety_flag": ""
+      }
+    },
+    {
+      "organism": "Homo sapiens",
+      "tax_id": 9606,
+      "disease": "R/R B-ALL",
+      "disease_category": "B-cell precursor acute lymphoblastic leukemia",
+      "target_symbol": "CD19",
+      "target_antigen": "CD19",
+      "target_role": "surface_reference",
+      "ncbi_gene_id": 930,
+      "uniprot_id": "P15391",
+      "is_cart_surface_target": true,
+      "rna_proves_surface_density": false,
+      "clinical_recommendation": false,
+      "dim01_disease_rna_expression": {
+        "status": "measured",
+        "mean_expression": 0.43385096372260096,
+        "median_expression": 0.48091749231408476,
+        "pct_expressing": 31.195558001641757,
+        "donor_count": 20,
+        "strata_evaluated": [
+          "ETV6-RUNX1_B-ALL | pre_treatment | leukemia",
+          "ETV6-RUNX1_B-ALL | relapse | leukemia",
+          "ETV6-RUNX1_B-ALL | remission | leukemia",
+          "Ph_B-ALL | pre_treatment | leukemia",
+          "Ph_B-ALL | relapse | leukemia",
+          "Ph_B-ALL | remission | leukemia"
+        ],
+        "vs_control_diff_mean": -0.1056068480930144,
+        "vs_control_fdr_bh": 0.8118197623453706
+      },
+      "dim02_normal_bcell_development": {
+        "atlas_data_status": "measured",
+        "canonical_positive_stages": [
+          "Pro-B",
+          "Pre-BI",
+          "Large Pre-BII",
+          "Small Pre-BII",
+          "Immature B",
+          "Transitional B",
+          "Mature Naive B",
+          "Activated B",
+          "Germinal Center B",
+          "Memory B",
+          "Plasmablast"
+        ],
+        "canonical_low_or_absent_stages": [
+          "Plasma Cell"
+        ],
+        "sampled_stages": [
+          "Plasma Cell"
+        ],
+        "unsampled_stages": [
+          "Activated B",
+          "Germinal Center B",
+          "Immature B",
+          "Large Pre-BII",
+          "Mature Naive B",
+          "Memory B",
+          "Plasmablast",
+          "Pre-BI",
+          "Pro-B",
+          "Small Pre-BII",
+          "Transitional B"
+        ],
+        "peak_sampled_stage": "Plasma Cell",
+        "peak_sampled_mean_expression": 0.416976360976696
+      },
+      "dim03_single_cell_distribution": {
+        "status": "measured",
+        "donor_mean_pct_expressing": 30.50341007767359,
+        "donor_median_pct_expressing": 29.980356576582928,
+        "pct_expressing_iqr": 22.99948115470521,
+        "expression_iqr": 0.2991094957834745,
+        "low_fraction_flag": false,
+        "high_dispersion_flag": false
+      },
+      "dim04_tumor_heterogeneity": {
+        "status": "measured",
+        "n_donors": 7,
+        "inter_donor_cv": 0.3085164447892868,
+        "inter_donor_range": 0.4387118141137473,
+        "subtypes_observed": [
+          "ETV6-RUNX1_B-ALL",
+          "Ph_B-ALL"
+        ],
+        "intra_subtype_mean_range": 0.062098865392469615
+      },
+      "dim05_protein_level_evidence": {
+        "status": "available",
+        "summary": "Protein evidence present from HPA_IHC_and_UniProt",
+        "sources": [
+          "HPA_IHC_and_UniProt"
+        ],
+        "imputed_from_rna": false,
+        "details": {
+          "provided_evidence": {
+            "source": "HPA_IHC_and_UniProt",
+            "hpa_tissues_measured": 10,
+            "hpa_tissues_detected": 4,
+            "detected_tissue_levels": {
+              "colon_transverse": "low",
+              "bone_marrow": "medium",
+              "spleen": "high",
+              "lymph_node": "high"
+            },
+            "hpa_reliability": [
+              "enhanced"
+            ],
+            "uniprot_id": "P15391",
+            "extracellular_topology": "Single-pass type I membrane protein; extracellular Ig-like domains (aa 20-291)"
+          }
+        }
+      },
+      "dim06_normal_tissue_expression": {
+        "tissue_audit_status": "loaded",
+        "known_non_bcell_liabilities": [
+          "Normal B-lineage cells across Pro-B through Memory B / Plasmablast"
+        ],
+        "safety_flag": "",
+        "audit_details": {
+          "gtex_tissues_sampled": 9,
+          "gtex_max_tpm": 182.87,
+          "top_gtex_tissue": "spleen",
+          "hpa_tissues_measured": 10,
+          "non_bcell_liability_flag": false
+        }
+      },
+      "dim07_disease_subtype_relevance": {
+        "disease": "R/R B-ALL",
+        "disease_category": "B-cell precursor acute lymphoblastic leukemia",
+        "disease_restriction": null,
+        "subtype_relevance_rationale": "Canonical lineage target across Pro-B/Pre-B ALL; vulnerable to post-therapy loss/lineage switch."
+      },
+      "dim08_existing_cart_evidence": {
+        "evidence_tier": "clinically_approved_reference",
+        "notes": "FDA/EMA-approved CAR-T reference antigen across LBCL, MCL, and R/R B-ALL."
+      },
+      "dim09_antigen_escape_considerations": {
+        "considerations": "Exon 2/5-6 alternative splicing, frameshift mutations, and myeloid lineage switch."
+      },
+      "dim10_safety_limitations": {
+        "safety_limitations": "On-target/off-tumor normal B-cell aplasia, hypogammaglobulinemia, CRS, and ICANS class risks.",
+        "safety_flag": ""
+      }
+    },
+    {
+      "organism": "Homo sapiens",
+      "tax_id": 9606,
+      "disease": "R/R B-ALL",
+      "disease_category": "B-cell precursor acute lymphoblastic leukemia",
+      "target_symbol": "MS4A1",
+      "target_antigen": "CD20",
+      "target_role": "surface_reference",
+      "ncbi_gene_id": 931,
+      "uniprot_id": "P11836",
+      "is_cart_surface_target": true,
+      "rna_proves_surface_density": false,
+      "clinical_recommendation": false,
+      "dim01_disease_rna_expression": {
+        "status": "measured",
+        "mean_expression": 0.5597818587737778,
+        "median_expression": 0.55067430679998,
+        "pct_expressing": 25.613740077123623,
+        "donor_count": 20,
+        "strata_evaluated": [
+          "ETV6-RUNX1_B-ALL | pre_treatment | leukemia",
+          "ETV6-RUNX1_B-ALL | relapse | leukemia",
+          "ETV6-RUNX1_B-ALL | remission | leukemia",
+          "Ph_B-ALL | pre_treatment | leukemia",
+          "Ph_B-ALL | relapse | leukemia",
+          "Ph_B-ALL | remission | leukemia"
+        ],
+        "vs_control_diff_mean": 0.1131522780107419,
+        "vs_control_fdr_bh": 0.8118197623453706
+      },
+      "dim02_normal_bcell_development": {
+        "atlas_data_status": "measured",
+        "canonical_positive_stages": [
+          "Small Pre-BII",
+          "Immature B",
+          "Transitional B",
+          "Mature Naive B",
+          "Activated B",
+          "Germinal Center B",
+          "Memory B"
+        ],
+        "canonical_low_or_absent_stages": [
+          "Pro-B",
+          "Pre-BI",
+          "Plasmablast",
+          "Plasma Cell"
+        ],
+        "sampled_stages": [
+          "Plasma Cell"
+        ],
+        "unsampled_stages": [
+          "Activated B",
+          "Germinal Center B",
+          "Immature B",
+          "Large Pre-BII",
+          "Mature Naive B",
+          "Memory B",
+          "Plasmablast",
+          "Pre-BI",
+          "Pro-B",
+          "Small Pre-BII",
+          "Transitional B"
+        ],
+        "peak_sampled_stage": "Plasma Cell",
+        "peak_sampled_mean_expression": 0.7685312792658806
+      },
+      "dim03_single_cell_distribution": {
+        "status": "measured",
+        "donor_mean_pct_expressing": 23.94708921995379,
+        "donor_median_pct_expressing": 18.26491118943949,
+        "pct_expressing_iqr": 24.66729183713258,
+        "expression_iqr": 0.6665949663404264,
+        "low_fraction_flag": true,
+        "high_dispersion_flag": false
+      },
+      "dim04_tumor_heterogeneity": {
+        "status": "measured",
+        "n_donors": 7,
+        "inter_donor_cv": 0.5097903868273939,
+        "inter_donor_range": 0.713982233034042,
+        "subtypes_observed": [
+          "ETV6-RUNX1_B-ALL",
+          "Ph_B-ALL"
+        ],
+        "intra_subtype_mean_range": 1.087141109108938
+      },
+      "dim05_protein_level_evidence": {
+        "status": "available",
+        "summary": "Protein evidence present from HPA_IHC_and_UniProt",
+        "sources": [
+          "HPA_IHC_and_UniProt"
+        ],
+        "imputed_from_rna": false,
+        "details": {
+          "provided_evidence": {
+            "source": "HPA_IHC_and_UniProt",
+            "hpa_tissues_measured": 10,
+            "hpa_tissues_detected": 4,
+            "detected_tissue_levels": {
+              "colon_transverse": "low",
+              "bone_marrow": "medium",
+              "spleen": "high",
+              "lymph_node": "high"
+            },
+            "hpa_reliability": [
+              "enhanced"
+            ],
+            "uniprot_id": "P11836",
+            "extracellular_topology": "Four-pass transmembrane protein; two extracellular loops (ECL1, ECL2 aa 142-184)"
+          }
+        }
+      },
+      "dim06_normal_tissue_expression": {
+        "tissue_audit_status": "loaded",
+        "known_non_bcell_liabilities": [
+          "Normal B-lineage cells from Small Pre-BII through Memory B (absent on Pro-B/Plasma Cell)"
+        ],
+        "safety_flag": "",
+        "audit_details": {
+          "gtex_tissues_sampled": 9,
+          "gtex_max_tpm": 297.745,
+          "top_gtex_tissue": "spleen",
+          "hpa_tissues_measured": 10,
+          "non_bcell_liability_flag": false
+        }
+      },
+      "dim07_disease_subtype_relevance": {
+        "disease": "R/R B-ALL",
+        "disease_category": "B-cell precursor acute lymphoblastic leukemia",
+        "disease_restriction": null,
+        "subtype_relevance_rationale": "Frequently dim or absent in early Pro-B/Pre-BI B-ALL, limiting uniform precursor coverage."
+      },
+      "dim08_existing_cart_evidence": {
+        "evidence_tier": "clinical_trial_evidence",
+        "notes": "Extensively validated mAb target (rituximab); CD20 and CD19/CD20 bispecific CAR-Ts in clinical trials."
+      },
+      "dim09_antigen_escape_considerations": {
+        "considerations": "Frequently low or heterogeneous baseline expression in early Pro-B/Pre-BI blasts."
+      },
+      "dim10_safety_limitations": {
+        "safety_limitations": "Normal B-cell depletion and humoral immunodeficiency; minimal non-hematopoietic tissue expression.",
+        "safety_flag": ""
+      }
+    },
+    {
+      "organism": "Homo sapiens",
+      "tax_id": 9606,
+      "disease": "R/R B-ALL",
+      "disease_category": "B-cell precursor acute lymphoblastic leukemia",
+      "target_symbol": "CD22",
+      "target_antigen": "CD22",
+      "target_role": "surface_reference",
+      "ncbi_gene_id": 933,
+      "uniprot_id": "P20273",
+      "is_cart_surface_target": true,
+      "rna_proves_surface_density": false,
+      "clinical_recommendation": false,
+      "dim01_disease_rna_expression": {
+        "status": "measured",
+        "mean_expression": 0.32230202243666056,
+        "median_expression": 0.3559915108364074,
+        "pct_expressing": 24.061374056194328,
+        "donor_count": 20,
+        "strata_evaluated": [
+          "ETV6-RUNX1_B-ALL | pre_treatment | leukemia",
+          "ETV6-RUNX1_B-ALL | relapse | leukemia",
+          "ETV6-RUNX1_B-ALL | remission | leukemia",
+          "Ph_B-ALL | pre_treatment | leukemia",
+          "Ph_B-ALL | relapse | leukemia",
+          "Ph_B-ALL | remission | leukemia"
+        ],
+        "vs_control_diff_mean": 0.0581793394183521,
+        "vs_control_fdr_bh": 0.8118197623453706
+      },
+      "dim02_normal_bcell_development": {
+        "atlas_data_status": "measured",
+        "canonical_positive_stages": [
+          "Pre-BI",
+          "Large Pre-BII",
+          "Small Pre-BII",
+          "Immature B",
+          "Transitional B",
+          "Mature Naive B",
+          "Activated B",
+          "Germinal Center B",
+          "Memory B"
+        ],
+        "canonical_low_or_absent_stages": [
+          "Plasma Cell"
+        ],
+        "sampled_stages": [
+          "Plasma Cell"
+        ],
+        "unsampled_stages": [
+          "Activated B",
+          "Germinal Center B",
+          "Immature B",
+          "Large Pre-BII",
+          "Mature Naive B",
+          "Memory B",
+          "Plasmablast",
+          "Pre-BI",
+          "Pro-B",
+          "Small Pre-BII",
+          "Transitional B"
+        ],
+        "peak_sampled_stage": "Plasma Cell",
+        "peak_sampled_mean_expression": 0.5712807029485703
+      },
+      "dim03_single_cell_distribution": {
+        "status": "measured",
+        "donor_mean_pct_expressing": 24.373983534184223,
+        "donor_median_pct_expressing": 28.85597040397593,
+        "pct_expressing_iqr": 14.56029346701309,
+        "expression_iqr": 0.20167422193187762,
+        "low_fraction_flag": true,
+        "high_dispersion_flag": false
+      },
+      "dim04_tumor_heterogeneity": {
+        "status": "measured",
+        "n_donors": 7,
+        "inter_donor_cv": 0.1922676730677602,
+        "inter_donor_range": 0.18264874398416642,
+        "subtypes_observed": [
+          "ETV6-RUNX1_B-ALL",
+          "Ph_B-ALL"
+        ],
+        "intra_subtype_mean_range": 0.3291206566653255
+      },
+      "dim05_protein_level_evidence": {
+        "status": "available",
+        "summary": "Protein evidence present from HPA_IHC_and_UniProt",
+        "sources": [
+          "HPA_IHC_and_UniProt"
+        ],
+        "imputed_from_rna": false,
+        "details": {
+          "provided_evidence": {
+            "source": "HPA_IHC_and_UniProt",
+            "hpa_tissues_measured": 10,
+            "hpa_tissues_detected": 2,
+            "detected_tissue_levels": {
+              "spleen": "high",
+              "lymph_node": "medium"
+            },
+            "hpa_reliability": [
+              "enhanced"
+            ],
+            "uniprot_id": "P20273",
+            "extracellular_topology": "Single-pass type I membrane protein; 7 extracellular Ig-like domains (aa 20-687)"
+          }
+        }
+      },
+      "dim06_normal_tissue_expression": {
+        "tissue_audit_status": "loaded",
+        "known_non_bcell_liabilities": [
+          "Normal B-lineage cells from Pre-BI through Memory B"
+        ],
+        "safety_flag": "",
+        "audit_details": {
+          "gtex_tissues_sampled": 9,
+          "gtex_max_tpm": 205.526,
+          "top_gtex_tissue": "spleen",
+          "hpa_tissues_measured": 10,
+          "non_bcell_liability_flag": false
+        }
+      },
+      "dim07_disease_subtype_relevance": {
+        "disease": "R/R B-ALL",
+        "disease_category": "B-cell precursor acute lymphoblastic leukemia",
+        "disease_restriction": null,
+        "subtype_relevance_rationale": "Retained on most Pre-B ALL blasts, including many CD19-negative relapses."
+      },
+      "dim08_existing_cart_evidence": {
+        "evidence_tier": "clinical_trial_evidence",
+        "notes": "Multiple Phase 1/2 CD22 and CD19/CD22 CAR-T trials in R/R B-ALL and LBCL."
+      },
+      "dim09_antigen_escape_considerations": {
+        "considerations": "Reduced CD22 surface site density without genetic loss commonly mediates post-CD22 CAR-T relapse."
+      },
+      "dim10_safety_limitations": {
+        "safety_limitations": "B-cell aplasia; HLH/IEC-HS-like inflammatory toxicities observed in high-burden B-ALL trials.",
+        "safety_flag": ""
+      }
+    },
+    {
+      "organism": "Homo sapiens",
+      "tax_id": 9606,
+      "disease": "R/R B-ALL",
+      "disease_category": "B-cell precursor acute lymphoblastic leukemia",
+      "target_symbol": "CD79B",
+      "target_antigen": "CD79B",
+      "target_role": "surface_candidate",
+      "ncbi_gene_id": 974,
+      "uniprot_id": "P40259",
+      "is_cart_surface_target": true,
+      "rna_proves_surface_density": false,
+      "clinical_recommendation": false,
+      "dim01_disease_rna_expression": {
+        "status": "measured",
+        "mean_expression": 1.2325221171299692,
+        "median_expression": 1.2742218804461736,
+        "pct_expressing": 62.55090633845177,
+        "donor_count": 20,
+        "strata_evaluated": [
+          "ETV6-RUNX1_B-ALL | pre_treatment | leukemia",
+          "ETV6-RUNX1_B-ALL | relapse | leukemia",
+          "ETV6-RUNX1_B-ALL | remission | leukemia",
+          "Ph_B-ALL | pre_treatment | leukemia",
+          "Ph_B-ALL | relapse | leukemia",
+          "Ph_B-ALL | remission | leukemia"
+        ],
+        "vs_control_diff_mean": -0.1687025543600102,
+        "vs_control_fdr_bh": 0.8499625194540936
+      },
+      "dim02_normal_bcell_development": {
+        "atlas_data_status": "measured",
+        "canonical_positive_stages": [
+          "Pre-BI",
+          "Large Pre-BII",
+          "Small Pre-BII",
+          "Immature B",
+          "Transitional B",
+          "Mature Naive B",
+          "Activated B",
+          "Germinal Center B",
+          "Memory B"
+        ],
+        "canonical_low_or_absent_stages": [],
+        "sampled_stages": [
+          "Plasma Cell"
+        ],
+        "unsampled_stages": [
+          "Activated B",
+          "Germinal Center B",
+          "Immature B",
+          "Large Pre-BII",
+          "Mature Naive B",
+          "Memory B",
+          "Plasmablast",
+          "Pre-BI",
+          "Pro-B",
+          "Small Pre-BII",
+          "Transitional B"
+        ],
+        "peak_sampled_stage": "Plasma Cell",
+        "peak_sampled_mean_expression": 1.084379604458809
+      },
+      "dim03_single_cell_distribution": {
+        "status": "measured",
+        "donor_mean_pct_expressing": 62.36391508136707,
+        "donor_median_pct_expressing": 58.156193170337446,
+        "pct_expressing_iqr": 27.998283957506864,
+        "expression_iqr": 0.836115214120269,
+        "low_fraction_flag": false,
+        "high_dispersion_flag": false
+      },
+      "dim04_tumor_heterogeneity": {
+        "status": "measured",
+        "n_donors": 7,
+        "inter_donor_cv": 0.4006535430444828,
+        "inter_donor_range": 1.2129595489995673,
+        "subtypes_observed": [
+          "ETV6-RUNX1_B-ALL",
+          "Ph_B-ALL"
+        ],
+        "intra_subtype_mean_range": 0.49326994275985236
+      },
+      "dim05_protein_level_evidence": {
+        "status": "available",
+        "summary": "Protein evidence present from HPA_IHC_and_UniProt",
+        "sources": [
+          "HPA_IHC_and_UniProt"
+        ],
+        "imputed_from_rna": false,
+        "details": {
+          "provided_evidence": {
+            "source": "HPA_IHC_and_UniProt",
+            "hpa_tissues_measured": 10,
+            "hpa_tissues_detected": 3,
+            "detected_tissue_levels": {
+              "colon_transverse": "low",
+              "spleen": "high",
+              "lymph_node": "high"
+            },
+            "hpa_reliability": [
+              "enhanced"
+            ],
+            "uniprot_id": "P40259",
+            "extracellular_topology": "Single-pass type I membrane protein; extracellular Ig-like V-type domain (aa 29-159)"
+          }
+        }
+      },
+      "dim06_normal_tissue_expression": {
+        "tissue_audit_status": "loaded",
+        "known_non_bcell_liabilities": [
+          "Normal B-lineage cells from Pre-BI through Memory B as part of BCR Ig-beta heterodimer"
+        ],
+        "safety_flag": "",
+        "audit_details": {
+          "gtex_tissues_sampled": 9,
+          "gtex_max_tpm": 285.973,
+          "top_gtex_tissue": "spleen",
+          "hpa_tissues_measured": 10,
+          "non_bcell_liability_flag": false
+        }
+      },
+      "dim07_disease_subtype_relevance": {
+        "disease": "R/R B-ALL",
+        "disease_category": "B-cell precursor acute lymphoblastic leukemia",
+        "disease_restriction": null,
+        "subtype_relevance_rationale": "Expressed starting at Pre-BI/Pre-BCR assembly; may be absent in earliest Pro-B ALL."
+      },
+      "dim08_existing_cart_evidence": {
+        "evidence_tier": "clinical_trial_evidence",
+        "notes": "Clinically validated ADC target (polatuzumab vedotin) in LBCL; CD79B CAR-T evaluated in early clinical/preclinical studies."
+      },
+      "dim09_antigen_escape_considerations": {
+        "considerations": "Early Pro-B blasts may lack full surface BCR/CD79B assembly."
+      },
+      "dim10_safety_limitations": {
+        "safety_limitations": "On-target normal B-cell aplasia; potential BCR signaling perturbation.",
+        "safety_flag": ""
+      }
+    },
+    {
+      "organism": "Homo sapiens",
+      "tax_id": 9606,
+      "disease": "R/R B-ALL",
+      "disease_category": "B-cell precursor acute lymphoblastic leukemia",
+      "target_symbol": "CD37",
+      "target_antigen": "CD37",
+      "target_role": "surface_candidate",
+      "ncbi_gene_id": 951,
+      "uniprot_id": "P11049",
+      "is_cart_surface_target": true,
+      "rna_proves_surface_density": false,
+      "clinical_recommendation": false,
+      "dim01_disease_rna_expression": {
+        "status": "measured",
+        "mean_expression": 1.2689557672536569,
+        "median_expression": 1.1438292313924185,
+        "pct_expressing": 67.84376110704703,
+        "donor_count": 20,
+        "strata_evaluated": [
+          "ETV6-RUNX1_B-ALL | pre_treatment | leukemia",
+          "ETV6-RUNX1_B-ALL | relapse | leukemia",
+          "ETV6-RUNX1_B-ALL | remission | leukemia",
+          "Ph_B-ALL | pre_treatment | leukemia",
+          "Ph_B-ALL | relapse | leukemia",
+          "Ph_B-ALL | remission | leukemia"
+        ],
+        "vs_control_diff_mean": 0.0654129110590127,
+        "vs_control_fdr_bh": 0.8499625194540936
+      },
+      "dim02_normal_bcell_development": {
+        "atlas_data_status": "measured",
+        "canonical_positive_stages": [
+          "Immature B",
+          "Transitional B",
+          "Mature Naive B",
+          "Activated B",
+          "Germinal Center B",
+          "Memory B"
+        ],
+        "canonical_low_or_absent_stages": [],
+        "sampled_stages": [
+          "Plasma Cell"
+        ],
+        "unsampled_stages": [
+          "Activated B",
+          "Germinal Center B",
+          "Immature B",
+          "Large Pre-BII",
+          "Mature Naive B",
+          "Memory B",
+          "Plasmablast",
+          "Pre-BI",
+          "Pro-B",
+          "Small Pre-BII",
+          "Transitional B"
+        ],
+        "peak_sampled_stage": "Plasma Cell",
+        "peak_sampled_mean_expression": 0.6326207429170608
+      },
+      "dim03_single_cell_distribution": {
+        "status": "measured",
+        "donor_mean_pct_expressing": 66.03939161059245,
+        "donor_median_pct_expressing": 65.44534412955466,
+        "pct_expressing_iqr": 26.44384033556885,
+        "expression_iqr": 0.7862056879303083,
+        "low_fraction_flag": false,
+        "high_dispersion_flag": false
+      },
+      "dim04_tumor_heterogeneity": {
+        "status": "measured",
+        "n_donors": 7,
+        "inter_donor_cv": 0.22824147807291617,
+        "inter_donor_range": 0.8590719371524997,
+        "subtypes_observed": [
+          "ETV6-RUNX1_B-ALL",
+          "Ph_B-ALL"
+        ],
+        "intra_subtype_mean_range": 1.1086278094975843
+      },
+      "dim05_protein_level_evidence": {
+        "status": "available",
+        "summary": "Protein evidence present from HPA_IHC_and_UniProt",
+        "sources": [
+          "HPA_IHC_and_UniProt"
+        ],
+        "imputed_from_rna": false,
+        "details": {
+          "provided_evidence": {
+            "source": "HPA_IHC_and_UniProt",
+            "hpa_tissues_measured": 10,
+            "hpa_tissues_detected": 5,
+            "detected_tissue_levels": {
+              "kidney_cortex": "high",
+              "colon_transverse": "low",
+              "bone_marrow": "low",
+              "spleen": "medium",
+              "lymph_node": "medium"
+            },
+            "hpa_reliability": [
+              "enhanced"
+            ],
+            "uniprot_id": "P11049",
+            "extracellular_topology": "Four-pass tetraspanin; small and large extracellular loops (EC2 aa 108-242)"
+          }
+        }
+      },
+      "dim06_normal_tissue_expression": {
+        "tissue_audit_status": "loaded",
+        "known_non_bcell_liabilities": [
+          "Normal B cells (Immature B through Memory B); lower expression on T cells, NK cells, and myeloid subsets"
+        ],
+        "safety_flag": "",
+        "audit_details": {
+          "gtex_tissues_sampled": 9,
+          "gtex_max_tpm": 355.951,
+          "top_gtex_tissue": "whole_blood",
+          "hpa_tissues_measured": 10,
+          "non_bcell_liability_flag": true
+        }
+      },
+      "dim07_disease_subtype_relevance": {
+        "disease": "R/R B-ALL",
+        "disease_category": "B-cell precursor acute lymphoblastic leukemia",
+        "disease_restriction": null,
+        "subtype_relevance_rationale": "Lower/variable expression in precursor B-ALL compared with mature B-cell lymphomas."
+      },
+      "dim08_existing_cart_evidence": {
+        "evidence_tier": "clinical_trial_evidence",
+        "notes": "Phase 1 CAR-37 clinical evaluation in B-cell malignancies and preclinical dual-targeting constructs."
+      },
+      "dim09_antigen_escape_considerations": {
+        "considerations": "Variable expression across early precursor stages; escape dynamics insufficient_evidence."
+      },
+      "dim10_safety_limitations": {
+        "safety_limitations": "Normal B-cell aplasia plus potential off-tumor fratricide/cytopenia risk on non-B leukocytes requires verification.",
+        "safety_flag": ""
+      }
+    },
+    {
+      "organism": "Homo sapiens",
+      "tax_id": 9606,
+      "disease": "R/R B-ALL",
+      "disease_category": "B-cell precursor acute lymphoblastic leukemia",
+      "target_symbol": "TNFRSF13C",
+      "target_antigen": "BAFF-R",
+      "target_role": "surface_candidate",
+      "ncbi_gene_id": 115650,
+      "uniprot_id": "Q96RJ3",
+      "is_cart_surface_target": true,
+      "rna_proves_surface_density": false,
+      "clinical_recommendation": false,
+      "dim01_disease_rna_expression": {
+        "status": "measured",
+        "mean_expression": 0.26577965140220744,
+        "median_expression": 0.2620089515446412,
+        "pct_expressing": 19.10764857016682,
+        "donor_count": 20,
+        "strata_evaluated": [
+          "ETV6-RUNX1_B-ALL | pre_treatment | leukemia",
+          "ETV6-RUNX1_B-ALL | relapse | leukemia",
+          "ETV6-RUNX1_B-ALL | remission | leukemia",
+          "Ph_B-ALL | pre_treatment | leukemia",
+          "Ph_B-ALL | relapse | leukemia",
+          "Ph_B-ALL | remission | leukemia"
+        ],
+        "vs_control_diff_mean": 0.0575286366272975,
+        "vs_control_fdr_bh": 0.8118197623453706
+      },
+      "dim02_normal_bcell_development": {
+        "atlas_data_status": "measured",
+        "canonical_positive_stages": [
+          "Transitional B",
+          "Mature Naive B",
+          "Activated B",
+          "Memory B"
+        ],
+        "canonical_low_or_absent_stages": [
+          "Plasmablast",
+          "Plasma Cell"
+        ],
+        "sampled_stages": [
+          "Plasma Cell"
+        ],
+        "unsampled_stages": [
+          "Activated B",
+          "Germinal Center B",
+          "Immature B",
+          "Large Pre-BII",
+          "Mature Naive B",
+          "Memory B",
+          "Plasmablast",
+          "Pre-BI",
+          "Pro-B",
+          "Small Pre-BII",
+          "Transitional B"
+        ],
+        "peak_sampled_stage": "Plasma Cell",
+        "peak_sampled_mean_expression": 0.4520132794976234
+      },
+      "dim03_single_cell_distribution": {
+        "status": "measured",
+        "donor_mean_pct_expressing": 19.581518610880863,
+        "donor_median_pct_expressing": 20.352598453636958,
+        "pct_expressing_iqr": 16.197916019220532,
+        "expression_iqr": 0.22631011630608744,
+        "low_fraction_flag": true,
+        "high_dispersion_flag": false
+      },
+      "dim04_tumor_heterogeneity": {
+        "status": "measured",
+        "n_donors": 7,
+        "inter_donor_cv": 0.3161391539191869,
+        "inter_donor_range": 0.23814031555790993,
+        "subtypes_observed": [
+          "ETV6-RUNX1_B-ALL",
+          "Ph_B-ALL"
+        ],
+        "intra_subtype_mean_range": 0.3367230157051866
+      },
+      "dim05_protein_level_evidence": {
+        "status": "available",
+        "summary": "Protein evidence present from HPA_IHC_and_UniProt",
+        "sources": [
+          "HPA_IHC_and_UniProt"
+        ],
+        "imputed_from_rna": false,
+        "details": {
+          "provided_evidence": {
+            "source": "HPA_IHC_and_UniProt",
+            "hpa_tissues_measured": 10,
+            "hpa_tissues_detected": 4,
+            "detected_tissue_levels": {
+              "colon_transverse": "low",
+              "bone_marrow": "medium",
+              "spleen": "high",
+              "lymph_node": "high"
+            },
+            "hpa_reliability": [
+              "enhanced"
+            ],
+            "uniprot_id": "Q96RJ3",
+            "extracellular_topology": "Single-pass type III membrane protein; extracellular BAFF-binding domain (aa 1-78)"
+          }
+        }
+      },
+      "dim06_normal_tissue_expression": {
+        "tissue_audit_status": "loaded",
+        "known_non_bcell_liabilities": [
+          "Normal mature B cells (Transitional B through Memory B; lost on Plasma Cells)"
+        ],
+        "safety_flag": "",
+        "audit_details": {
+          "gtex_tissues_sampled": 9,
+          "gtex_max_tpm": 98.95,
+          "top_gtex_tissue": "spleen",
+          "hpa_tissues_measured": 10,
+          "non_bcell_liability_flag": false
+        }
+      },
+      "dim07_disease_subtype_relevance": {
+        "disease": "R/R B-ALL",
+        "disease_category": "B-cell precursor acute lymphoblastic leukemia",
+        "disease_restriction": null,
+        "subtype_relevance_rationale": "Expressed in later Pre-B/immature-like B-ALL subsets; lower in earliest Pro-B states."
+      },
+      "dim08_existing_cart_evidence": {
+        "evidence_tier": "clinical_trial_evidence",
+        "notes": "BAFF-R CAR-T in Phase 1 clinical trials for R/R B-cell malignancies including CD19-negative relapse."
+      },
+      "dim09_antigen_escape_considerations": {
+        "considerations": "Precursor B-ALL blasts show variable BAFF-R acquisition compared with Transitional/Mature B stages."
+      },
+      "dim10_safety_limitations": {
+        "safety_limitations": "Mature B-cell depletion while potentially sparing earliest Pro-B and terminally differentiated Plasma Cells.",
+        "safety_flag": ""
+      }
+    },
+    {
+      "organism": "Homo sapiens",
+      "tax_id": 9606,
+      "disease": "R/R B-ALL",
+      "disease_category": "B-cell precursor acute lymphoblastic leukemia",
+      "target_symbol": "CD72",
+      "target_antigen": "CD72",
+      "target_role": "surface_candidate",
+      "ncbi_gene_id": 971,
+      "uniprot_id": "P21854",
+      "is_cart_surface_target": true,
+      "rna_proves_surface_density": false,
+      "clinical_recommendation": false,
+      "dim01_disease_rna_expression": {
+        "status": "measured",
+        "mean_expression": 0.24460037078546407,
+        "median_expression": 0.2410900832390216,
+        "pct_expressing": 19.09956016429452,
+        "donor_count": 20,
+        "strata_evaluated": [
+          "ETV6-RUNX1_B-ALL | pre_treatment | leukemia",
+          "ETV6-RUNX1_B-ALL | relapse | leukemia",
+          "ETV6-RUNX1_B-ALL | remission | leukemia",
+          "Ph_B-ALL | pre_treatment | leukemia",
+          "Ph_B-ALL | relapse | leukemia",
+          "Ph_B-ALL | remission | leukemia"
+        ],
+        "vs_control_diff_mean": -0.0496850905092939,
+        "vs_control_fdr_bh": 0.8118197623453706
+      },
+      "dim02_normal_bcell_development": {
+        "atlas_data_status": "measured",
+        "canonical_positive_stages": [
+          "Immature B",
+          "Transitional B",
+          "Mature Naive B",
+          "Memory B"
+        ],
+        "canonical_low_or_absent_stages": [],
+        "sampled_stages": [
+          "Plasma Cell"
+        ],
+        "unsampled_stages": [
+          "Activated B",
+          "Germinal Center B",
+          "Immature B",
+          "Large Pre-BII",
+          "Mature Naive B",
+          "Memory B",
+          "Plasmablast",
+          "Pre-BI",
+          "Pro-B",
+          "Small Pre-BII",
+          "Transitional B"
+        ],
+        "peak_sampled_stage": "Plasma Cell",
+        "peak_sampled_mean_expression": 0.0860296085476875
+      },
+      "dim03_single_cell_distribution": {
+        "status": "measured",
+        "donor_mean_pct_expressing": 17.851069306711626,
+        "donor_median_pct_expressing": 16.786391906774483,
+        "pct_expressing_iqr": 14.925782584968577,
+        "expression_iqr": 0.18105190272012203,
+        "low_fraction_flag": true,
+        "high_dispersion_flag": false
+      },
+      "dim04_tumor_heterogeneity": {
+        "status": "measured",
+        "n_donors": 7,
+        "inter_donor_cv": 0.4906643528984213,
+        "inter_donor_range": 0.3103647631457546,
+        "subtypes_observed": [
+          "ETV6-RUNX1_B-ALL",
+          "Ph_B-ALL"
+        ],
+        "intra_subtype_mean_range": 0.15141184781529327
+      },
+      "dim05_protein_level_evidence": {
+        "status": "available",
+        "summary": "Protein evidence present from HPA_IHC_and_UniProt",
+        "sources": [
+          "HPA_IHC_and_UniProt"
+        ],
+        "imputed_from_rna": false,
+        "details": {
+          "provided_evidence": {
+            "source": "HPA_IHC_and_UniProt",
+            "hpa_tissues_measured": 10,
+            "hpa_tissues_detected": 3,
+            "detected_tissue_levels": {
+              "bone_marrow": "medium",
+              "spleen": "high",
+              "lymph_node": "medium"
+            },
+            "hpa_reliability": [
+              "enhanced"
+            ],
+            "uniprot_id": "P21854",
+            "extracellular_topology": "Single-pass type II membrane protein; extracellular C-type lectin domain (aa 117-359)"
+          }
+        }
+      },
+      "dim06_normal_tissue_expression": {
+        "tissue_audit_status": "loaded",
+        "known_non_bcell_liabilities": [
+          "Normal B-lineage cells (Immature B through Memory B); restricted myeloid/NK subset expression"
+        ],
+        "safety_flag": "",
+        "audit_details": {
+          "gtex_tissues_sampled": 9,
+          "gtex_max_tpm": 110.242,
+          "top_gtex_tissue": "spleen",
+          "hpa_tissues_measured": 10,
+          "non_bcell_liability_flag": true
+        }
+      },
+      "dim07_disease_subtype_relevance": {
+        "disease": "R/R B-ALL",
+        "disease_category": "B-cell precursor acute lymphoblastic leukemia",
+        "disease_restriction": null,
+        "subtype_relevance_rationale": "Expressed across precursor B-ALL including KMT2A-rearranged and CD19-loss blasts."
+      },
+      "dim08_existing_cart_evidence": {
+        "evidence_tier": "preclinical_evidence",
+        "notes": "Preclinical nanobody-based CD72 CAR-T demonstrated activity in B-ALL and B-cell lymphoma models."
+      },
+      "dim09_antigen_escape_considerations": {
+        "considerations": "Preclinical persistence in KMT2A-rearranged and CD19-negative models; clinical escape insufficient_evidence."
+      },
+      "dim10_safety_limitations": {
+        "safety_limitations": "Normal B-cell aplasia; potential low-level expression on non-B immune subsets requires Phase 7 tissue audit.",
+        "safety_flag": ""
+      }
+    },
+    {
+      "organism": "Homo sapiens",
+      "tax_id": 9606,
+      "disease": "R/R B-ALL",
+      "disease_category": "B-cell precursor acute lymphoblastic leukemia",
+      "target_symbol": "ROR1",
+      "target_antigen": "ROR1",
+      "target_role": "surface_candidate",
+      "ncbi_gene_id": 4919,
+      "uniprot_id": "Q01973",
+      "is_cart_surface_target": true,
+      "rna_proves_surface_density": false,
+      "clinical_recommendation": false,
+      "dim01_disease_rna_expression": {
+        "status": "measured",
+        "mean_expression": 0.0027638385462069163,
+        "median_expression": 0.00217236006763205,
+        "pct_expressing": 0.20339603955417918,
+        "donor_count": 20,
+        "strata_evaluated": [
+          "ETV6-RUNX1_B-ALL | pre_treatment | leukemia",
+          "ETV6-RUNX1_B-ALL | relapse | leukemia",
+          "ETV6-RUNX1_B-ALL | remission | leukemia",
+          "Ph_B-ALL | pre_treatment | leukemia",
+          "Ph_B-ALL | relapse | leukemia",
+          "Ph_B-ALL | remission | leukemia"
+        ],
+        "vs_control_diff_mean": 0.0004607061136837,
+        "vs_control_fdr_bh": 0.8499625194540936
+      },
+      "dim02_normal_bcell_development": {
+        "atlas_data_status": "measured",
+        "canonical_positive_stages": [],
+        "canonical_low_or_absent_stages": [],
+        "sampled_stages": [
+          "Plasma Cell"
+        ],
+        "unsampled_stages": [
+          "Activated B",
+          "Germinal Center B",
+          "Immature B",
+          "Large Pre-BII",
+          "Mature Naive B",
+          "Memory B",
+          "Plasmablast",
+          "Pre-BI",
+          "Pro-B",
+          "Small Pre-BII",
+          "Transitional B"
+        ],
+        "peak_sampled_stage": "Plasma Cell",
+        "peak_sampled_mean_expression": 0.0
+      },
+      "dim03_single_cell_distribution": {
+        "status": "measured",
+        "donor_mean_pct_expressing": 0.1669528969189853,
+        "donor_median_pct_expressing": 0.08751306764871095,
+        "pct_expressing_iqr": 0.20749129345468653,
+        "expression_iqr": 0.00253291913426145,
+        "low_fraction_flag": true,
+        "high_dispersion_flag": false
+      },
+      "dim04_tumor_heterogeneity": {
+        "status": "measured",
+        "n_donors": 7,
+        "inter_donor_cv": 1.017025322394422,
+        "inter_donor_range": 0.005678248807815467,
+        "subtypes_observed": [
+          "ETV6-RUNX1_B-ALL",
+          "Ph_B-ALL"
+        ],
+        "intra_subtype_mean_range": 0.016607767527596864
+      },
+      "dim05_protein_level_evidence": {
+        "status": "missing_protein_evidence",
+        "summary": "missing_protein_evidence",
+        "sources": [],
+        "imputed_from_rna": false,
+        "details": {}
+      },
+      "dim06_normal_tissue_expression": {
+        "tissue_audit_status": "loaded",
+        "known_non_bcell_liabilities": [
+          "Low-level expression reported in selected normal adult tissues (parathyroid, pancreas, adipose, GI/lung epithelium)"
+        ],
+        "safety_flag": "",
+        "audit_details": {
+          "gtex_tissues_sampled": 9,
+          "gtex_max_tpm": 5.02837,
+          "top_gtex_tissue": "lung",
+          "hpa_tissues_measured": 0,
+          "non_bcell_liability_flag": true
+        }
+      },
+      "dim07_disease_subtype_relevance": {
+        "disease": "R/R B-ALL",
+        "disease_category": "B-cell precursor acute lymphoblastic leukemia",
+        "disease_restriction": null,
+        "subtype_relevance_rationale": "Subset-restricted in B-ALL (notably t(1;19)/TCF3-PBX1 Pre-B ALL)."
+      },
+      "dim08_existing_cart_evidence": {
+        "evidence_tier": "clinical_trial_evidence",
+        "notes": "Phase 1 ROR1 CAR-T trials conducted in MCL, CLL, and solid tumors."
+      },
+      "dim09_antigen_escape_considerations": {
+        "considerations": "Enriched primarily in t(1;19) E2A-PBX1 and select Pre-B ALL subsets rather than all B-ALL."
+      },
+      "dim10_safety_limitations": {
+        "safety_limitations": "On-target/off-tumor normal adult epithelial/endocrine expression liabilities warrant strict Phase 7 tissue profiling.",
+        "safety_flag": ""
+      }
+    },
+    {
+      "organism": "Homo sapiens",
+      "tax_id": 9606,
+      "disease": "R/R B-ALL",
+      "disease_category": "B-cell precursor acute lymphoblastic leukemia",
+      "target_symbol": "CD40",
+      "target_antigen": "CD40",
+      "target_role": "surface_candidate",
+      "ncbi_gene_id": 958,
+      "uniprot_id": "P25942",
+      "is_cart_surface_target": true,
+      "rna_proves_surface_density": false,
+      "clinical_recommendation": false,
+      "dim01_disease_rna_expression": {
+        "status": "measured",
+        "mean_expression": 0.133559635547929,
+        "median_expression": 0.13156476804482053,
+        "pct_expressing": 10.39580539073236,
+        "donor_count": 20,
+        "strata_evaluated": [
+          "ETV6-RUNX1_B-ALL | pre_treatment | leukemia",
+          "ETV6-RUNX1_B-ALL | relapse | leukemia",
+          "ETV6-RUNX1_B-ALL | remission | leukemia",
+          "Ph_B-ALL | pre_treatment | leukemia",
+          "Ph_B-ALL | relapse | leukemia",
+          "Ph_B-ALL | remission | leukemia"
+        ],
+        "vs_control_diff_mean": 0.0321941312077286,
+        "vs_control_fdr_bh": 0.8118197623453706
+      },
+      "dim02_normal_bcell_development": {
+        "atlas_data_status": "measured",
+        "canonical_positive_stages": [
+          "Mature Naive B",
+          "Activated B",
+          "Germinal Center B",
+          "Memory B"
+        ],
+        "canonical_low_or_absent_stages": [],
+        "sampled_stages": [
+          "Plasma Cell"
+        ],
+        "unsampled_stages": [
+          "Activated B",
+          "Germinal Center B",
+          "Immature B",
+          "Large Pre-BII",
+          "Mature Naive B",
+          "Memory B",
+          "Plasmablast",
+          "Pre-BI",
+          "Pro-B",
+          "Small Pre-BII",
+          "Transitional B"
+        ],
+        "peak_sampled_stage": "Plasma Cell",
+        "peak_sampled_mean_expression": 0.3233469828963279
+      },
+      "dim03_single_cell_distribution": {
+        "status": "measured",
+        "donor_mean_pct_expressing": 10.724099227152806,
+        "donor_median_pct_expressing": 9.931910256000151,
+        "pct_expressing_iqr": 9.065481067507088,
+        "expression_iqr": 0.1127529042939818,
+        "low_fraction_flag": true,
+        "high_dispersion_flag": false
+      },
+      "dim04_tumor_heterogeneity": {
+        "status": "measured",
+        "n_donors": 7,
+        "inter_donor_cv": 0.21529199002730234,
+        "inter_donor_range": 0.08094740896813761,
+        "subtypes_observed": [
+          "ETV6-RUNX1_B-ALL",
+          "Ph_B-ALL"
+        ],
+        "intra_subtype_mean_range": 0.1729748766372448
+      },
+      "dim05_protein_level_evidence": {
+        "status": "available",
+        "summary": "Protein evidence present from HPA_IHC_and_UniProt",
+        "sources": [
+          "HPA_IHC_and_UniProt"
+        ],
+        "imputed_from_rna": false,
+        "details": {
+          "provided_evidence": {
+            "source": "HPA_IHC_and_UniProt",
+            "hpa_tissues_measured": 10,
+            "hpa_tissues_detected": 3,
+            "detected_tissue_levels": {
+              "lung": "medium",
+              "spleen": "high",
+              "lymph_node": "high"
+            },
+            "hpa_reliability": [
+              "enhanced"
+            ],
+            "uniprot_id": "P25942",
+            "extracellular_topology": "Single-pass type I TNF receptor; 4 extracellular TNFR-Cys domains (aa 21-193)"
+          }
+        }
+      },
+      "dim06_normal_tissue_expression": {
+        "tissue_audit_status": "loaded",
+        "known_non_bcell_liabilities": [
+          "Broad expression on dendritic cells, macrophages, endothelial cells, and epithelial subsets"
+        ],
+        "safety_flag": "",
+        "audit_details": {
+          "gtex_tissues_sampled": 9,
+          "gtex_max_tpm": 52.1703,
+          "top_gtex_tissue": "lung",
+          "hpa_tissues_measured": 10,
+          "non_bcell_liability_flag": true
+        }
+      },
+      "dim07_disease_subtype_relevance": {
+        "disease": "R/R B-ALL",
+        "disease_category": "B-cell precursor acute lymphoblastic leukemia",
+        "disease_restriction": null,
+        "subtype_relevance_rationale": "Generally low or heterogeneous on precursor B-ALL blasts."
+      },
+      "dim08_existing_cart_evidence": {
+        "evidence_tier": "preclinical_evidence",
+        "notes": "Preclinical CAR-T / antibody studies; agonistic CD40 antibodies limited clinically by CRS/hepatotoxicity."
+      },
+      "dim09_antigen_escape_considerations": {
+        "considerations": "Often low or heterogeneous in early precursor B-ALL blasts."
+      },
+      "dim10_safety_limitations": {
+        "safety_limitations": "High on-target/off-tumor risk on professional APCs, vascular endothelium, and hepatic/epithelial tissues.",
+        "safety_flag": ""
+      }
+    },
+    {
+      "organism": "Homo sapiens",
+      "tax_id": 9606,
+      "disease": "R/R B-ALL",
+      "disease_category": "B-cell precursor acute lymphoblastic leukemia",
+      "target_symbol": "CD38",
+      "target_antigen": "CD38",
+      "target_role": "surface_candidate",
+      "ncbi_gene_id": 952,
+      "uniprot_id": "P28907",
+      "is_cart_surface_target": true,
+      "rna_proves_surface_density": false,
+      "clinical_recommendation": false,
+      "dim01_disease_rna_expression": {
+        "status": "measured",
+        "mean_expression": 0.21388500889007245,
+        "median_expression": 0.2268313897495104,
+        "pct_expressing": 18.90164929643737,
+        "donor_count": 20,
+        "strata_evaluated": [
+          "ETV6-RUNX1_B-ALL | pre_treatment | leukemia",
+          "ETV6-RUNX1_B-ALL | relapse | leukemia",
+          "ETV6-RUNX1_B-ALL | remission | leukemia",
+          "Ph_B-ALL | pre_treatment | leukemia",
+          "Ph_B-ALL | relapse | leukemia",
+          "Ph_B-ALL | remission | leukemia"
+        ],
+        "vs_control_diff_mean": 0.0135090232610943,
+        "vs_control_fdr_bh": 0.8954826452153213
+      },
+      "dim02_normal_bcell_development": {
+        "atlas_data_status": "measured",
+        "canonical_positive_stages": [
+          "Transitional B",
+          "Germinal Center B",
+          "Plasmablast",
+          "Plasma Cell"
+        ],
+        "canonical_low_or_absent_stages": [
+          "Mature Naive B"
+        ],
+        "sampled_stages": [
+          "Plasma Cell"
+        ],
+        "unsampled_stages": [
+          "Activated B",
+          "Germinal Center B",
+          "Immature B",
+          "Large Pre-BII",
+          "Mature Naive B",
+          "Memory B",
+          "Plasmablast",
+          "Pre-BI",
+          "Pro-B",
+          "Small Pre-BII",
+          "Transitional B"
+        ],
+        "peak_sampled_stage": "Plasma Cell",
+        "peak_sampled_mean_expression": 1.5101658910512925
+      },
+      "dim03_single_cell_distribution": {
+        "status": "measured",
+        "donor_mean_pct_expressing": 18.238031968207387,
+        "donor_median_pct_expressing": 13.940038863699456,
+        "pct_expressing_iqr": 20.294141638238596,
+        "expression_iqr": 0.24599222991745717,
+        "low_fraction_flag": true,
+        "high_dispersion_flag": false
+      },
+      "dim04_tumor_heterogeneity": {
+        "status": "measured",
+        "n_donors": 7,
+        "inter_donor_cv": 0.7753838512880846,
+        "inter_donor_range": 0.4922409957600879,
+        "subtypes_observed": [
+          "ETV6-RUNX1_B-ALL",
+          "Ph_B-ALL"
+        ],
+        "intra_subtype_mean_range": 0.0161569035858046
+      },
+      "dim05_protein_level_evidence": {
+        "status": "available",
+        "summary": "Protein evidence present from HPA_IHC_and_UniProt",
+        "sources": [
+          "HPA_IHC_and_UniProt"
+        ],
+        "imputed_from_rna": false,
+        "details": {
+          "provided_evidence": {
+            "source": "HPA_IHC_and_UniProt",
+            "hpa_tissues_measured": 10,
+            "hpa_tissues_detected": 3,
+            "detected_tissue_levels": {
+              "bone_marrow": "medium",
+              "spleen": "medium",
+              "lymph_node": "high"
+            },
+            "hpa_reliability": [
+              "enhanced"
+            ],
+            "uniprot_id": "P28907",
+            "extracellular_topology": "Single-pass type II ectoenzyme; extracellular catalytic ectodomain (aa 45-300)"
+          }
+        }
+      },
+      "dim06_normal_tissue_expression": {
+        "tissue_audit_status": "loaded",
+        "known_non_bcell_liabilities": [
+          "Activated T/NK cells, monocytes, plasma cells, hematopoietic progenitors, and normal tissues"
+        ],
+        "safety_flag": "",
+        "audit_details": {
+          "gtex_tissues_sampled": 9,
+          "gtex_max_tpm": 26.2992,
+          "top_gtex_tissue": "spleen",
+          "hpa_tissues_measured": 10,
+          "non_bcell_liability_flag": true
+        }
+      },
+      "dim07_disease_subtype_relevance": {
+        "disease": "R/R B-ALL",
+        "disease_category": "B-cell precursor acute lymphoblastic leukemia",
+        "disease_restriction": null,
+        "subtype_relevance_rationale": "Frequently expressed across Pro-B/Pre-B ALL and retained in some lineage-plasticity states."
+      },
+      "dim08_existing_cart_evidence": {
+        "evidence_tier": "clinical_trial_evidence",
+        "notes": "Clinical CD38 CAR-T trials in multiple myeloma and T-ALL/B-ALL exploratory cohorts; daratumumab benchmarked."
+      },
+      "dim09_antigen_escape_considerations": {
+        "considerations": "Downregulation or fratricide-associated selection under CD38-directed therapy."
+      },
+      "dim10_safety_limitations": {
+        "safety_limitations": "CAR-T self-fratricide on activated T cells, broad hematopoietic cytopenias, and NK/myeloid depletion.",
+        "safety_flag": ""
+      }
+    },
+    {
+      "organism": "Homo sapiens",
+      "tax_id": 9606,
+      "disease": "R/R B-ALL",
+      "disease_category": "B-cell precursor acute lymphoblastic leukemia",
+      "target_symbol": "CD24",
+      "target_antigen": "CD24",
+      "target_role": "surface_candidate",
+      "ncbi_gene_id": 100133941,
+      "uniprot_id": "P25063",
+      "is_cart_surface_target": true,
+      "rna_proves_surface_density": false,
+      "clinical_recommendation": false,
+      "dim01_disease_rna_expression": {
+        "status": "measured",
+        "mean_expression": 0.8492612184145348,
+        "median_expression": 0.9375426085450915,
+        "pct_expressing": 41.907845110688186,
+        "donor_count": 20,
+        "strata_evaluated": [
+          "ETV6-RUNX1_B-ALL | pre_treatment | leukemia",
+          "ETV6-RUNX1_B-ALL | relapse | leukemia",
+          "ETV6-RUNX1_B-ALL | remission | leukemia",
+          "Ph_B-ALL | pre_treatment | leukemia",
+          "Ph_B-ALL | relapse | leukemia",
+          "Ph_B-ALL | remission | leukemia"
+        ],
+        "vs_control_diff_mean": -0.3594310574503017,
+        "vs_control_fdr_bh": 0.8118197623453706
+      },
+      "dim02_normal_bcell_development": {
+        "atlas_data_status": "measured",
+        "canonical_positive_stages": [
+          "Large Pre-BII",
+          "Small Pre-BII",
+          "Immature B",
+          "Transitional B"
+        ],
+        "canonical_low_or_absent_stages": [],
+        "sampled_stages": [
+          "Plasma Cell"
+        ],
+        "unsampled_stages": [
+          "Activated B",
+          "Germinal Center B",
+          "Immature B",
+          "Large Pre-BII",
+          "Mature Naive B",
+          "Memory B",
+          "Plasmablast",
+          "Pre-BI",
+          "Pro-B",
+          "Small Pre-BII",
+          "Transitional B"
+        ],
+        "peak_sampled_stage": "Plasma Cell",
+        "peak_sampled_mean_expression": 0.0
+      },
+      "dim03_single_cell_distribution": {
+        "status": "measured",
+        "donor_mean_pct_expressing": 43.97947979576402,
+        "donor_median_pct_expressing": 44.90495386847032,
+        "pct_expressing_iqr": 35.205371615959805,
+        "expression_iqr": 0.7099124161820383,
+        "low_fraction_flag": false,
+        "high_dispersion_flag": true
+      },
+      "dim04_tumor_heterogeneity": {
+        "status": "measured",
+        "n_donors": 7,
+        "inter_donor_cv": 0.5587388594274553,
+        "inter_donor_range": 1.6181933870998706,
+        "subtypes_observed": [
+          "ETV6-RUNX1_B-ALL",
+          "Ph_B-ALL"
+        ],
+        "intra_subtype_mean_range": 0.40113572942366904
+      },
+      "dim05_protein_level_evidence": {
+        "status": "available",
+        "summary": "Protein evidence present from HPA_IHC_and_UniProt",
+        "sources": [
+          "HPA_IHC_and_UniProt"
+        ],
+        "imputed_from_rna": false,
+        "details": {
+          "provided_evidence": {
+            "source": "HPA_IHC_and_UniProt",
+            "hpa_tissues_measured": 10,
+            "hpa_tissues_detected": 10,
+            "detected_tissue_levels": {
+              "brain_cortex": "high",
+              "heart_left_ventricle": "low",
+              "lung": "high",
+              "liver": "medium",
+              "kidney_cortex": "high",
+              "pancreas": "medium",
+              "colon_transverse": "high",
+              "bone_marrow": "high",
+              "spleen": "high",
+              "lymph_node": "medium"
+            },
+            "hpa_reliability": [
+              "approved"
+            ],
+            "uniprot_id": "P25063",
+            "extracellular_topology": "GPI-anchored sialoglycoprotein; mature extracellular peptide (aa 27-59)"
+          }
+        }
+      },
+      "dim06_normal_tissue_expression": {
+        "tissue_audit_status": "loaded",
+        "known_non_bcell_liabilities": [
+          "Broad granulocyte (neutrophil) and normal epithelial expression across multiple organs"
+        ],
+        "safety_flag": "broad granulocyte and epithelial expression",
+        "audit_details": {
+          "gtex_tissues_sampled": 9,
+          "gtex_max_tpm": 401.141,
+          "top_gtex_tissue": "pancreas",
+          "hpa_tissues_measured": 10,
+          "non_bcell_liability_flag": true
+        }
+      },
+      "dim07_disease_subtype_relevance": {
+        "disease": "R/R B-ALL",
+        "disease_category": "B-cell precursor acute lymphoblastic leukemia",
+        "disease_restriction": "R/R B-ALL",
+        "subtype_relevance_rationale": "Restricted in GenoQC to R/R B-ALL evaluation (early Pro-B/Pre-B surface marker; broad granulocyte/epithelial safety flag)."
+      },
+      "dim08_existing_cart_evidence": {
+        "evidence_tier": "preclinical_evidence",
+        "notes": "Preclinical CD24 CAR-T / antibody investigations explored specifically in B-ALL and solid tumors."
+      },
+      "dim09_antigen_escape_considerations": {
+        "considerations": "Retained in many early Pre-B ALL blasts; clinical CAR-T escape data insufficient_evidence."
+      },
+      "dim10_safety_limitations": {
+        "safety_limitations": "Severe on-target/off-tumor risk: broad granulocyte (neutropenia) and normal epithelial expression.",
+        "safety_flag": "broad granulocyte and epithelial expression"
+      }
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "analysis_name": "integrated_multi_phase_scientific_report",
+  "timestamp_utc": "2026-12-08T11:18:10.001159+00:00",
+  "organism": "Homo sapiens",
+  "tax_id": 9606,
+  "research_mode": "100% dry-lab computational research",
+  "python_version": "3.11.18",
+  "input_files": [
+    {
+      "path": "results/tables/bcell_development_atlas_summary.csv",
+      "exists": true,
+      "size_bytes": 89180,
+      "sha256": "96ac01e5aeccd2ab04e581789e1481a10e1ef7fdb737a6035211301fe0275173"
+    },
+    {
+      "path": "results/tables/disease_expression_summary.csv",
+      "exists": true,
+      "size_bytes": 81969,
+      "sha256": "dc159acee48e64c83a03667e6436f6b8825636517686b199731faa3b0d9d5d2f"
+    },
+    {
+      "path": "results/tables/target_discovery_evidence_matrix.csv",
+      "exists": true,
+      "size_bytes": 102254,
+      "sha256": "cae31b16b10c7eca36660e1e5a286fffc561225e34a2e5bbfa07b284762d3721"
+    },
+    {
+      "path": "results/tables/target_discovery_evidence_matrix.json",
+      "exists": true,
+      "size_bytes": 146639,
+      "sha256": "339de58399435d5bd16a0495ed14ae9dfd6c1311509c21d95f578e04408bbe35"
+    },
+    {
+      "path": "results/tables/coexpression_summary.csv",
+      "exists": true,
+      "size_bytes": 31221,
+      "sha256": "600a6c37fb65eb9b7b0412be52e1d64c86d2fb3317c9f0e5ec402a07f70e5a19"
+    },
+    {
+      "path": "results/tables/antigen_escape_transcript_qc.csv",
+      "exists": true,
+      "size_bytes": 4620,
+      "sha256": "dd16eb753490452f833ff3ebaafc15c98b5038a3735fe9b48fc0c98b9288a4de"
+    },
+    {
+      "path": "results/tables/antigen_escape_treatment_shifts.csv",
+      "exists": true,
+      "size_bytes": 7165,
+      "sha256": "165cff0dd43c0921aa61c2d5fedeb0de592f8a8983db557cd875cb7d6519c6f0"
+    },
+    {
+      "path": "results/tables/safety_normal_tissue_profile.csv",
+      "exists": true,
+      "size_bytes": 85966,
+      "sha256": "7703e8554719fcf0100377860baa688771c90e8b5d38474219d71fb9d9c752f1"
+    },
+    {
+      "path": "results/tables/immunology_tme_cart_context.csv",
+      "exists": true,
+      "size_bytes": 22781,
+      "sha256": "d94af0b34e13d5dc7933159585e2947831da4a9123b5403b0ea6c5392075e342"
+    }
+  ],
+  "config_versions": [
+    {
+      "path": "/Users/kayfur9705/bioinfo/projects/GenoQC/config/target_panels.yaml",
+      "exists": true,
+      "size_bytes": 7571,
+      "sha256": "896974840dd064737ae237e8edadae771b17725262d26eef7eb1f8f8473d392f",
+      "schema_version": "1.0"
+    },
+    {
+      "path": "/Users/kayfur9705/bioinfo/projects/GenoQC/config/bcell_atlas_markers.yaml",
+      "exists": true,
+      "size_bytes": 5859,
+      "sha256": "959c5ab051edb3a9d58a411c881a47bd7faf2cb33bcda852c04691651e5040fd",
+      "schema_version": "1.0"
+    },
+    {
+      "path": "/Users/kayfur9705/bioinfo/projects/GenoQC/config/disease_panels.yaml",
+      "exists": true,
+      "size_bytes": 3193,
+      "sha256": "bdf911525c268616a3755b09692b606f38b9b2ce0fee73fe0ca2f309855a7bc0",
+      "schema_version": "1.0"
+    },
+    {
+      "path": "/Users/kayfur9705/bioinfo/projects/GenoQC/config/dataset_manifest.yaml",
+      "exists": true,
+      "size_bytes": 6623,
+      "sha256": "8222e0698dc34a1c729e4cf30573e110b4b4df6e5a57028d2dc43288d4eaa6b7",
+      "schema_version": "1.0"
+    }
+  ],
+  "parameters": {
+    "strict": true,
+    "missing_artifacts": [],
+    "clinical_decision_support": false
+  },
+  "datasets": [],
+  "evidence_gap_disclaimers": [
+    "RNA expression does not prove surface protein density or CAR recognition",
+    "GenoQC is strictly for dry-lab research and educational use only and is not a clinical decision-support system."
+  ],
+  "extra_metadata": {
+    "report_markdown": "results/reports/genoqc_cart_research_report.md"
+  }
+}

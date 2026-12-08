@@ -1,0 +1,101 @@
+gene_symbol,tissue,protein_level,reliability_score,hpa_tissue_name,ensembl_id,subcellular_location
+CD19,brain_cortex,not detected,enhanced,Cerebral cortex,ENSG00000177455,not_annotated
+CD19,heart_left_ventricle,not detected,enhanced,Heart muscle,ENSG00000177455,not_annotated
+CD19,lung,not detected,enhanced,Lung,ENSG00000177455,not_annotated
+CD19,liver,not detected,enhanced,Liver,ENSG00000177455,not_annotated
+CD19,kidney_cortex,not detected,enhanced,Kidney,ENSG00000177455,not_annotated
+CD19,pancreas,not detected,enhanced,Pancreas,ENSG00000177455,not_annotated
+CD19,colon_transverse,low,enhanced,Colon,ENSG00000177455,not_annotated
+CD19,bone_marrow,medium,enhanced,Bone marrow,ENSG00000177455,not_annotated
+CD19,spleen,high,enhanced,Spleen,ENSG00000177455,not_annotated
+CD19,lymph_node,high,enhanced,Lymph node,ENSG00000177455,not_annotated
+MS4A1,brain_cortex,not detected,enhanced,Cerebral cortex,ENSG00000156738,Plasma membrane
+MS4A1,heart_left_ventricle,not detected,enhanced,Heart muscle,ENSG00000156738,Plasma membrane
+MS4A1,lung,not detected,enhanced,Lung,ENSG00000156738,Plasma membrane
+MS4A1,liver,not detected,enhanced,Liver,ENSG00000156738,Plasma membrane
+MS4A1,kidney_cortex,not detected,enhanced,Kidney,ENSG00000156738,Plasma membrane
+MS4A1,pancreas,not detected,enhanced,Pancreas,ENSG00000156738,Plasma membrane
+MS4A1,colon_transverse,low,enhanced,Colon,ENSG00000156738,Plasma membrane
+MS4A1,bone_marrow,medium,enhanced,Bone marrow,ENSG00000156738,Plasma membrane
+MS4A1,spleen,high,enhanced,Spleen,ENSG00000156738,Plasma membrane
+MS4A1,lymph_node,high,enhanced,Lymph node,ENSG00000156738,Plasma membrane
+CD22,brain_cortex,not detected,enhanced,Cerebral cortex,ENSG00000012124,not_annotated
+CD22,heart_left_ventricle,not detected,enhanced,Heart muscle,ENSG00000012124,not_annotated
+CD22,lung,not detected,enhanced,Lung,ENSG00000012124,not_annotated
+CD22,liver,not detected,enhanced,Liver,ENSG00000012124,not_annotated
+CD22,kidney_cortex,not detected,enhanced,Kidney,ENSG00000012124,not_annotated
+CD22,pancreas,not detected,enhanced,Pancreas,ENSG00000012124,not_annotated
+CD22,colon_transverse,not detected,enhanced,Colon,ENSG00000012124,not_annotated
+CD22,bone_marrow,not detected,enhanced,Bone marrow,ENSG00000012124,not_annotated
+CD22,spleen,high,enhanced,Spleen,ENSG00000012124,not_annotated
+CD22,lymph_node,medium,enhanced,Lymph node,ENSG00000012124,not_annotated
+CD79B,brain_cortex,not detected,enhanced,Cerebral cortex,ENSG00000007312,Plasma membrane
+CD79B,heart_left_ventricle,not detected,enhanced,Heart muscle,ENSG00000007312,Plasma membrane
+CD79B,lung,not detected,enhanced,Lung,ENSG00000007312,Plasma membrane
+CD79B,liver,not detected,enhanced,Liver,ENSG00000007312,Plasma membrane
+CD79B,kidney_cortex,not detected,enhanced,Kidney,ENSG00000007312,Plasma membrane
+CD79B,pancreas,not detected,enhanced,Pancreas,ENSG00000007312,Plasma membrane
+CD79B,colon_transverse,low,enhanced,Colon,ENSG00000007312,Plasma membrane
+CD79B,bone_marrow,not detected,enhanced,Bone marrow,ENSG00000007312,Plasma membrane
+CD79B,spleen,high,enhanced,Spleen,ENSG00000007312,Plasma membrane
+CD79B,lymph_node,high,enhanced,Lymph node,ENSG00000007312,Plasma membrane
+CD37,brain_cortex,not detected,enhanced,Cerebral cortex,ENSG00000104894,Golgi apparatus
+CD37,heart_left_ventricle,not detected,enhanced,Heart muscle,ENSG00000104894,Golgi apparatus
+CD37,lung,not detected,enhanced,Lung,ENSG00000104894,Golgi apparatus
+CD37,liver,not detected,enhanced,Liver,ENSG00000104894,Golgi apparatus
+CD37,kidney_cortex,high,enhanced,Kidney,ENSG00000104894,Golgi apparatus
+CD37,pancreas,not detected,enhanced,Pancreas,ENSG00000104894,Golgi apparatus
+CD37,colon_transverse,low,enhanced,Colon,ENSG00000104894,Golgi apparatus
+CD37,bone_marrow,low,enhanced,Bone marrow,ENSG00000104894,Golgi apparatus
+CD37,spleen,medium,enhanced,Spleen,ENSG00000104894,Golgi apparatus
+CD37,lymph_node,medium,enhanced,Lymph node,ENSG00000104894,Golgi apparatus
+TNFRSF13C,brain_cortex,not detected,enhanced,Cerebral cortex,ENSG00000159958,Plasma membrane; Actin filaments
+TNFRSF13C,heart_left_ventricle,not detected,enhanced,Heart muscle,ENSG00000159958,Plasma membrane; Actin filaments
+TNFRSF13C,lung,not detected,enhanced,Lung,ENSG00000159958,Plasma membrane; Actin filaments
+TNFRSF13C,liver,not detected,enhanced,Liver,ENSG00000159958,Plasma membrane; Actin filaments
+TNFRSF13C,kidney_cortex,not detected,enhanced,Kidney,ENSG00000159958,Plasma membrane; Actin filaments
+TNFRSF13C,pancreas,not detected,enhanced,Pancreas,ENSG00000159958,Plasma membrane; Actin filaments
+TNFRSF13C,colon_transverse,low,enhanced,Colon,ENSG00000159958,Plasma membrane; Actin filaments
+TNFRSF13C,bone_marrow,medium,enhanced,Bone marrow,ENSG00000159958,Plasma membrane; Actin filaments
+TNFRSF13C,spleen,high,enhanced,Spleen,ENSG00000159958,Plasma membrane; Actin filaments
+TNFRSF13C,lymph_node,high,enhanced,Lymph node,ENSG00000159958,Plasma membrane; Actin filaments
+CD72,brain_cortex,not detected,enhanced,Cerebral cortex,ENSG00000137101,Nucleoplasm; Mitochondria
+CD72,heart_left_ventricle,not detected,enhanced,Heart muscle,ENSG00000137101,Nucleoplasm; Mitochondria
+CD72,lung,not detected,enhanced,Lung,ENSG00000137101,Nucleoplasm; Mitochondria
+CD72,liver,not detected,enhanced,Liver,ENSG00000137101,Nucleoplasm; Mitochondria
+CD72,kidney_cortex,not detected,enhanced,Kidney,ENSG00000137101,Nucleoplasm; Mitochondria
+CD72,pancreas,not detected,enhanced,Pancreas,ENSG00000137101,Nucleoplasm; Mitochondria
+CD72,colon_transverse,not detected,enhanced,Colon,ENSG00000137101,Nucleoplasm; Mitochondria
+CD72,bone_marrow,medium,enhanced,Bone marrow,ENSG00000137101,Nucleoplasm; Mitochondria
+CD72,spleen,high,enhanced,Spleen,ENSG00000137101,Nucleoplasm; Mitochondria
+CD72,lymph_node,medium,enhanced,Lymph node,ENSG00000137101,Nucleoplasm; Mitochondria
+CD40,brain_cortex,not detected,enhanced,Cerebral cortex,ENSG00000101017,Vesicles
+CD40,heart_left_ventricle,not detected,enhanced,Heart muscle,ENSG00000101017,Vesicles
+CD40,lung,medium,enhanced,Lung,ENSG00000101017,Vesicles
+CD40,liver,not detected,enhanced,Liver,ENSG00000101017,Vesicles
+CD40,kidney_cortex,not detected,enhanced,Kidney,ENSG00000101017,Vesicles
+CD40,pancreas,not detected,enhanced,Pancreas,ENSG00000101017,Vesicles
+CD40,colon_transverse,not detected,enhanced,Colon,ENSG00000101017,Vesicles
+CD40,bone_marrow,not detected,enhanced,Bone marrow,ENSG00000101017,Vesicles
+CD40,spleen,high,enhanced,Spleen,ENSG00000101017,Vesicles
+CD40,lymph_node,high,enhanced,Lymph node,ENSG00000101017,Vesicles
+CD38,brain_cortex,not detected,enhanced,Cerebral cortex,ENSG00000004468,Plasma membrane
+CD38,heart_left_ventricle,not detected,enhanced,Heart muscle,ENSG00000004468,Plasma membrane
+CD38,lung,not detected,enhanced,Lung,ENSG00000004468,Plasma membrane
+CD38,liver,not detected,enhanced,Liver,ENSG00000004468,Plasma membrane
+CD38,kidney_cortex,not detected,enhanced,Kidney,ENSG00000004468,Plasma membrane
+CD38,pancreas,not detected,enhanced,Pancreas,ENSG00000004468,Plasma membrane
+CD38,colon_transverse,not detected,enhanced,Colon,ENSG00000004468,Plasma membrane
+CD38,bone_marrow,medium,enhanced,Bone marrow,ENSG00000004468,Plasma membrane
+CD38,spleen,medium,enhanced,Spleen,ENSG00000004468,Plasma membrane
+CD38,lymph_node,high,enhanced,Lymph node,ENSG00000004468,Plasma membrane
+CD24,brain_cortex,high,approved,Cerebral cortex,ENSG00000272398,Vesicles
+CD24,heart_left_ventricle,low,approved,Heart muscle,ENSG00000272398,Vesicles
+CD24,lung,high,approved,Lung,ENSG00000272398,Vesicles
+CD24,liver,medium,approved,Liver,ENSG00000272398,Vesicles
+CD24,kidney_cortex,high,approved,Kidney,ENSG00000272398,Vesicles
+CD24,pancreas,medium,approved,Pancreas,ENSG00000272398,Vesicles
+CD24,colon_transverse,high,approved,Colon,ENSG00000272398,Vesicles
+CD24,bone_marrow,high,approved,Bone marrow,ENSG00000272398,Vesicles
+CD24,spleen,high,approved,Spleen,ENSG00000272398,Vesicles
+CD24,lymph_node,medium,approved,Lymph node,ENSG00000272398,Vesicles

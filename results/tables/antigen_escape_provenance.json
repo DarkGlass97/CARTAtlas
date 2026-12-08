@@ -1,76 +1,22 @@
 {
   "analysis_name": "antigen_escape_and_transcript_integrity",
-  "timestamp_utc": "2026-12-08T09:18:27.222619+00:00",
+  "timestamp_utc": "2026-12-08T11:18:08.921190+00:00",
   "organism": "Homo sapiens",
   "tax_id": 9606,
   "research_mode": "100% dry-lab computational research",
   "python_version": "3.11.18",
   "input_files": [
     {
-      "path": "data/raw/CD19_cds_raw.fasta",
+      "path": "/Users/kayfur9705/bioinfo/projects/GenoQC/results/tables/antigen_escape_transcript_qc.csv",
       "exists": true,
-      "size_bytes": 1812,
-      "sha256": "30dbab0bddd79d036ebb7f1ebd9556c23918b2bf191e059e23f912ae16c6e7c9"
+      "size_bytes": 4620,
+      "sha256": "dd16eb753490452f833ff3ebaafc15c98b5038a3735fe9b48fc0c98b9288a4de"
     },
     {
-      "path": "data/raw/MS4A1_cds_raw.fasta",
+      "path": "/Users/kayfur9705/bioinfo/projects/GenoQC/data/processed/gse130116_rr_ball_bcells.h5ad",
       "exists": true,
-      "size_bytes": 1023,
-      "sha256": "ad5c22ff12c73987b2f46b32bd5b800e29442bdb019dd2a8cb61411b622d2294"
-    },
-    {
-      "path": "data/raw/CD22_cds_raw.fasta",
-      "exists": true,
-      "size_bytes": 2700,
-      "sha256": "9d79a55b6bf4045a647354dfbcddc9df3853d85ec779a1e75dffd7e72c5ebe28"
-    },
-    {
-      "path": "data/raw/CD79B_cds_raw.fasta",
-      "exists": true,
-      "size_bytes": 817,
-      "sha256": "ef8950653fe770a9abcc1c187533c67f69c45812c7d7212ea9ee24430fc74a48"
-    },
-    {
-      "path": "data/raw/CD37_cds_raw.fasta",
-      "exists": true,
-      "size_bytes": 974,
-      "sha256": "79faaf69b9483389b6fdfda32c458b3f930eb7ed641d09677f030e09e2d6e621"
-    },
-    {
-      "path": "data/raw/TNFRSF13C_cds_raw.fasta",
-      "exists": true,
-      "size_bytes": 688,
-      "sha256": "9080f7f588bf09cbba0c6dc2761723f1420552ccf558c15416685921bcabc337"
-    },
-    {
-      "path": "data/raw/CD72_cds_raw.fasta",
-      "exists": true,
-      "size_bytes": 1211,
-      "sha256": "101b39be25485b2f91a2d43f87dd46848edf5b48b69de9afa075dd3bf0e89ee4"
-    },
-    {
-      "path": "data/raw/ROR1_cds_raw.fasta",
-      "exists": true,
-      "size_bytes": 2975,
-      "sha256": "1c0fc22da15d8bd3a8d5ec147a8c408388b77b262dc293913bf8cbb815e51196"
-    },
-    {
-      "path": "data/raw/CD40_cds_raw.fasta",
-      "exists": true,
-      "size_bytes": 961,
-      "sha256": "46dc6f2cd381a06d7df27c439267da9978e14885168277aaf30bac7ed6e3b441"
-    },
-    {
-      "path": "data/raw/CD38_cds_raw.fasta",
-      "exists": true,
-      "size_bytes": 1032,
-      "sha256": "ebec5831c6d9e081591612593968de3642c8a6729a2d85319d5ca6afbbebf491"
-    },
-    {
-      "path": "data/raw/CD24_cds_raw.fasta",
-      "exists": true,
-      "size_bytes": 376,
-      "sha256": "a26c7671c9204940492b1f09b0d56339a1a4c0fcd081853d7cbabe36d0c5d532"
+      "size_bytes": 334080701,
+      "sha256": "27cdf3baf6cb59bf658287ac7bb9b6c1424711134bfed3e8606fe6592705a29b"
     }
   ],
   "config_versions": [
@@ -91,9 +37,11 @@
   ],
   "parameters": {
     "has_transcript_qc": true,
-    "has_treatment_shifts": false
+    "has_treatment_shifts": true
   },
-  "datasets": [],
+  "datasets": [
+    "GSE130116"
+  ],
   "evidence_gap_disclaimers": [
     "RNA expression does not prove surface protein density or CAR recognition",
     "rna_isoform_detection_does_not_prove_surface_epitope_loss",
@@ -101,7 +49,12 @@
   ],
   "extra_metadata": {
     "transcript_qc_csv": "/Users/kayfur9705/bioinfo/projects/GenoQC/results/tables/antigen_escape_transcript_qc.csv",
-    "treatment_shifts_csv": null,
-    "lineage_plasticity_summary": null
+    "treatment_shifts_csv": "/Users/kayfur9705/bioinfo/projects/GenoQC/results/tables/antigen_escape_treatment_shifts.csv",
+    "lineage_plasticity_summary": {
+      "lineage_plasticity_flag": "not_detected",
+      "downregulated_primary_targets": [],
+      "downregulated_identity_regulators": [],
+      "orthogonal_confirmation_required": false
+    }
   }
 }

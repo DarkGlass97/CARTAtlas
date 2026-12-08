@@ -1,0 +1,5 @@
+GTEx Database Skill License Notification
+Timestamp: 2026-12-08
+User notified to check GTEx Portal terms of use and API documentation at:
+- https://gtexportal.org/home/license
+- https://gtexportal.org/home/documentationPage#gtexApi

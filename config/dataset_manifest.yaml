@@ -25,77 +25,82 @@ datasets:
     accession_id: "GSE182434"
     source_url: "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE182434"
     publication: "Steen et al., Cancer Cell 2021 (PMID: 34597589; DOI: 10.1016/j.ccell.2021.09.009)"
-    version: "pending_download"
-    download_date: null
+    version: "GEO_2021-10-14"
+    download_date: "2026-12-08"
     organism: "Homo sapiens"
     disease_annotation: "LBCL"
-    sample_count: 14
-    cell_count: null
-    treatment_status: "mixed_or_annotated_in_series_metadata"
-    tissue_origin: "lymph_node_and_tonsil_control"
-    processing_method: "scRNA-seq (10x Genomics; sorted B-cell and non-B-cell paired fractions)"
+    sample_count: 16
+    cell_count: 28416
+    treatment_status: "not_specified_in_geo_metadata"
+    tissue_origin: "lymph_node_dlbcl_fl_and_tonsil_control"
+    processing_method: "scRNA-seq (10x Genomics; FACS-sorted CD19+/CD20+ B-cell and CD19-/CD20- non-B-cell paired fractions across 8 donors)"
     inclusion_status: "included"
     inclusion_exclusion_rationale: >
-      Primary scRNA-seq reference cohort for LBCL (ABC and GCB subtypes) with
-      paired B-cell and microenvironment fractions suitable for malignant B-cell
-      target expression profiling.
+      Primary scRNA-seq reference cohort containing 4 DLBCL patients (3 ABC: DLBCL002,
+      DLBCL008, DLBCL111; 1 GCB: DLBCL007; 3,353 malignant B cells and 10,004 TME
+      T cells), 3 FL patients (excluded from LBCL analyses), and 1 Tonsil control (T2;
+      20 normal Plasma cells and 1,663 coarse normal B cells). Treatment status is not
+      specified in GEO metadata, and B-cell fractions were sorted on CD19+/CD20+.
 
   GSE32018:
     accession_id: "GSE32018"
     source_url: "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE32018"
     publication: "Gomez-Abad et al., Blood 2011 (PMID: 21937691; DOI: 10.1182/blood-2011-03-340893)"
-    version: "pending_download"
-    download_date: null
+    version: "GEO_2019-01-23"
+    download_date: "2026-12-08"
     organism: "Homo sapiens"
     disease_annotation: "MCL"
-    sample_count: 114
+    sample_count: 127
     cell_count: null
-    treatment_status: "pre_treatment_diagnostic_biopsy"
+    treatment_status: "not_specified_in_geo_metadata"
     tissue_origin: "lymph_node_and_tonsil_control"
-    processing_method: "bulk_microarray_gene_expression"
+    processing_method: "bulk_microarray_gene_expression (GPL6480 Agilent 4x44K normalized log-ratios)"
     inclusion_status: "included_bulk_reference"
     inclusion_exclusion_rationale: >
-      Multi-subtype B-NHL bulk cohort (114 total samples) containing an MCL
-      subset alongside normal lymph node/tonsil controls; requires subtype
-      filtering to isolate MCL samples prior to analysis.
+      Multi-subtype B-NHL bulk microarray cohort (127 GEO samples total: 114 B-NHL
+      patients + 13 normal controls). Filtered strictly to 24 MCL tumors vs. 13 normal
+      controls (7 lymph node + 6 reactive tonsil; 37 samples analyzed across 19,528
+      unambiguously mapped HGNC genes); tested with Welch t-test + BH FDR, never DESeq2.
 
   GSE184031:
     accession_id: "GSE184031"
     source_url: "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE184031"
     publication: "GEO direct submission (no standalone primary PMID indexed)"
-    version: "pending_download"
-    download_date: null
+    version: "GEO_2022-09-04"
+    download_date: "2026-12-08"
     organism: "Homo sapiens"
     disease_annotation: "MCL"
-    sample_count: null
-    cell_count: null
-    treatment_status: "unknown_pending_metadata_inspection"
-    tissue_origin: "peripheral_blood_or_lymphoid_mcl_samples"
-    processing_method: "scRNA-seq (CD19+ depleted)"
+    sample_count: 4
+    cell_count: 5849
+    treatment_status: "not_specified_in_geo_metadata"
+    tissue_origin: "peripheral_blood_cd19_depleted"
+    processing_method: "scRNA-seq (10x Genomics; CD19+ depleted methanol-fixed PBMCs; 1,496 QC-passed TME T cells)"
     inclusion_status: "excluded_from_malignant_bcell_quantification"
     inclusion_exclusion_rationale: >
       Explicitly excluded from malignant B-cell target quantification because
       CD19+ depletion removes canonical B-cell populations and introduces
-      severe selection bias for B-cell surface target expression.
+      severe selection bias for B-cell surface target expression; used exclusively
+      in tme_only_mode for MCL TME T-cell immune profiling (4 Stage IV MCL patients).
 
   GSE130116:
     accession_id: "GSE130116"
     source_url: "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE130116"
     publication: "Witkowski et al., Cancer Cell 2020 (PMID: 32470390; DOI: 10.1016/j.ccell.2020.04.015)"
-    version: "pending_download"
-    download_date: null
+    version: "GEO_2020-06-08"
+    download_date: "2026-12-08"
     organism: "Homo sapiens"
     disease_annotation: "R/R B-ALL"
-    sample_count: null
-    cell_count: null
+    sample_count: 24
+    cell_count: 159703
     treatment_status: "paired_diagnosis_remission_relapse"
     tissue_origin: "bone_marrow"
-    processing_method: "scRNA-seq (10x Genomics; sorted CD19+ and CD19-CD45+ fractions)"
+    processing_method: "scRNA-seq (10x Genomics; sorted CD19+ and CD19-CD45+ B-ALL fractions plus healthy CD45+ BM)"
     inclusion_status: "included"
     inclusion_exclusion_rationale: >
       Paired diagnosis, remission, and relapse human B-ALL bone marrow scRNA-seq
-      cohort enabling comparison of pre-treatment vs. relapse target expression
-      and developmental state shifts.
+      cohort (7 B-ALL patients: 5 ETV6-RUNX1, 2 Ph+; plus 4 healthy BM donors;
+      159,703 QC cells yielding 28,073 B-lineage and 53,697 TME T cells) enabling
+      comparison of pre-treatment vs. relapse target expression and developmental shifts.
 
   GSE132509:
     accession_id: "GSE132509"
@@ -115,3 +120,32 @@ datasets:
       Pediatric Pre-B ALL and healthy pediatric bone marrow scRNA-seq cohort
       providing single-cell developmental trajectory context for early B-cell
       precursor states.
+
+reference_atlases:
+  GTEX_V10_MEDIAN_TPM:
+    source_name: "GTEx Portal API v2 (gtex_v10 medianGeneExpression)"
+    source_url: "https://gtexportal.org/home/documentationPage#gtexApi"
+    local_path: "data/raw/reference/gtex_normal_tissue_tpm.csv"
+    download_date: "2026-12-08"
+    organism: "Homo sapiens"
+    target_coverage: "11 human CAR-T surface targets (CD19, MS4A1, CD22, CD79B, CD37, TNFRSF13C, CD72, ROR1, CD40, CD38, CD24)"
+    mapped_tissues: 9
+    unsampled_tissues_left_unmapped:
+      - bone_marrow
+      - lymph_node
+      - granulocytes_neutrophils
+      - activated_t_cells
+      - vascular_endothelium
+  HPA_NORMAL_TISSUE_IHC:
+    source_name: "Human Protein Atlas (HPA XML / API)"
+    source_url: "https://www.proteinatlas.org/about/licence"
+    local_path: "data/raw/reference/hpa_normal_tissue_protein.csv"
+    download_date: "2026-12-08"
+    organism: "Homo sapiens"
+    target_coverage: "10 of 11 surface targets (CD19, MS4A1, CD22, CD79B, CD37, TNFRSF13C, CD72, CD40, CD38, CD24); ROR1 has 0 HPA normal-tissue IHC records and remains missing_protein_evidence"
+    mapped_tissues: 10
+    unsampled_tissues_left_unmapped:
+      - whole_blood
+      - granulocytes_neutrophils
+      - activated_t_cells
+      - vascular_endothelium
