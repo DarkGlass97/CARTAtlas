@@ -1,11 +1,18 @@
 {
   "analysis_name": "bcell_development_reference_atlas",
-  "timestamp_utc": "2026-12-08T11:17:30.815957+00:00",
+  "timestamp_utc": "2026-12-08T12:04:18.245646+00:00",
   "organism": "Homo sapiens",
   "tax_id": 9606,
   "research_mode": "100% dry-lab computational research",
   "python_version": "3.11.18",
-  "input_files": [],
+  "input_files": [
+    {
+      "path": "/Users/kayfur9705/bioinfo/projects/GenoQC/data/processed/bcell_development_reference_combined.h5ad",
+      "exists": true,
+      "size_bytes": 4511675,
+      "sha256": "9f394ec7d0f7a5d70d46f5606ea194fbdd74c093f7ac6ce1e1d655f9cd4bd9e5"
+    }
+  ],
   "config_versions": [
     {
       "path": "/Users/kayfur9705/bioinfo/projects/GenoQC/config/target_panels.yaml",
@@ -30,38 +37,42 @@
     "expr_threshold": 0.0,
     "unknown_stage_policy": "exclude",
     "tissues_sampled": [
+      "bone_marrow",
       "tonsil"
     ]
   },
   "datasets": [
-    "GSE182434",
-    "GSE130116"
+    "Jardine_2021_CELLxGENE",
+    "King_2021_CELLxGENE",
+    "GSE182434"
   ],
   "evidence_gap_disclaimers": [
     "RNA expression does not prove surface protein density or CAR recognition"
   ],
   "extra_metadata": {
     "sampled_stages": [
-      "Plasma Cell"
-    ],
-    "unsampled_stages": [
       "Pro-B",
-      "Pre-BI",
-      "Large Pre-BII",
-      "Small Pre-BII",
       "Immature B",
-      "Transitional B",
       "Mature Naive B",
       "Activated B",
       "Germinal Center B",
       "Memory B",
-      "Plasmablast"
+      "Plasmablast",
+      "Plasma Cell"
+    ],
+    "unsampled_stages": [
+      "Pre-BI",
+      "Large Pre-BII",
+      "Small Pre-BII",
+      "Transitional B"
     ],
     "excluded_cells": {
-      "excluded_cell_count": 4410,
+      "excluded_cell_count": 3277,
       "excluded_stage_counts": {
-        "unassigned_healthy_bm_bcell": 2664,
-        "unassigned_coarse_B_cells": 1746
+        "unassigned_coarse_pre_B_progenitor": 2241,
+        "unassigned_preGC": 599,
+        "unassigned_pre_pro_B_progenitor": 248,
+        "unassigned_prePB": 189
       }
     },
     "summary_csv": "/Users/kayfur9705/bioinfo/projects/GenoQC/results/tables/bcell_development_atlas_summary.csv",

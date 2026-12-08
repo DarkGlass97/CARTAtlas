@@ -1,6 +1,6 @@
 {
   "analysis_name": "integrated_multi_phase_scientific_report",
-  "timestamp_utc": "2026-12-08T11:18:10.001159+00:00",
+  "timestamp_utc": "2026-12-08T12:40:43.649699+00:00",
   "organism": "Homo sapiens",
   "tax_id": 9606,
   "research_mode": "100% dry-lab computational research",
@@ -9,8 +9,8 @@
     {
       "path": "results/tables/bcell_development_atlas_summary.csv",
       "exists": true,
-      "size_bytes": 89180,
-      "sha256": "96ac01e5aeccd2ab04e581789e1481a10e1ef7fdb737a6035211301fe0275173"
+      "size_bytes": 95442,
+      "sha256": "36c04db1c16f23b249b329ff02b3af93e9d8b9397891f827b548a72d9640a3f0"
     },
     {
       "path": "results/tables/disease_expression_summary.csv",
@@ -21,14 +21,14 @@
     {
       "path": "results/tables/target_discovery_evidence_matrix.csv",
       "exists": true,
-      "size_bytes": 102254,
-      "sha256": "cae31b16b10c7eca36660e1e5a286fffc561225e34a2e5bbfa07b284762d3721"
+      "size_bytes": 102575,
+      "sha256": "075e9abe03188fe871c5ba01a4fc07e746ec5fb383250bbc395ccc64db4e5689"
     },
     {
       "path": "results/tables/target_discovery_evidence_matrix.json",
       "exists": true,
-      "size_bytes": 146639,
-      "sha256": "339de58399435d5bd16a0495ed14ae9dfd6c1311509c21d95f578e04408bbe35"
+      "size_bytes": 146904,
+      "sha256": "8f0b0038fe8db3fc4aa5d5a5dc46a6398cfcb9b9148c7e10061200263604c1df"
     },
     {
       "path": "results/tables/coexpression_summary.csv",
@@ -51,14 +51,20 @@
     {
       "path": "results/tables/safety_normal_tissue_profile.csv",
       "exists": true,
-      "size_bytes": 85966,
-      "sha256": "7703e8554719fcf0100377860baa688771c90e8b5d38474219d71fb9d9c752f1"
+      "size_bytes": 85719,
+      "sha256": "1365482d9e58ddd8035d689187c9e6ef1bc59667328a0485ace7dfb6be245905"
     },
     {
       "path": "results/tables/immunology_tme_cart_context.csv",
       "exists": true,
       "size_bytes": 22781,
       "sha256": "d94af0b34e13d5dc7933159585e2947831da4a9123b5403b0ea6c5392075e342"
+    },
+    {
+      "path": "results/tables/antigen_escape_variant_impact_summary.csv",
+      "exists": true,
+      "size_bytes": 9865,
+      "sha256": "e5a02b7d5c39fec12dca9abf323ae524cb244ad9bbf25b1242f5d53f37fa1cac"
     }
   ],
   "config_versions": [
@@ -86,8 +92,8 @@
     {
       "path": "/Users/kayfur9705/bioinfo/projects/GenoQC/config/dataset_manifest.yaml",
       "exists": true,
-      "size_bytes": 6623,
-      "sha256": "8222e0698dc34a1c729e4cf30573e110b4b4df6e5a57028d2dc43288d4eaa6b7",
+      "size_bytes": 12458,
+      "sha256": "2312b34d78d7d22149e9ed2d0d4bd3bc6f7184030d65b3328c0b36458fb999b0",
       "schema_version": "1.0"
     }
   ],

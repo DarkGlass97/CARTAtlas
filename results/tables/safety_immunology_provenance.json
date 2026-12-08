@@ -1,16 +1,16 @@
 {
   "analysis_name": "normal_tissue_safety_and_tme_context",
-  "timestamp_utc": "2026-12-08T11:17:45.877816+00:00",
+  "timestamp_utc": "2026-12-08T12:04:26.177918+00:00",
   "organism": "Homo sapiens",
   "tax_id": 9606,
   "research_mode": "100% dry-lab computational research",
   "python_version": "3.11.18",
   "input_files": [
     {
-      "path": "/Users/kayfur9705/bioinfo/projects/GenoQC/data/raw/reference/gtex_normal_tissue_tpm.csv",
+      "path": "/Users/kayfur9705/bioinfo/projects/GenoQC/data/raw/reference/normal_tissue_rna_gtex_hpa.csv",
       "exists": true,
-      "size_bytes": 6489,
-      "sha256": "f495159afedd8187f6eebdf4762e8ac595edbc6eeb47c5fdac8c13f1f9ce3861"
+      "size_bytes": 8650,
+      "sha256": "394fdc7f0592d61769d7b6ed35699aa130a3c572224327d5e19a1315c6f361cc"
     },
     {
       "path": "/Users/kayfur9705/bioinfo/projects/GenoQC/data/raw/reference/hpa_normal_tissue_protein.csv",
@@ -55,8 +55,8 @@
     {
       "path": "/Users/kayfur9705/bioinfo/projects/GenoQC/config/dataset_manifest.yaml",
       "exists": true,
-      "size_bytes": 6623,
-      "sha256": "8222e0698dc34a1c729e4cf30573e110b4b4df6e5a57028d2dc43288d4eaa6b7",
+      "size_bytes": 10443,
+      "sha256": "9bacb1109d45a4abe70c5253599486ce6dbb2c954adc2e22699596f4dd40db00",
       "schema_version": "1.0"
     }
   ],

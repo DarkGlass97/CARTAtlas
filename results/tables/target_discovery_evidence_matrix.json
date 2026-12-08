@@ -88,23 +88,23 @@
           "Plasma Cell"
         ],
         "sampled_stages": [
-          "Plasma Cell"
-        ],
-        "unsampled_stages": [
           "Activated B",
           "Germinal Center B",
           "Immature B",
-          "Large Pre-BII",
           "Mature Naive B",
           "Memory B",
+          "Plasma Cell",
           "Plasmablast",
+          "Pro-B"
+        ],
+        "unsampled_stages": [
+          "Large Pre-BII",
           "Pre-BI",
-          "Pro-B",
           "Small Pre-BII",
           "Transitional B"
         ],
-        "peak_sampled_stage": "Plasma Cell",
-        "peak_sampled_mean_expression": 0.416976360976696
+        "peak_sampled_stage": "Mature Naive B",
+        "peak_sampled_mean_expression": 1.6571185723727209
       },
       "dim03_single_cell_distribution": {
         "status": "measured",
@@ -159,7 +159,7 @@
         ],
         "safety_flag": "",
         "audit_details": {
-          "gtex_tissues_sampled": 9,
+          "gtex_tissues_sampled": 14,
           "gtex_max_tpm": 182.87,
           "top_gtex_tissue": "spleen",
           "hpa_tissues_measured": 10,
@@ -228,23 +228,23 @@
           "Plasma Cell"
         ],
         "sampled_stages": [
-          "Plasma Cell"
-        ],
-        "unsampled_stages": [
           "Activated B",
           "Germinal Center B",
           "Immature B",
-          "Large Pre-BII",
           "Mature Naive B",
           "Memory B",
+          "Plasma Cell",
           "Plasmablast",
+          "Pro-B"
+        ],
+        "unsampled_stages": [
+          "Large Pre-BII",
           "Pre-BI",
-          "Pro-B",
           "Small Pre-BII",
           "Transitional B"
         ],
-        "peak_sampled_stage": "Plasma Cell",
-        "peak_sampled_mean_expression": 0.7685312792658806
+        "peak_sampled_stage": "Memory B",
+        "peak_sampled_mean_expression": 3.168277112284086
       },
       "dim03_single_cell_distribution": {
         "status": "measured",
@@ -299,9 +299,9 @@
         ],
         "safety_flag": "",
         "audit_details": {
-          "gtex_tissues_sampled": 9,
-          "gtex_max_tpm": 297.745,
-          "top_gtex_tissue": "spleen",
+          "gtex_tissues_sampled": 14,
+          "gtex_max_tpm": 467.3,
+          "top_gtex_tissue": "lymph_node",
           "hpa_tissues_measured": 10,
           "non_bcell_liability_flag": false
         }
@@ -367,23 +367,23 @@
           "Plasma Cell"
         ],
         "sampled_stages": [
-          "Plasma Cell"
-        ],
-        "unsampled_stages": [
           "Activated B",
           "Germinal Center B",
           "Immature B",
-          "Large Pre-BII",
           "Mature Naive B",
           "Memory B",
+          "Plasma Cell",
           "Plasmablast",
+          "Pro-B"
+        ],
+        "unsampled_stages": [
+          "Large Pre-BII",
           "Pre-BI",
-          "Pro-B",
           "Small Pre-BII",
           "Transitional B"
         ],
-        "peak_sampled_stage": "Plasma Cell",
-        "peak_sampled_mean_expression": 0.5712807029485703
+        "peak_sampled_stage": "Germinal Center B",
+        "peak_sampled_mean_expression": 1.441736629246028
       },
       "dim03_single_cell_distribution": {
         "status": "measured",
@@ -436,7 +436,7 @@
         ],
         "safety_flag": "",
         "audit_details": {
-          "gtex_tissues_sampled": 9,
+          "gtex_tissues_sampled": 14,
           "gtex_max_tpm": 205.526,
           "top_gtex_tissue": "spleen",
           "hpa_tissues_measured": 10,
@@ -502,23 +502,23 @@
         ],
         "canonical_low_or_absent_stages": [],
         "sampled_stages": [
-          "Plasma Cell"
-        ],
-        "unsampled_stages": [
           "Activated B",
           "Germinal Center B",
           "Immature B",
-          "Large Pre-BII",
           "Mature Naive B",
           "Memory B",
+          "Plasma Cell",
           "Plasmablast",
+          "Pro-B"
+        ],
+        "unsampled_stages": [
+          "Large Pre-BII",
           "Pre-BI",
-          "Pro-B",
           "Small Pre-BII",
           "Transitional B"
         ],
-        "peak_sampled_stage": "Plasma Cell",
-        "peak_sampled_mean_expression": 1.084379604458809
+        "peak_sampled_stage": "Immature B",
+        "peak_sampled_mean_expression": 2.7135121171586865
       },
       "dim03_single_cell_distribution": {
         "status": "measured",
@@ -572,7 +572,7 @@
         ],
         "safety_flag": "",
         "audit_details": {
-          "gtex_tissues_sampled": 9,
+          "gtex_tissues_sampled": 14,
           "gtex_max_tpm": 285.973,
           "top_gtex_tissue": "spleen",
           "hpa_tissues_measured": 10,
@@ -635,23 +635,23 @@
         ],
         "canonical_low_or_absent_stages": [],
         "sampled_stages": [
-          "Plasma Cell"
-        ],
-        "unsampled_stages": [
           "Activated B",
           "Germinal Center B",
           "Immature B",
-          "Large Pre-BII",
           "Mature Naive B",
           "Memory B",
+          "Plasma Cell",
           "Plasmablast",
+          "Pro-B"
+        ],
+        "unsampled_stages": [
+          "Large Pre-BII",
           "Pre-BI",
-          "Pro-B",
           "Small Pre-BII",
           "Transitional B"
         ],
-        "peak_sampled_stage": "Plasma Cell",
-        "peak_sampled_mean_expression": 0.6326207429170608
+        "peak_sampled_stage": "Mature Naive B",
+        "peak_sampled_mean_expression": 3.1326336154157026
       },
       "dim03_single_cell_distribution": {
         "status": "measured",
@@ -707,9 +707,9 @@
         ],
         "safety_flag": "",
         "audit_details": {
-          "gtex_tissues_sampled": 9,
-          "gtex_max_tpm": 355.951,
-          "top_gtex_tissue": "whole_blood",
+          "gtex_tissues_sampled": 14,
+          "gtex_max_tpm": 907.2,
+          "top_gtex_tissue": "granulocytes_neutrophils",
           "hpa_tissues_measured": 10,
           "non_bcell_liability_flag": true
         }
@@ -771,23 +771,23 @@
           "Plasma Cell"
         ],
         "sampled_stages": [
-          "Plasma Cell"
-        ],
-        "unsampled_stages": [
           "Activated B",
           "Germinal Center B",
           "Immature B",
-          "Large Pre-BII",
           "Mature Naive B",
           "Memory B",
+          "Plasma Cell",
           "Plasmablast",
+          "Pro-B"
+        ],
+        "unsampled_stages": [
+          "Large Pre-BII",
           "Pre-BI",
-          "Pro-B",
           "Small Pre-BII",
           "Transitional B"
         ],
-        "peak_sampled_stage": "Plasma Cell",
-        "peak_sampled_mean_expression": 0.4520132794976234
+        "peak_sampled_stage": "Mature Naive B",
+        "peak_sampled_mean_expression": 1.1043466495940963
       },
       "dim03_single_cell_distribution": {
         "status": "measured",
@@ -842,7 +842,7 @@
         ],
         "safety_flag": "",
         "audit_details": {
-          "gtex_tissues_sampled": 9,
+          "gtex_tissues_sampled": 14,
           "gtex_max_tpm": 98.95,
           "top_gtex_tissue": "spleen",
           "hpa_tissues_measured": 10,
@@ -903,23 +903,23 @@
         ],
         "canonical_low_or_absent_stages": [],
         "sampled_stages": [
-          "Plasma Cell"
-        ],
-        "unsampled_stages": [
           "Activated B",
           "Germinal Center B",
           "Immature B",
-          "Large Pre-BII",
           "Mature Naive B",
           "Memory B",
+          "Plasma Cell",
           "Plasmablast",
+          "Pro-B"
+        ],
+        "unsampled_stages": [
+          "Large Pre-BII",
           "Pre-BI",
-          "Pro-B",
           "Small Pre-BII",
           "Transitional B"
         ],
-        "peak_sampled_stage": "Plasma Cell",
-        "peak_sampled_mean_expression": 0.0860296085476875
+        "peak_sampled_stage": "Mature Naive B",
+        "peak_sampled_mean_expression": 1.3461459649293868
       },
       "dim03_single_cell_distribution": {
         "status": "measured",
@@ -973,7 +973,7 @@
         ],
         "safety_flag": "",
         "audit_details": {
-          "gtex_tissues_sampled": 9,
+          "gtex_tissues_sampled": 14,
           "gtex_max_tpm": 110.242,
           "top_gtex_tissue": "spleen",
           "hpa_tissues_measured": 10,
@@ -1029,23 +1029,23 @@
         "canonical_positive_stages": [],
         "canonical_low_or_absent_stages": [],
         "sampled_stages": [
-          "Plasma Cell"
-        ],
-        "unsampled_stages": [
           "Activated B",
           "Germinal Center B",
           "Immature B",
-          "Large Pre-BII",
           "Mature Naive B",
           "Memory B",
+          "Plasma Cell",
           "Plasmablast",
+          "Pro-B"
+        ],
+        "unsampled_stages": [
+          "Large Pre-BII",
           "Pre-BI",
-          "Pro-B",
           "Small Pre-BII",
           "Transitional B"
         ],
-        "peak_sampled_stage": "Plasma Cell",
-        "peak_sampled_mean_expression": 0.0
+        "peak_sampled_stage": "Immature B",
+        "peak_sampled_mean_expression": 0.1304216864091291
       },
       "dim03_single_cell_distribution": {
         "status": "measured",
@@ -1081,9 +1081,9 @@
         ],
         "safety_flag": "",
         "audit_details": {
-          "gtex_tissues_sampled": 9,
-          "gtex_max_tpm": 5.02837,
-          "top_gtex_tissue": "lung",
+          "gtex_tissues_sampled": 14,
+          "gtex_max_tpm": 30.2,
+          "top_gtex_tissue": "vascular_endothelium",
           "hpa_tissues_measured": 0,
           "non_bcell_liability_flag": true
         }
@@ -1142,23 +1142,23 @@
         ],
         "canonical_low_or_absent_stages": [],
         "sampled_stages": [
-          "Plasma Cell"
-        ],
-        "unsampled_stages": [
           "Activated B",
           "Germinal Center B",
           "Immature B",
-          "Large Pre-BII",
           "Mature Naive B",
           "Memory B",
+          "Plasma Cell",
           "Plasmablast",
+          "Pro-B"
+        ],
+        "unsampled_stages": [
+          "Large Pre-BII",
           "Pre-BI",
-          "Pro-B",
           "Small Pre-BII",
           "Transitional B"
         ],
-        "peak_sampled_stage": "Plasma Cell",
-        "peak_sampled_mean_expression": 0.3233469828963279
+        "peak_sampled_stage": "Germinal Center B",
+        "peak_sampled_mean_expression": 1.2545699503817769
       },
       "dim03_single_cell_distribution": {
         "status": "measured",
@@ -1212,9 +1212,9 @@
         ],
         "safety_flag": "",
         "audit_details": {
-          "gtex_tissues_sampled": 9,
-          "gtex_max_tpm": 52.1703,
-          "top_gtex_tissue": "lung",
+          "gtex_tissues_sampled": 14,
+          "gtex_max_tpm": 63.0,
+          "top_gtex_tissue": "vascular_endothelium",
           "hpa_tissues_measured": 10,
           "non_bcell_liability_flag": true
         }
@@ -1275,18 +1275,18 @@
           "Mature Naive B"
         ],
         "sampled_stages": [
-          "Plasma Cell"
-        ],
-        "unsampled_stages": [
           "Activated B",
           "Germinal Center B",
           "Immature B",
-          "Large Pre-BII",
           "Mature Naive B",
           "Memory B",
+          "Plasma Cell",
           "Plasmablast",
+          "Pro-B"
+        ],
+        "unsampled_stages": [
+          "Large Pre-BII",
           "Pre-BI",
-          "Pro-B",
           "Small Pre-BII",
           "Transitional B"
         ],
@@ -1345,7 +1345,7 @@
         ],
         "safety_flag": "",
         "audit_details": {
-          "gtex_tissues_sampled": 9,
+          "gtex_tissues_sampled": 14,
           "gtex_max_tpm": 26.2992,
           "top_gtex_tissue": "spleen",
           "hpa_tissues_measured": 10,
@@ -1414,23 +1414,23 @@
           "Plasma Cell"
         ],
         "sampled_stages": [
-          "Plasma Cell"
-        ],
-        "unsampled_stages": [
           "Activated B",
           "Germinal Center B",
           "Immature B",
-          "Large Pre-BII",
           "Mature Naive B",
           "Memory B",
+          "Plasma Cell",
           "Plasmablast",
+          "Pro-B"
+        ],
+        "unsampled_stages": [
+          "Large Pre-BII",
           "Pre-BI",
-          "Pro-B",
           "Small Pre-BII",
           "Transitional B"
         ],
-        "peak_sampled_stage": "Plasma Cell",
-        "peak_sampled_mean_expression": 0.416976360976696
+        "peak_sampled_stage": "Mature Naive B",
+        "peak_sampled_mean_expression": 1.6571185723727209
       },
       "dim03_single_cell_distribution": {
         "status": "bulk_or_pct_unavailable",
@@ -1484,7 +1484,7 @@
         ],
         "safety_flag": "",
         "audit_details": {
-          "gtex_tissues_sampled": 9,
+          "gtex_tissues_sampled": 14,
           "gtex_max_tpm": 182.87,
           "top_gtex_tissue": "spleen",
           "hpa_tissues_measured": 10,
@@ -1552,23 +1552,23 @@
           "Plasma Cell"
         ],
         "sampled_stages": [
-          "Plasma Cell"
-        ],
-        "unsampled_stages": [
           "Activated B",
           "Germinal Center B",
           "Immature B",
-          "Large Pre-BII",
           "Mature Naive B",
           "Memory B",
+          "Plasma Cell",
           "Plasmablast",
+          "Pro-B"
+        ],
+        "unsampled_stages": [
+          "Large Pre-BII",
           "Pre-BI",
-          "Pro-B",
           "Small Pre-BII",
           "Transitional B"
         ],
-        "peak_sampled_stage": "Plasma Cell",
-        "peak_sampled_mean_expression": 0.7685312792658806
+        "peak_sampled_stage": "Memory B",
+        "peak_sampled_mean_expression": 3.168277112284086
       },
       "dim03_single_cell_distribution": {
         "status": "bulk_or_pct_unavailable",
@@ -1622,9 +1622,9 @@
         ],
         "safety_flag": "",
         "audit_details": {
-          "gtex_tissues_sampled": 9,
-          "gtex_max_tpm": 297.745,
-          "top_gtex_tissue": "spleen",
+          "gtex_tissues_sampled": 14,
+          "gtex_max_tpm": 467.3,
+          "top_gtex_tissue": "lymph_node",
           "hpa_tissues_measured": 10,
           "non_bcell_liability_flag": false
         }
@@ -1689,23 +1689,23 @@
           "Plasma Cell"
         ],
         "sampled_stages": [
-          "Plasma Cell"
-        ],
-        "unsampled_stages": [
           "Activated B",
           "Germinal Center B",
           "Immature B",
-          "Large Pre-BII",
           "Mature Naive B",
           "Memory B",
+          "Plasma Cell",
           "Plasmablast",
+          "Pro-B"
+        ],
+        "unsampled_stages": [
+          "Large Pre-BII",
           "Pre-BI",
-          "Pro-B",
           "Small Pre-BII",
           "Transitional B"
         ],
-        "peak_sampled_stage": "Plasma Cell",
-        "peak_sampled_mean_expression": 0.5712807029485703
+        "peak_sampled_stage": "Germinal Center B",
+        "peak_sampled_mean_expression": 1.441736629246028
       },
       "dim03_single_cell_distribution": {
         "status": "bulk_or_pct_unavailable",
@@ -1757,7 +1757,7 @@
         ],
         "safety_flag": "",
         "audit_details": {
-          "gtex_tissues_sampled": 9,
+          "gtex_tissues_sampled": 14,
           "gtex_max_tpm": 205.526,
           "top_gtex_tissue": "spleen",
           "hpa_tissues_measured": 10,
@@ -1822,23 +1822,23 @@
         ],
         "canonical_low_or_absent_stages": [],
         "sampled_stages": [
-          "Plasma Cell"
-        ],
-        "unsampled_stages": [
           "Activated B",
           "Germinal Center B",
           "Immature B",
-          "Large Pre-BII",
           "Mature Naive B",
           "Memory B",
+          "Plasma Cell",
           "Plasmablast",
+          "Pro-B"
+        ],
+        "unsampled_stages": [
+          "Large Pre-BII",
           "Pre-BI",
-          "Pro-B",
           "Small Pre-BII",
           "Transitional B"
         ],
-        "peak_sampled_stage": "Plasma Cell",
-        "peak_sampled_mean_expression": 1.084379604458809
+        "peak_sampled_stage": "Immature B",
+        "peak_sampled_mean_expression": 2.7135121171586865
       },
       "dim03_single_cell_distribution": {
         "status": "bulk_or_pct_unavailable",
@@ -1891,7 +1891,7 @@
         ],
         "safety_flag": "",
         "audit_details": {
-          "gtex_tissues_sampled": 9,
+          "gtex_tissues_sampled": 14,
           "gtex_max_tpm": 285.973,
           "top_gtex_tissue": "spleen",
           "hpa_tissues_measured": 10,
@@ -1953,23 +1953,23 @@
         ],
         "canonical_low_or_absent_stages": [],
         "sampled_stages": [
-          "Plasma Cell"
-        ],
-        "unsampled_stages": [
           "Activated B",
           "Germinal Center B",
           "Immature B",
-          "Large Pre-BII",
           "Mature Naive B",
           "Memory B",
+          "Plasma Cell",
           "Plasmablast",
+          "Pro-B"
+        ],
+        "unsampled_stages": [
+          "Large Pre-BII",
           "Pre-BI",
-          "Pro-B",
           "Small Pre-BII",
           "Transitional B"
         ],
-        "peak_sampled_stage": "Plasma Cell",
-        "peak_sampled_mean_expression": 0.6326207429170608
+        "peak_sampled_stage": "Mature Naive B",
+        "peak_sampled_mean_expression": 3.1326336154157026
       },
       "dim03_single_cell_distribution": {
         "status": "bulk_or_pct_unavailable",
@@ -2024,9 +2024,9 @@
         ],
         "safety_flag": "",
         "audit_details": {
-          "gtex_tissues_sampled": 9,
-          "gtex_max_tpm": 355.951,
-          "top_gtex_tissue": "whole_blood",
+          "gtex_tissues_sampled": 14,
+          "gtex_max_tpm": 907.2,
+          "top_gtex_tissue": "granulocytes_neutrophils",
           "hpa_tissues_measured": 10,
           "non_bcell_liability_flag": true
         }
@@ -2087,23 +2087,23 @@
           "Plasma Cell"
         ],
         "sampled_stages": [
-          "Plasma Cell"
-        ],
-        "unsampled_stages": [
           "Activated B",
           "Germinal Center B",
           "Immature B",
-          "Large Pre-BII",
           "Mature Naive B",
           "Memory B",
+          "Plasma Cell",
           "Plasmablast",
+          "Pro-B"
+        ],
+        "unsampled_stages": [
+          "Large Pre-BII",
           "Pre-BI",
-          "Pro-B",
           "Small Pre-BII",
           "Transitional B"
         ],
-        "peak_sampled_stage": "Plasma Cell",
-        "peak_sampled_mean_expression": 0.4520132794976234
+        "peak_sampled_stage": "Mature Naive B",
+        "peak_sampled_mean_expression": 1.1043466495940963
       },
       "dim03_single_cell_distribution": {
         "status": "bulk_or_pct_unavailable",
@@ -2157,7 +2157,7 @@
         ],
         "safety_flag": "",
         "audit_details": {
-          "gtex_tissues_sampled": 9,
+          "gtex_tissues_sampled": 14,
           "gtex_max_tpm": 98.95,
           "top_gtex_tissue": "spleen",
           "hpa_tissues_measured": 10,
@@ -2217,23 +2217,23 @@
         ],
         "canonical_low_or_absent_stages": [],
         "sampled_stages": [
-          "Plasma Cell"
-        ],
-        "unsampled_stages": [
           "Activated B",
           "Germinal Center B",
           "Immature B",
-          "Large Pre-BII",
           "Mature Naive B",
           "Memory B",
+          "Plasma Cell",
           "Plasmablast",
+          "Pro-B"
+        ],
+        "unsampled_stages": [
+          "Large Pre-BII",
           "Pre-BI",
-          "Pro-B",
           "Small Pre-BII",
           "Transitional B"
         ],
-        "peak_sampled_stage": "Plasma Cell",
-        "peak_sampled_mean_expression": 0.0860296085476875
+        "peak_sampled_stage": "Mature Naive B",
+        "peak_sampled_mean_expression": 1.3461459649293868
       },
       "dim03_single_cell_distribution": {
         "status": "bulk_or_pct_unavailable",
@@ -2286,7 +2286,7 @@
         ],
         "safety_flag": "",
         "audit_details": {
-          "gtex_tissues_sampled": 9,
+          "gtex_tissues_sampled": 14,
           "gtex_max_tpm": 110.242,
           "top_gtex_tissue": "spleen",
           "hpa_tissues_measured": 10,
@@ -2341,23 +2341,23 @@
         "canonical_positive_stages": [],
         "canonical_low_or_absent_stages": [],
         "sampled_stages": [
-          "Plasma Cell"
-        ],
-        "unsampled_stages": [
           "Activated B",
           "Germinal Center B",
           "Immature B",
-          "Large Pre-BII",
           "Mature Naive B",
           "Memory B",
+          "Plasma Cell",
           "Plasmablast",
+          "Pro-B"
+        ],
+        "unsampled_stages": [
+          "Large Pre-BII",
           "Pre-BI",
-          "Pro-B",
           "Small Pre-BII",
           "Transitional B"
         ],
-        "peak_sampled_stage": "Plasma Cell",
-        "peak_sampled_mean_expression": 0.0
+        "peak_sampled_stage": "Immature B",
+        "peak_sampled_mean_expression": 0.1304216864091291
       },
       "dim03_single_cell_distribution": {
         "status": "bulk_or_pct_unavailable",
@@ -2392,9 +2392,9 @@
         ],
         "safety_flag": "",
         "audit_details": {
-          "gtex_tissues_sampled": 9,
-          "gtex_max_tpm": 5.02837,
-          "top_gtex_tissue": "lung",
+          "gtex_tissues_sampled": 14,
+          "gtex_max_tpm": 30.2,
+          "top_gtex_tissue": "vascular_endothelium",
           "hpa_tissues_measured": 0,
           "non_bcell_liability_flag": true
         }
@@ -2452,23 +2452,23 @@
         ],
         "canonical_low_or_absent_stages": [],
         "sampled_stages": [
-          "Plasma Cell"
-        ],
-        "unsampled_stages": [
           "Activated B",
           "Germinal Center B",
           "Immature B",
-          "Large Pre-BII",
           "Mature Naive B",
           "Memory B",
+          "Plasma Cell",
           "Plasmablast",
+          "Pro-B"
+        ],
+        "unsampled_stages": [
+          "Large Pre-BII",
           "Pre-BI",
-          "Pro-B",
           "Small Pre-BII",
           "Transitional B"
         ],
-        "peak_sampled_stage": "Plasma Cell",
-        "peak_sampled_mean_expression": 0.3233469828963279
+        "peak_sampled_stage": "Germinal Center B",
+        "peak_sampled_mean_expression": 1.2545699503817769
       },
       "dim03_single_cell_distribution": {
         "status": "bulk_or_pct_unavailable",
@@ -2521,9 +2521,9 @@
         ],
         "safety_flag": "",
         "audit_details": {
-          "gtex_tissues_sampled": 9,
-          "gtex_max_tpm": 52.1703,
-          "top_gtex_tissue": "lung",
+          "gtex_tissues_sampled": 14,
+          "gtex_max_tpm": 63.0,
+          "top_gtex_tissue": "vascular_endothelium",
           "hpa_tissues_measured": 10,
           "non_bcell_liability_flag": true
         }
@@ -2583,18 +2583,18 @@
           "Mature Naive B"
         ],
         "sampled_stages": [
-          "Plasma Cell"
-        ],
-        "unsampled_stages": [
           "Activated B",
           "Germinal Center B",
           "Immature B",
-          "Large Pre-BII",
           "Mature Naive B",
           "Memory B",
+          "Plasma Cell",
           "Plasmablast",
+          "Pro-B"
+        ],
+        "unsampled_stages": [
+          "Large Pre-BII",
           "Pre-BI",
-          "Pro-B",
           "Small Pre-BII",
           "Transitional B"
         ],
@@ -2652,7 +2652,7 @@
         ],
         "safety_flag": "",
         "audit_details": {
-          "gtex_tissues_sampled": 9,
+          "gtex_tissues_sampled": 14,
           "gtex_max_tpm": 26.2992,
           "top_gtex_tissue": "spleen",
           "hpa_tissues_measured": 10,
@@ -2726,23 +2726,23 @@
           "Plasma Cell"
         ],
         "sampled_stages": [
-          "Plasma Cell"
-        ],
-        "unsampled_stages": [
           "Activated B",
           "Germinal Center B",
           "Immature B",
-          "Large Pre-BII",
           "Mature Naive B",
           "Memory B",
+          "Plasma Cell",
           "Plasmablast",
+          "Pro-B"
+        ],
+        "unsampled_stages": [
+          "Large Pre-BII",
           "Pre-BI",
-          "Pro-B",
           "Small Pre-BII",
           "Transitional B"
         ],
-        "peak_sampled_stage": "Plasma Cell",
-        "peak_sampled_mean_expression": 0.416976360976696
+        "peak_sampled_stage": "Mature Naive B",
+        "peak_sampled_mean_expression": 1.6571185723727209
       },
       "dim03_single_cell_distribution": {
         "status": "measured",
@@ -2797,7 +2797,7 @@
         ],
         "safety_flag": "",
         "audit_details": {
-          "gtex_tissues_sampled": 9,
+          "gtex_tissues_sampled": 14,
           "gtex_max_tpm": 182.87,
           "top_gtex_tissue": "spleen",
           "hpa_tissues_measured": 10,
@@ -2870,23 +2870,23 @@
           "Plasma Cell"
         ],
         "sampled_stages": [
-          "Plasma Cell"
-        ],
-        "unsampled_stages": [
           "Activated B",
           "Germinal Center B",
           "Immature B",
-          "Large Pre-BII",
           "Mature Naive B",
           "Memory B",
+          "Plasma Cell",
           "Plasmablast",
+          "Pro-B"
+        ],
+        "unsampled_stages": [
+          "Large Pre-BII",
           "Pre-BI",
-          "Pro-B",
           "Small Pre-BII",
           "Transitional B"
         ],
-        "peak_sampled_stage": "Plasma Cell",
-        "peak_sampled_mean_expression": 0.7685312792658806
+        "peak_sampled_stage": "Memory B",
+        "peak_sampled_mean_expression": 3.168277112284086
       },
       "dim03_single_cell_distribution": {
         "status": "measured",
@@ -2941,9 +2941,9 @@
         ],
         "safety_flag": "",
         "audit_details": {
-          "gtex_tissues_sampled": 9,
-          "gtex_max_tpm": 297.745,
-          "top_gtex_tissue": "spleen",
+          "gtex_tissues_sampled": 14,
+          "gtex_max_tpm": 467.3,
+          "top_gtex_tissue": "lymph_node",
           "hpa_tissues_measured": 10,
           "non_bcell_liability_flag": false
         }
@@ -3013,23 +3013,23 @@
           "Plasma Cell"
         ],
         "sampled_stages": [
-          "Plasma Cell"
-        ],
-        "unsampled_stages": [
           "Activated B",
           "Germinal Center B",
           "Immature B",
-          "Large Pre-BII",
           "Mature Naive B",
           "Memory B",
+          "Plasma Cell",
           "Plasmablast",
+          "Pro-B"
+        ],
+        "unsampled_stages": [
+          "Large Pre-BII",
           "Pre-BI",
-          "Pro-B",
           "Small Pre-BII",
           "Transitional B"
         ],
-        "peak_sampled_stage": "Plasma Cell",
-        "peak_sampled_mean_expression": 0.5712807029485703
+        "peak_sampled_stage": "Germinal Center B",
+        "peak_sampled_mean_expression": 1.441736629246028
       },
       "dim03_single_cell_distribution": {
         "status": "measured",
@@ -3082,7 +3082,7 @@
         ],
         "safety_flag": "",
         "audit_details": {
-          "gtex_tissues_sampled": 9,
+          "gtex_tissues_sampled": 14,
           "gtex_max_tpm": 205.526,
           "top_gtex_tissue": "spleen",
           "hpa_tissues_measured": 10,
@@ -3152,23 +3152,23 @@
         ],
         "canonical_low_or_absent_stages": [],
         "sampled_stages": [
-          "Plasma Cell"
-        ],
-        "unsampled_stages": [
           "Activated B",
           "Germinal Center B",
           "Immature B",
-          "Large Pre-BII",
           "Mature Naive B",
           "Memory B",
+          "Plasma Cell",
           "Plasmablast",
+          "Pro-B"
+        ],
+        "unsampled_stages": [
+          "Large Pre-BII",
           "Pre-BI",
-          "Pro-B",
           "Small Pre-BII",
           "Transitional B"
         ],
-        "peak_sampled_stage": "Plasma Cell",
-        "peak_sampled_mean_expression": 1.084379604458809
+        "peak_sampled_stage": "Immature B",
+        "peak_sampled_mean_expression": 2.7135121171586865
       },
       "dim03_single_cell_distribution": {
         "status": "measured",
@@ -3222,7 +3222,7 @@
         ],
         "safety_flag": "",
         "audit_details": {
-          "gtex_tissues_sampled": 9,
+          "gtex_tissues_sampled": 14,
           "gtex_max_tpm": 285.973,
           "top_gtex_tissue": "spleen",
           "hpa_tissues_measured": 10,
@@ -3289,23 +3289,23 @@
         ],
         "canonical_low_or_absent_stages": [],
         "sampled_stages": [
-          "Plasma Cell"
-        ],
-        "unsampled_stages": [
           "Activated B",
           "Germinal Center B",
           "Immature B",
-          "Large Pre-BII",
           "Mature Naive B",
           "Memory B",
+          "Plasma Cell",
           "Plasmablast",
+          "Pro-B"
+        ],
+        "unsampled_stages": [
+          "Large Pre-BII",
           "Pre-BI",
-          "Pro-B",
           "Small Pre-BII",
           "Transitional B"
         ],
-        "peak_sampled_stage": "Plasma Cell",
-        "peak_sampled_mean_expression": 0.6326207429170608
+        "peak_sampled_stage": "Mature Naive B",
+        "peak_sampled_mean_expression": 3.1326336154157026
       },
       "dim03_single_cell_distribution": {
         "status": "measured",
@@ -3361,9 +3361,9 @@
         ],
         "safety_flag": "",
         "audit_details": {
-          "gtex_tissues_sampled": 9,
-          "gtex_max_tpm": 355.951,
-          "top_gtex_tissue": "whole_blood",
+          "gtex_tissues_sampled": 14,
+          "gtex_max_tpm": 907.2,
+          "top_gtex_tissue": "granulocytes_neutrophils",
           "hpa_tissues_measured": 10,
           "non_bcell_liability_flag": true
         }
@@ -3429,23 +3429,23 @@
           "Plasma Cell"
         ],
         "sampled_stages": [
-          "Plasma Cell"
-        ],
-        "unsampled_stages": [
           "Activated B",
           "Germinal Center B",
           "Immature B",
-          "Large Pre-BII",
           "Mature Naive B",
           "Memory B",
+          "Plasma Cell",
           "Plasmablast",
+          "Pro-B"
+        ],
+        "unsampled_stages": [
+          "Large Pre-BII",
           "Pre-BI",
-          "Pro-B",
           "Small Pre-BII",
           "Transitional B"
         ],
-        "peak_sampled_stage": "Plasma Cell",
-        "peak_sampled_mean_expression": 0.4520132794976234
+        "peak_sampled_stage": "Mature Naive B",
+        "peak_sampled_mean_expression": 1.1043466495940963
       },
       "dim03_single_cell_distribution": {
         "status": "measured",
@@ -3500,7 +3500,7 @@
         ],
         "safety_flag": "",
         "audit_details": {
-          "gtex_tissues_sampled": 9,
+          "gtex_tissues_sampled": 14,
           "gtex_max_tpm": 98.95,
           "top_gtex_tissue": "spleen",
           "hpa_tissues_measured": 10,
@@ -3565,23 +3565,23 @@
         ],
         "canonical_low_or_absent_stages": [],
         "sampled_stages": [
-          "Plasma Cell"
-        ],
-        "unsampled_stages": [
           "Activated B",
           "Germinal Center B",
           "Immature B",
-          "Large Pre-BII",
           "Mature Naive B",
           "Memory B",
+          "Plasma Cell",
           "Plasmablast",
+          "Pro-B"
+        ],
+        "unsampled_stages": [
+          "Large Pre-BII",
           "Pre-BI",
-          "Pro-B",
           "Small Pre-BII",
           "Transitional B"
         ],
-        "peak_sampled_stage": "Plasma Cell",
-        "peak_sampled_mean_expression": 0.0860296085476875
+        "peak_sampled_stage": "Mature Naive B",
+        "peak_sampled_mean_expression": 1.3461459649293868
       },
       "dim03_single_cell_distribution": {
         "status": "measured",
@@ -3635,7 +3635,7 @@
         ],
         "safety_flag": "",
         "audit_details": {
-          "gtex_tissues_sampled": 9,
+          "gtex_tissues_sampled": 14,
           "gtex_max_tpm": 110.242,
           "top_gtex_tissue": "spleen",
           "hpa_tissues_measured": 10,
@@ -3695,23 +3695,23 @@
         "canonical_positive_stages": [],
         "canonical_low_or_absent_stages": [],
         "sampled_stages": [
-          "Plasma Cell"
-        ],
-        "unsampled_stages": [
           "Activated B",
           "Germinal Center B",
           "Immature B",
-          "Large Pre-BII",
           "Mature Naive B",
           "Memory B",
+          "Plasma Cell",
           "Plasmablast",
+          "Pro-B"
+        ],
+        "unsampled_stages": [
+          "Large Pre-BII",
           "Pre-BI",
-          "Pro-B",
           "Small Pre-BII",
           "Transitional B"
         ],
-        "peak_sampled_stage": "Plasma Cell",
-        "peak_sampled_mean_expression": 0.0
+        "peak_sampled_stage": "Immature B",
+        "peak_sampled_mean_expression": 0.1304216864091291
       },
       "dim03_single_cell_distribution": {
         "status": "measured",
@@ -3747,9 +3747,9 @@
         ],
         "safety_flag": "",
         "audit_details": {
-          "gtex_tissues_sampled": 9,
-          "gtex_max_tpm": 5.02837,
-          "top_gtex_tissue": "lung",
+          "gtex_tissues_sampled": 14,
+          "gtex_max_tpm": 30.2,
+          "top_gtex_tissue": "vascular_endothelium",
           "hpa_tissues_measured": 0,
           "non_bcell_liability_flag": true
         }
@@ -3812,23 +3812,23 @@
         ],
         "canonical_low_or_absent_stages": [],
         "sampled_stages": [
-          "Plasma Cell"
-        ],
-        "unsampled_stages": [
           "Activated B",
           "Germinal Center B",
           "Immature B",
-          "Large Pre-BII",
           "Mature Naive B",
           "Memory B",
+          "Plasma Cell",
           "Plasmablast",
+          "Pro-B"
+        ],
+        "unsampled_stages": [
+          "Large Pre-BII",
           "Pre-BI",
-          "Pro-B",
           "Small Pre-BII",
           "Transitional B"
         ],
-        "peak_sampled_stage": "Plasma Cell",
-        "peak_sampled_mean_expression": 0.3233469828963279
+        "peak_sampled_stage": "Germinal Center B",
+        "peak_sampled_mean_expression": 1.2545699503817769
       },
       "dim03_single_cell_distribution": {
         "status": "measured",
@@ -3882,9 +3882,9 @@
         ],
         "safety_flag": "",
         "audit_details": {
-          "gtex_tissues_sampled": 9,
-          "gtex_max_tpm": 52.1703,
-          "top_gtex_tissue": "lung",
+          "gtex_tissues_sampled": 14,
+          "gtex_max_tpm": 63.0,
+          "top_gtex_tissue": "vascular_endothelium",
           "hpa_tissues_measured": 10,
           "non_bcell_liability_flag": true
         }
@@ -3949,18 +3949,18 @@
           "Mature Naive B"
         ],
         "sampled_stages": [
-          "Plasma Cell"
-        ],
-        "unsampled_stages": [
           "Activated B",
           "Germinal Center B",
           "Immature B",
-          "Large Pre-BII",
           "Mature Naive B",
           "Memory B",
+          "Plasma Cell",
           "Plasmablast",
+          "Pro-B"
+        ],
+        "unsampled_stages": [
+          "Large Pre-BII",
           "Pre-BI",
-          "Pro-B",
           "Small Pre-BII",
           "Transitional B"
         ],
@@ -4019,7 +4019,7 @@
         ],
         "safety_flag": "",
         "audit_details": {
-          "gtex_tissues_sampled": 9,
+          "gtex_tissues_sampled": 14,
           "gtex_max_tpm": 26.2992,
           "top_gtex_tissue": "spleen",
           "hpa_tissues_measured": 10,
@@ -4084,23 +4084,23 @@
         ],
         "canonical_low_or_absent_stages": [],
         "sampled_stages": [
-          "Plasma Cell"
-        ],
-        "unsampled_stages": [
           "Activated B",
           "Germinal Center B",
           "Immature B",
-          "Large Pre-BII",
           "Mature Naive B",
           "Memory B",
+          "Plasma Cell",
           "Plasmablast",
+          "Pro-B"
+        ],
+        "unsampled_stages": [
+          "Large Pre-BII",
           "Pre-BI",
-          "Pro-B",
           "Small Pre-BII",
           "Transitional B"
         ],
-        "peak_sampled_stage": "Plasma Cell",
-        "peak_sampled_mean_expression": 0.0
+        "peak_sampled_stage": "Immature B",
+        "peak_sampled_mean_expression": 2.0014910024981343
       },
       "dim03_single_cell_distribution": {
         "status": "measured",
@@ -4161,9 +4161,9 @@
         ],
         "safety_flag": "broad granulocyte and epithelial expression",
         "audit_details": {
-          "gtex_tissues_sampled": 9,
-          "gtex_max_tpm": 401.141,
-          "top_gtex_tissue": "pancreas",
+          "gtex_tissues_sampled": 13,
+          "gtex_max_tpm": 665.0,
+          "top_gtex_tissue": "bone_marrow",
           "hpa_tissues_measured": 10,
           "non_bcell_liability_flag": true
         }

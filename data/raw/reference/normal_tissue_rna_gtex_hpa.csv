@@ -1,0 +1,154 @@
+gene_symbol,tissue,tpm,source_database,source_label,unit
+CD19,brain_cortex,0.111864,GTEx_v10,Brain_Cortex,TPM
+CD19,heart_left_ventricle,0.036591,GTEx_v10,Heart_Left_Ventricle,TPM
+CD19,lung,1.41792,GTEx_v10,Lung,TPM
+CD19,liver,0.331941,GTEx_v10,Liver,TPM
+CD19,kidney_cortex,0.400937,GTEx_v10,Kidney_Cortex,TPM
+CD19,pancreas,0.040833,GTEx_v10,Pancreas,TPM
+CD19,colon_transverse,1.95924,GTEx_v10,Colon_Transverse,TPM
+CD19,whole_blood,8.68895,GTEx_v10,Whole_Blood,TPM
+CD19,spleen,182.87,GTEx_v10,Spleen,TPM
+MS4A1,brain_cortex,0.0479035,GTEx_v10,Brain_Cortex,TPM
+MS4A1,heart_left_ventricle,0.0510645,GTEx_v10,Heart_Left_Ventricle,TPM
+MS4A1,lung,3.65387,GTEx_v10,Lung,TPM
+MS4A1,liver,0.632384,GTEx_v10,Liver,TPM
+MS4A1,kidney_cortex,0.626846,GTEx_v10,Kidney_Cortex,TPM
+MS4A1,pancreas,0.0690055,GTEx_v10,Pancreas,TPM
+MS4A1,colon_transverse,1.61649,GTEx_v10,Colon_Transverse,TPM
+MS4A1,whole_blood,12.808,GTEx_v10,Whole_Blood,TPM
+MS4A1,spleen,297.745,GTEx_v10,Spleen,TPM
+CD22,brain_cortex,9.33123,GTEx_v10,Brain_Cortex,TPM
+CD22,heart_left_ventricle,0.137709,GTEx_v10,Heart_Left_Ventricle,TPM
+CD22,lung,7.4025,GTEx_v10,Lung,TPM
+CD22,liver,0.545747,GTEx_v10,Liver,TPM
+CD22,kidney_cortex,0.902088,GTEx_v10,Kidney_Cortex,TPM
+CD22,pancreas,0.286407,GTEx_v10,Pancreas,TPM
+CD22,colon_transverse,2.50606,GTEx_v10,Colon_Transverse,TPM
+CD22,whole_blood,13.2127,GTEx_v10,Whole_Blood,TPM
+CD22,spleen,205.526,GTEx_v10,Spleen,TPM
+CD79B,brain_cortex,0.405753,GTEx_v10,Brain_Cortex,TPM
+CD79B,heart_left_ventricle,5.65008,GTEx_v10,Heart_Left_Ventricle,TPM
+CD79B,lung,6.51853,GTEx_v10,Lung,TPM
+CD79B,liver,1.78202,GTEx_v10,Liver,TPM
+CD79B,kidney_cortex,3.26278,GTEx_v10,Kidney_Cortex,TPM
+CD79B,pancreas,0.690814,GTEx_v10,Pancreas,TPM
+CD79B,colon_transverse,7.89652,GTEx_v10,Colon_Transverse,TPM
+CD79B,whole_blood,44.7122,GTEx_v10,Whole_Blood,TPM
+CD79B,spleen,285.973,GTEx_v10,Spleen,TPM
+CD37,brain_cortex,1.97762,GTEx_v10,Brain_Cortex,TPM
+CD37,heart_left_ventricle,1.70532,GTEx_v10,Heart_Left_Ventricle,TPM
+CD37,lung,69.7909,GTEx_v10,Lung,TPM
+CD37,liver,3.69899,GTEx_v10,Liver,TPM
+CD37,kidney_cortex,3.95626,GTEx_v10,Kidney_Cortex,TPM
+CD37,pancreas,2.32953,GTEx_v10,Pancreas,TPM
+CD37,colon_transverse,11.8384,GTEx_v10,Colon_Transverse,TPM
+CD37,whole_blood,355.951,GTEx_v10,Whole_Blood,TPM
+CD37,spleen,316.803,GTEx_v10,Spleen,TPM
+TNFRSF13C,brain_cortex,0.597122,GTEx_v10,Brain_Cortex,TPM
+TNFRSF13C,heart_left_ventricle,0.257675,GTEx_v10,Heart_Left_Ventricle,TPM
+TNFRSF13C,lung,1.57458,GTEx_v10,Lung,TPM
+TNFRSF13C,liver,0.200991,GTEx_v10,Liver,TPM
+TNFRSF13C,kidney_cortex,0.351662,GTEx_v10,Kidney_Cortex,TPM
+TNFRSF13C,pancreas,0.0709255,GTEx_v10,Pancreas,TPM
+TNFRSF13C,colon_transverse,1.51063,GTEx_v10,Colon_Transverse,TPM
+TNFRSF13C,whole_blood,8.28412,GTEx_v10,Whole_Blood,TPM
+TNFRSF13C,spleen,98.95,GTEx_v10,Spleen,TPM
+CD72,brain_cortex,0.792359,GTEx_v10,Brain_Cortex,TPM
+CD72,heart_left_ventricle,0.244774,GTEx_v10,Heart_Left_Ventricle,TPM
+CD72,lung,7.54414,GTEx_v10,Lung,TPM
+CD72,liver,1.25952,GTEx_v10,Liver,TPM
+CD72,kidney_cortex,1.47904,GTEx_v10,Kidney_Cortex,TPM
+CD72,pancreas,1.33194,GTEx_v10,Pancreas,TPM
+CD72,colon_transverse,2.1867,GTEx_v10,Colon_Transverse,TPM
+CD72,whole_blood,6.89715,GTEx_v10,Whole_Blood,TPM
+CD72,spleen,110.242,GTEx_v10,Spleen,TPM
+ROR1,brain_cortex,0.334866,GTEx_v10,Brain_Cortex,TPM
+ROR1,heart_left_ventricle,1.83123,GTEx_v10,Heart_Left_Ventricle,TPM
+ROR1,lung,5.02837,GTEx_v10,Lung,TPM
+ROR1,liver,0.078429,GTEx_v10,Liver,TPM
+ROR1,kidney_cortex,0.437625,GTEx_v10,Kidney_Cortex,TPM
+ROR1,pancreas,2.19823,GTEx_v10,Pancreas,TPM
+ROR1,colon_transverse,2.58347,GTEx_v10,Colon_Transverse,TPM
+ROR1,whole_blood,0.014481,GTEx_v10,Whole_Blood,TPM
+ROR1,spleen,1.32574,GTEx_v10,Spleen,TPM
+CD40,brain_cortex,3.0349,GTEx_v10,Brain_Cortex,TPM
+CD40,heart_left_ventricle,5.31372,GTEx_v10,Heart_Left_Ventricle,TPM
+CD40,lung,52.1703,GTEx_v10,Lung,TPM
+CD40,liver,7.76615,GTEx_v10,Liver,TPM
+CD40,kidney_cortex,10.1746,GTEx_v10,Kidney_Cortex,TPM
+CD40,pancreas,10.758,GTEx_v10,Pancreas,TPM
+CD40,colon_transverse,12.9268,GTEx_v10,Colon_Transverse,TPM
+CD40,whole_blood,5.68262,GTEx_v10,Whole_Blood,TPM
+CD40,spleen,47.5631,GTEx_v10,Spleen,TPM
+CD38,brain_cortex,2.43218,GTEx_v10,Brain_Cortex,TPM
+CD38,heart_left_ventricle,2.00548,GTEx_v10,Heart_Left_Ventricle,TPM
+CD38,lung,6.22395,GTEx_v10,Lung,TPM
+CD38,liver,1.07261,GTEx_v10,Liver,TPM
+CD38,kidney_cortex,0.584149,GTEx_v10,Kidney_Cortex,TPM
+CD38,pancreas,0.194182,GTEx_v10,Pancreas,TPM
+CD38,colon_transverse,2.25351,GTEx_v10,Colon_Transverse,TPM
+CD38,whole_blood,3.57406,GTEx_v10,Whole_Blood,TPM
+CD38,spleen,26.2992,GTEx_v10,Spleen,TPM
+CD24,brain_cortex,4.19081,GTEx_v10,Brain_Cortex,TPM
+CD24,heart_left_ventricle,0.25324,GTEx_v10,Heart_Left_Ventricle,TPM
+CD24,lung,27.2456,GTEx_v10,Lung,TPM
+CD24,liver,6.27687,GTEx_v10,Liver,TPM
+CD24,kidney_cortex,304.449,GTEx_v10,Kidney_Cortex,TPM
+CD24,pancreas,401.141,GTEx_v10,Pancreas,TPM
+CD24,colon_transverse,343.841,GTEx_v10,Colon_Transverse,TPM
+CD24,whole_blood,22.7379,GTEx_v10,Whole_Blood,TPM
+CD24,spleen,26.7375,GTEx_v10,Spleen,TPM
+CD38,bone_marrow,12.8,HPA_v24_consensus,bone marrow,nTPM
+CD79B,bone_marrow,50.7,HPA_v24_consensus,bone marrow,nTPM
+CD22,bone_marrow,12.8,HPA_v24_consensus,bone marrow,nTPM
+CD40,bone_marrow,1.8,HPA_v24_consensus,bone marrow,nTPM
+CD37,bone_marrow,146.8,HPA_v24_consensus,bone marrow,nTPM
+CD72,bone_marrow,6.2,HPA_v24_consensus,bone marrow,nTPM
+MS4A1,bone_marrow,18.0,HPA_v24_consensus,bone marrow,nTPM
+TNFRSF13C,bone_marrow,5.6,HPA_v24_consensus,bone marrow,nTPM
+CD19,bone_marrow,5.9,HPA_v24_consensus,bone marrow,nTPM
+ROR1,bone_marrow,0.3,HPA_v24_consensus,bone marrow,nTPM
+CD24,bone_marrow,665.0,HPA_v24_consensus,bone marrow,nTPM
+CD38,lymph_node,21.8,HPA_v24_consensus,lymph node,nTPM
+CD79B,lymph_node,247.5,HPA_v24_consensus,lymph node,nTPM
+CD22,lymph_node,204.6,HPA_v24_consensus,lymph node,nTPM
+CD40,lymph_node,44.5,HPA_v24_consensus,lymph node,nTPM
+CD37,lymph_node,201.4,HPA_v24_consensus,lymph node,nTPM
+CD72,lymph_node,60.4,HPA_v24_consensus,lymph node,nTPM
+MS4A1,lymph_node,467.3,HPA_v24_consensus,lymph node,nTPM
+TNFRSF13C,lymph_node,36.4,HPA_v24_consensus,lymph node,nTPM
+CD19,lymph_node,67.2,HPA_v24_consensus,lymph node,nTPM
+ROR1,lymph_node,1.1,HPA_v24_consensus,lymph node,nTPM
+CD24,lymph_node,72.7,HPA_v24_consensus,lymph node,nTPM
+CD38,granulocytes_neutrophils,1.4,HPA_v24_immune,neutrophil,nTPM
+CD79B,granulocytes_neutrophils,5.8,HPA_v24_immune,neutrophil,nTPM
+CD22,granulocytes_neutrophils,1.0,HPA_v24_immune,neutrophil,nTPM
+CD40,granulocytes_neutrophils,2.2,HPA_v24_immune,neutrophil,nTPM
+CD37,granulocytes_neutrophils,907.2,HPA_v24_immune,neutrophil,nTPM
+CD72,granulocytes_neutrophils,1.4,HPA_v24_immune,neutrophil,nTPM
+MS4A1,granulocytes_neutrophils,2.0,HPA_v24_immune,neutrophil,nTPM
+TNFRSF13C,granulocytes_neutrophils,0.2,HPA_v24_immune,neutrophil,nTPM
+CD19,granulocytes_neutrophils,1.3,HPA_v24_immune,neutrophil,nTPM
+ROR1,granulocytes_neutrophils,0.0,HPA_v24_immune,neutrophil,nTPM
+CD24,granulocytes_neutrophils,2.1,HPA_v24_immune,neutrophil,nTPM
+CD38,vascular_endothelium,11.3,HPA_v24_single_cell,vascular endothelial cells,nCPM
+CD79B,vascular_endothelium,1.0,HPA_v24_single_cell,vascular endothelial cells,nCPM
+CD22,vascular_endothelium,4.0,HPA_v24_single_cell,vascular endothelial cells,nCPM
+CD40,vascular_endothelium,63.0,HPA_v24_single_cell,vascular endothelial cells,nCPM
+CD37,vascular_endothelium,3.7,HPA_v24_single_cell,vascular endothelial cells,nCPM
+CD72,vascular_endothelium,2.8,HPA_v24_single_cell,vascular endothelial cells,nCPM
+MS4A1,vascular_endothelium,0.5,HPA_v24_single_cell,vascular endothelial cells,nCPM
+TNFRSF13C,vascular_endothelium,0.4,HPA_v24_single_cell,vascular endothelial cells,nCPM
+CD19,vascular_endothelium,0.7,HPA_v24_single_cell,vascular endothelial cells,nCPM
+ROR1,vascular_endothelium,30.2,HPA_v24_single_cell,vascular endothelial cells,nCPM
+CD24,vascular_endothelium,25.7,HPA_v24_single_cell,vascular endothelial cells,nCPM
+CD19,activated_t_cells,0.33226498334,DICE_DB,"max(CD4_STIM, CD8_STIM)",TPM
+MS4A1,activated_t_cells,4.3678173749,DICE_DB,"max(CD4_STIM, CD8_STIM)",TPM
+CD22,activated_t_cells,0.447544182075,DICE_DB,"max(CD4_STIM, CD8_STIM)",TPM
+CD79B,activated_t_cells,0.671591408901,DICE_DB,"max(CD4_STIM, CD8_STIM)",TPM
+CD37,activated_t_cells,35.2061202142,DICE_DB,"max(CD4_STIM, CD8_STIM)",TPM
+TNFRSF13C,activated_t_cells,22.0195092051,DICE_DB,"max(CD4_STIM, CD8_STIM)",TPM
+CD72,activated_t_cells,1.30588312602,DICE_DB,"max(CD4_STIM, CD8_STIM)",TPM
+ROR1,activated_t_cells,0.0361643898411,DICE_DB,"max(CD4_STIM, CD8_STIM)",TPM
+CD40,activated_t_cells,2.71547923831,DICE_DB,"max(CD4_STIM, CD8_STIM)",TPM
+CD38,activated_t_cells,11.5974393162,DICE_DB,"max(CD4_STIM, CD8_STIM)",TPM

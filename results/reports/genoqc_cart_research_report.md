@@ -27,33 +27,42 @@
 ### 1.2 Module Provenance Logs
 | provenance_file | analysis_name | timestamp_utc | datasets |
 | --- | --- | --- | --- |
-| antigen_escape_provenance.json | antigen_escape_and_transcript_integrity | 2026-12-08T11:18:08.921190+00:00 | GSE130116 |
-| bcell_development_atlas_provenance.json | bcell_development_reference_atlas | 2026-12-08T11:17:30.815957+00:00 | GSE182434, GSE130116 |
+| antigen_escape_provenance.json | antigen_escape_and_transcript_integrity | 2026-12-08T12:40:40.464727+00:00 | GSE130116 |
+| bcell_development_atlas_provenance.json | bcell_development_reference_atlas | 2026-12-08T12:04:18.245646+00:00 | Jardine_2021_CELLxGENE, King_2021_CELLxGENE, GSE182434 |
 | coexpression_provenance.json | single_cell_target_coexpression_analysis | 2026-12-08T11:18:04.116398+00:00 | GSE182434, GSE130116 |
-| disease_analysis_provenance.json | disease_biology_target_analysis | 2026-12-08T11:17:37.728737+00:00 | GSE182434, GSE32018, GSE130116 |
-| safety_immunology_provenance.json | normal_tissue_safety_and_tme_context | 2026-12-08T11:17:45.877816+00:00 | GSE182434, GSE184031, GSE130116 |
-| target_discovery_provenance.json | target_discovery_evidence_matrix | 2026-12-08T11:17:57.219104+00:00 | — |
+| disease_analysis_provenance.json | disease_biology_target_analysis | 2026-12-08T12:04:32.990114+00:00 | GSE182434, GSE32018, GSE130116 |
+| safety_immunology_provenance.json | normal_tissue_safety_and_tme_context | 2026-12-08T12:04:26.177918+00:00 | GSE182434, GSE184031, GSE130116 |
+| target_discovery_provenance.json | target_discovery_evidence_matrix | 2026-12-08T12:04:44.593608+00:00 | — |
 
 ---
 
 ## 2. Normal Human B-Cell Development Atlas
-- **Sampled Stages:** 1 of 12 canonical stages; **Compartments:** secondary_lymphoid.
-- **Unsampled Stages (`not_sampled_in_dataset`):** Activated B, Germinal Center B, Immature B, Large Pre-BII, Mature Naive B, Memory B, Plasmablast, Pre-BI, Pro-B, Small Pre-BII, Transitional B.
-- **Surface Protein Rows Marked `unavailable_in_dataset`:** 36.
+- **Sampled Stages:** 8 of 12 canonical stages; **Compartments:** bone_marrow, secondary_lymphoid.
+- **Unsampled Stages (`not_sampled_in_dataset`):** Large Pre-BII, Pre-BI, Small Pre-BII, Transitional B.
+- **Surface Protein Rows Marked `unavailable_in_dataset`:** 324.
 
 | anatomical_compartment | tissue_origin | stage | gene_symbol | donor_count | cell_count | rna_mean_expression | rna_pct_expressing | surface_protein_abundance | surface_protein_source |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| secondary_lymphoid | tonsil | Plasma Cell | CD19 | 1 | 20 | 0.417 | 50 | unavailable_in_dataset | unavailable_in_dataset |
-| secondary_lymphoid | tonsil | Plasma Cell | CD22 | 1 | 20 | 0.571 | 50 | unavailable_in_dataset | unavailable_in_dataset |
-| secondary_lymphoid | tonsil | Plasma Cell | CD24 | 1 | 20 | 0 | 0 | unavailable_in_dataset | unavailable_in_dataset |
-| secondary_lymphoid | tonsil | Plasma Cell | CD37 | 1 | 20 | 0.633 | 60 | unavailable_in_dataset | unavailable_in_dataset |
-| secondary_lymphoid | tonsil | Plasma Cell | CD38 | 1 | 20 | 1.51 | 90 | unavailable_in_dataset | unavailable_in_dataset |
-| secondary_lymphoid | tonsil | Plasma Cell | CD40 | 1 | 20 | 0.323 | 35 | unavailable_in_dataset | unavailable_in_dataset |
-| secondary_lymphoid | tonsil | Plasma Cell | CD72 | 1 | 20 | 0.086 | 10 | unavailable_in_dataset | unavailable_in_dataset |
-| secondary_lymphoid | tonsil | Plasma Cell | CD79B | 1 | 20 | 1.08 | 75 | unavailable_in_dataset | unavailable_in_dataset |
-| secondary_lymphoid | tonsil | Plasma Cell | MS4A1 | 1 | 20 | 0.769 | 60 | unavailable_in_dataset | unavailable_in_dataset |
-| secondary_lymphoid | tonsil | Plasma Cell | ROR1 | 1 | 20 | 0 | 0 | unavailable_in_dataset | unavailable_in_dataset |
-| secondary_lymphoid | tonsil | Plasma Cell | TNFRSF13C | 1 | 20 | 0.452 | 45 | unavailable_in_dataset | unavailable_in_dataset |
+| bone_marrow | bone_marrow | Pro-B | CD19 | 1 | 366 | 0.213 | 17.2 | unavailable_in_dataset | unavailable_in_dataset |
+| bone_marrow | bone_marrow | Pro-B | CD22 | 1 | 366 | 0.269 | 20.8 | unavailable_in_dataset | unavailable_in_dataset |
+| bone_marrow | bone_marrow | Pro-B | CD24 | 1 | 366 | 1.58 | 76.5 | unavailable_in_dataset | unavailable_in_dataset |
+| bone_marrow | bone_marrow | Pro-B | CD37 | 1 | 366 | 2.05 | 91.5 | unavailable_in_dataset | unavailable_in_dataset |
+| bone_marrow | bone_marrow | Pro-B | CD38 | 1 | 366 | 1.09 | 63.1 | unavailable_in_dataset | unavailable_in_dataset |
+| bone_marrow | bone_marrow | Pro-B | CD40 | 1 | 366 | 0.0554 | 4.64 | unavailable_in_dataset | unavailable_in_dataset |
+| bone_marrow | bone_marrow | Pro-B | CD72 | 1 | 366 | 0.241 | 19.7 | unavailable_in_dataset | unavailable_in_dataset |
+| bone_marrow | bone_marrow | Pro-B | CD79B | 1 | 366 | 2.67 | 94.8 | unavailable_in_dataset | unavailable_in_dataset |
+| bone_marrow | bone_marrow | Pro-B | MS4A1 | 1 | 366 | 0.0594 | 5.46 | unavailable_in_dataset | unavailable_in_dataset |
+| bone_marrow | bone_marrow | Pro-B | ROR1 | 1 | 366 | 0.018 | 1.64 | unavailable_in_dataset | unavailable_in_dataset |
+| bone_marrow | bone_marrow | Pro-B | TNFRSF13C | 1 | 366 | 0.141 | 12 | unavailable_in_dataset | unavailable_in_dataset |
+| bone_marrow | bone_marrow | Immature B | CD19 | 1 | 403 | 0.532 | 36.7 | unavailable_in_dataset | unavailable_in_dataset |
+| bone_marrow | bone_marrow | Immature B | CD22 | 1 | 403 | 0.637 | 42.2 | unavailable_in_dataset | unavailable_in_dataset |
+| bone_marrow | bone_marrow | Immature B | CD24 | 1 | 403 | 2 | 86.4 | unavailable_in_dataset | unavailable_in_dataset |
+| bone_marrow | bone_marrow | Immature B | CD37 | 1 | 403 | 2.9 | 96.8 | unavailable_in_dataset | unavailable_in_dataset |
+| bone_marrow | bone_marrow | Immature B | CD38 | 1 | 403 | 1.08 | 62 | unavailable_in_dataset | unavailable_in_dataset |
+| bone_marrow | bone_marrow | Immature B | CD40 | 1 | 403 | 0.274 | 19.4 | unavailable_in_dataset | unavailable_in_dataset |
+| bone_marrow | bone_marrow | Immature B | CD72 | 1 | 403 | 1 | 59.3 | unavailable_in_dataset | unavailable_in_dataset |
+
+_Showing 18 of 99 total rows; see full CSV table for complete records._
 
 **Figure 4:** `results/figures/04_bcell_development_atlas.png`
 
@@ -200,12 +209,30 @@ _Showing 18 of 30 total rows; see full CSV table for complete records._
 | R/R B-ALL | TCF3 | bcell_identity_regulator | 0.412 | 0.373 | -0.0394 | 0.755 | stable_or_minimal_change | not_detected |
 | R/R B-ALL | IKZF1 | bcell_identity_regulator | 0.863 | 0.806 | -0.057 | 0.755 | stable_or_minimal_change | not_detected |
 
+**6.3 Predicted In Silico Variant Impact (AlphaMissense & AlphaGenome AVI):**
+All scores below are classified strictly as `predicted_in_silico_variant_impact` (separate from `experimentally_demonstrated_escape`). Mandatory caveat: `in_silico_missense_or_avi_prediction_does_not_prove_car_epitope_loss`.
+
+| target_symbol | uniprot_id | total_scored_variants | frac_likely_pathogenic | median_am_score | p90_am_score | extracellular_frac_likely_pathogenic | genomic_interval_hg38 | avi_status | avi_variants_scored | avi_splice_max_phred | avi_regulatory_max_phred | avi_top_modality | avi_top_variant | evidence_classification |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| CD19 | P15391 | 10564 | 0.309 | 0.36 | 0.872 | 0.301 | chr16:28931965-28939342 | scored | 3e+03 | 42.5 | 51.9 | PROTEIN_TERMINATION | chr16:28932088:G>T | predicted_in_silico_variant_impact |
+| MS4A1 | P11836 | 5643 | 0.262 | 0.276 | 0.835 | 0.126 | chr11:60455752-60470752 | scored | 3e+03 | 44.2 | 51.8 | Splicing | chr11:60455946:G>T | predicted_in_silico_variant_impact |
+| CD22 | P20273 | 16093 | 0.272 | 0.274 | 0.884 | 0.298 | chr19:35319261-35347361 | scored | 3e+03 | 33 | 24.6 | Splicing | chr19:35332075:G>T | predicted_in_silico_variant_impact |
+| CD79B | P40259 | 4351 | 0.468 | 0.497 | 0.983 | 0.364 | chr17:63928738-63932629 | scored | 3e+03 | 50.1 | 24 | Splicing | chr17:63931335:C>G | predicted_in_silico_variant_impact |
+| CD37 | P11049 | 5339 | 0.424 | 0.432 | 0.956 | 0.271 | chr19:49335171-49343335 | scored | 3e+03 | 45.8 | 25 | PROTEIN_TERMINATION | chr19:49335579:C>A | predicted_in_silico_variant_impact |
+| TNFRSF13C | Q96RJ3 | 3496 | 0.296 | 0.326 | 0.942 | 0.237 | chr22:41922032-41926806 | scored | 3e+03 | 42.5 | 36.5 | AlphaMissense | chr22:41926223:G>C | predicted_in_silico_variant_impact |
+| CD72 | P21854 | 6821 | 0.238 | 0.265 | 0.846 | 0.236 | chr9:35609965-35646810 | scored | 3e+03 | 46.7 | 26.4 | PROTEIN_TERMINATION | chr9:35618086:C>A | predicted_in_silico_variant_impact |
+| ROR1 | Q01973 | 17803 | 0.569 | 0.686 | 0.997 | 0.62 | chr1:63773987-64181625 | scored | 3e+03 | 47.6 | 25.1 | PROTEIN_TERMINATION | chr1:64009328:G>T | predicted_in_silico_variant_impact |
+| CD40 | P25942 | 5263 | 0.305 | 0.287 | 0.937 | 0.334 | chr20:46118240-46130378 | scored | 3e+03 | 66.2 | 43 | PROTEIN_TERMINATION | chr20:46121898:G>T | predicted_in_silico_variant_impact |
+| CD38 | P28907 | 5700 | 0.339 | 0.342 | 0.918 | 0.38 | chr4:15778275-15853232 | scored | 3e+03 | 43.3 | 33.6 | Splicing | chr4:15816640:G>T | predicted_in_silico_variant_impact |
+| CD24 | P25063 | 1520 | 0.377 | 0.408 | 0.898 | 0.0431 | chr6:106969831-106975802 | scored | 3e+03 | 36.5 | 21.1 | PROTEIN_TERMINATION | chr6:106971713:G>T | predicted_in_silico_variant_impact |
+- **AlphaGenome Atlas Links (Primary Focus):** [CD19 locus (chr16:28931965-28939342)](https://deepmind.google.com/science/alphagenome/atlas?q=chr16:28931965-28939342&m=locus) | [CD19 top AVI (chr16:28932088:G>T)](https://deepmind.google.com/science/alphagenome/atlas?q=chr16:28932088:G>T&m=variant) | [CD22 locus (chr19:35319261-35347361)](https://deepmind.google.com/science/alphagenome/atlas?q=chr19:35319261-35347361&m=locus) | [CD22 top AVI (chr19:35332075:G>T)](https://deepmind.google.com/science/alphagenome/atlas?q=chr19:35332075:G>T&m=variant) | [MS4A1 locus (chr11:60455752-60470752)](https://deepmind.google.com/science/alphagenome/atlas?q=chr11:60455752-60470752&m=locus) | [MS4A1 top AVI (chr11:60455946:G>T)](https://deepmind.google.com/science/alphagenome/atlas?q=chr11:60455946:G>T&m=variant)
+
 **Figure 8:** `results/figures/08_antigen_escape_analysis.png`
 
 ---
 
 ## 7. Normal Tissue Safety, TME & CAR-T Engineering Context
-**7.1 Normal Tissue Safety Profile (`tissue_not_sampled` tissues: 5; `missing_protein_evidence` rows: 54):**
+**7.1 Normal Tissue Safety Profile (`tissue_not_sampled` tissues: 1; `missing_protein_evidence` rows: 54):**
 | target_symbol | tissue | gtex_rna_status | gtex_rna_tpm | hpa_protein_status | hpa_protein_level | non_bcell_liability_flag |
 | --- | --- | --- | --- | --- | --- | --- |
 | CD19 | brain_cortex | measured | 0.112 | measured | not detected | False |
@@ -216,12 +243,12 @@ _Showing 18 of 30 total rows; see full CSV table for complete records._
 | CD19 | pancreas | measured | 0.0408 | measured | not detected | False |
 | CD19 | colon_transverse | measured | 1.96 | measured | low | False |
 | CD19 | whole_blood | measured | 8.69 | missing_protein_evidence | missing_protein_evidence | False |
-| CD19 | bone_marrow | tissue_not_sampled | — | measured | medium | False |
+| CD19 | bone_marrow | measured | 5.9 | measured | medium | False |
 | CD19 | spleen | measured | 183 | measured | high | False |
-| CD19 | lymph_node | tissue_not_sampled | — | measured | high | False |
-| CD19 | granulocytes_neutrophils | tissue_not_sampled | — | missing_protein_evidence | missing_protein_evidence | False |
-| CD19 | activated_t_cells | tissue_not_sampled | — | missing_protein_evidence | missing_protein_evidence | False |
-| CD19 | vascular_endothelium | tissue_not_sampled | — | missing_protein_evidence | missing_protein_evidence | False |
+| CD19 | lymph_node | measured | 67.2 | measured | high | False |
+| CD19 | granulocytes_neutrophils | measured | 1.3 | missing_protein_evidence | missing_protein_evidence | False |
+| CD19 | activated_t_cells | measured | 0.332 | missing_protein_evidence | missing_protein_evidence | False |
+| CD19 | vascular_endothelium | measured | 0.7 | missing_protein_evidence | missing_protein_evidence | False |
 | MS4A1 | brain_cortex | measured | 0.0479 | measured | not detected | False |
 | MS4A1 | heart_left_ventricle | measured | 0.0511 | measured | not detected | False |
 | MS4A1 | lung | measured | 3.65 | measured | not detected | False |
@@ -261,10 +288,10 @@ _Showing 12 of 36 total rows; see full CSV table for complete records._
 
 ## 8. Consolidated Evidence Gaps & Reproducibility Appendix
 - **Report Generation Mode:** `strict=True` | **Missing Required Artifacts:** None
-- **Atlas Unsampled Stages (`not_sampled_in_dataset`):** ['Activated B', 'Germinal Center B', 'Immature B', 'Large Pre-BII', 'Mature Naive B', 'Memory B', 'Plasmablast', 'Pre-BI', 'Pro-B', 'Small Pre-BII', 'Transitional B']
-- **Atlas Rows Missing Surface Protein:** 36
+- **Atlas Unsampled Stages (`not_sampled_in_dataset`):** ['Large Pre-BII', 'Pre-BI', 'Small Pre-BII', 'Transitional B']
+- **Atlas Rows Missing Surface Protein:** 324
 - **Target Discovery Rows Missing Protein Evidence:** 3
-- **Safety Rows Missing HPA Protein Evidence:** 54 | **Unsampled Normal Tissues:** ['activated_t_cells', 'bone_marrow', 'granulocytes_neutrophils', 'lymph_node', 'vascular_endothelium']
+- **Safety Rows Missing HPA Protein Evidence:** 54 | **Unsampled Normal Tissues:** ['activated_t_cells']
 - **Runtime Python:** `3.11.18` | **Tables Directory:** `results/tables` | **Figures Directory:** `results/figures`
 
 ### Reproducibility Commands
