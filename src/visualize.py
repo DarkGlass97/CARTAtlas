@@ -1,4 +1,4 @@
-"""Publication-grade 300 DPI Matplotlib visualizers for GenoQC sequence QC (01_-03_) and Phases 2-7 (04_-09_)."""
+"""Publication-grade 300 DPI Matplotlib visualizers for CARTAtlas sequence QC (01_-03_) and Phases 2-7 (04_-09_)."""
 
 import argparse
 from pathlib import Path
@@ -1738,7 +1738,7 @@ def plot_safety_and_tme_context(
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Generate GenoQC sequence QC plots (primary 3-target or all_surface 11-target panel)."
+        description="Generate CARTAtlas sequence QC plots (primary 3-target or all_surface 11-target panel)."
     )
     parser.add_argument(
         "--metrics-csv",
@@ -1768,7 +1768,7 @@ def main(argv: list[str] | None = None):
 
     labels, mrna_df, cds_df = prepare_paired_data(df)
 
-    print(f"=== Generating GenoQC Scientific Figures (300 DPI) from {metrics_path} ===")
+    print(f"=== Generating CARTAtlas Scientific Figures (300 DPI) from {metrics_path} ===")
     plot_length_comparison(labels, mrna_df, cds_df)
     plot_gc_comparison(labels, mrna_df, cds_df)
     plot_nucleotide_composition(df)

@@ -1,4 +1,4 @@
-"""Declarative configuration loader and fail-fast biological validator for GenoQC."""
+"""Declarative configuration loader and fail-fast biological validator for CARTAtlas."""
 
 from collections import deque
 from pathlib import Path

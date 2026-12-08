@@ -1,6 +1,7 @@
-# GenoQC — Gene and Transcript Sequence Quality Control Report
+# CARTAtlas — Gene and Transcript Sequence Quality Control Report
 
-**Project:** GenoQC  
+**Project:** CARTAtlas  
+**Repository:** https://github.com/DarkGlass97/CARTAtlas  
 **Organism:** *Homo sapiens* (NCBI Taxonomy ID: 9606)  
 **Target Scope:** CD19 (`CD19`), CD20 (`MS4A1`), CD22 (`CD22`)  
 **Data Retrieved:** 2026-12-08  
@@ -9,7 +10,7 @@
 ---
 
 ## 1. Project Overview
-**GenoQC** is a modular Python bioinformatics pipeline developed to acquire, validate, and evaluate nucleotide sequence composition and open reading frame (ORF) integrity for three *Homo sapiens* Chimeric Antigen Receptor T-cell (CAR-T) therapy targets (`CD19`, `MS4A1`/CD20, and `CD22`). This analysis evaluates **curated NCBI RefSeq reference sequences**, not patient-derived or experimentally sequenced samples.
+**CARTAtlas** (via its `src/genoqc.py` sequence QC engine) is a modular Python bioinformatics pipeline developed to acquire, validate, and evaluate nucleotide sequence composition and open reading frame (ORF) integrity for three *Homo sapiens* Chimeric Antigen Receptor T-cell (CAR-T) therapy targets (`CD19`, `MS4A1`/CD20, and `CD22`). This analysis evaluates **curated NCBI RefSeq reference sequences**, not patient-derived or experimentally sequenced samples.
 
 ## 2. CAR-T Biological Background
 CAR-T cell immunotherapy engineers patient T-lymphocytes to recognize specific cell-surface antigens expressed on B-cell malignancies:

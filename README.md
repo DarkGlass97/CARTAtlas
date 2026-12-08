@@ -1,9 +1,9 @@
-# GenoQC — Human CAR-T Target Reference QC, Single-Cell Discovery & Variant Impact Platform
+# CARTAtlas — Human CAR-T Target Reference QC, Single-Cell Discovery & Variant Impact Platform
 
 A modular, reproducible, **100% dry-lab** *Homo sapiens* (`tax_id: 9606`) bioinformatics platform unifying **NCBI RefSeq MANE Select sequence QC** (`src/genoqc.py`) with a **multi-phase single-cell & multi-omics CAR-T target discovery pipeline** across **11 plasma-membrane surface targets**, **3 approved B-cell malignancies** (`LBCL`, `MCL`, `R/R B-ALL`), a **12-stage normal human B-cell developmental atlas**, **normal-tissue off-tumor safety auditing**, and **DeepMind AlphaMissense / AlphaGenome Atlas (AVI)** variant-impact profiling.
 
 > **Mandatory Scientific & Governance Disclaimers:**
-> 1. **100% Dry-Lab Research Only:** GenoQC is strictly for dry-lab computational research and educational use only and is **not** a clinical decision-support system.
+> 1. **100% Dry-Lab Research Only:** CARTAtlas is strictly for dry-lab computational research and educational use only and is **not** a clinical decision-support system.
 > 2. **RNA ≠ Surface Protein:** Transcript abundance or single-cell RNA co-expression does **not** prove cell-surface protein density, CAR binding accessibility, or therapeutic superiority.
 > 3. **In Silico Variant Impact ≠ Escape Proof:** Computational ORF truncations, `AlphaMissense` pathogenicity scores, and `AlphaGenome AVI` scores are hypothesis-generating predictions (`predicted_in_silico_variant_impact`) and do **not** prove clinical CAR-T epitope loss (`experimentally_demonstrated_escape`).
 
@@ -42,7 +42,7 @@ A modular, reproducible, **100% dry-lab** *Homo sapiens* (`tax_id: 9606`) bioinf
 ## 3. Repository Structure
 
 ```text
-GenoQC/
+CARTAtlas/
 ├── .env.example                    # Template for NCBI Entrez & optional ALPHAGENOME_API_KEY
 ├── .gitignore                      # Excludes .env, caches, raw GEO/bcell_reference archives, *.h5ad
 ├── .licenses/                      # Third-party database license attribution notices
@@ -106,8 +106,8 @@ GenoQC/
 
 1. **Clone & Create Environment:**
    ```bash
-   git clone https://github.com/DarkGlass97/GenoQC.git
-   cd GenoQC
+   git clone https://github.com/DarkGlass97/CARTAtlas.git
+   cd CARTAtlas
    conda env create -f environment.yml
    # Or run directly inside an existing `bioinfo` environment containing requirements.txt packages
    ```

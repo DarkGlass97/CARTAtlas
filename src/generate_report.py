@@ -1,4 +1,4 @@
-"""Scientific report generators for GenoQC: legacy sequence QC and 8-section integrated CAR-T report."""
+"""Scientific report generators for CARTAtlas: legacy sequence QC and 8-section integrated CAR-T report."""
 
 import argparse
 from datetime import datetime
@@ -37,7 +37,7 @@ EXPECTED_TARGETS = {"CD19": 930, "MS4A1": 931, "CD22": 933}
 INTEGRATED_REPORT_PATH = Path("results/reports/genoqc_cart_research_report.md")
 ARTIFACT_NOT_YET_GENERATED = "artifact_not_yet_generated"
 CLINICAL_NON_DECISION_DISCLAIMER = (
-    "GenoQC is strictly for dry-lab research and educational use only and is not a "
+    "CARTAtlas is strictly for dry-lab research and educational use only and is not a "
     "clinical decision-support system."
 )
 
@@ -125,7 +125,7 @@ def validate_report_inputs(df_meta: pd.DataFrame, df_metrics: pd.DataFrame, df_s
 def build_report_content(
     df_meta: pd.DataFrame, df_metrics: pd.DataFrame, df_summary: pd.DataFrame
 ) -> str:
-    """Build the scientific GenoQC Markdown report from validated pipeline outputs."""
+    """Build the scientific CARTAtlas Markdown report from validated pipeline outputs."""
     report_date = datetime.now().strftime("%Y-%m-%d")
     download_date = str(df_meta["download_date"].iloc[0])
 
@@ -216,9 +216,10 @@ def build_report_content(
     ms4a1_utr_total = ms4a1_mrna_len - ms4a1_cds_len
     ms4a1_utr_pct = (ms4a1_utr_total / ms4a1_mrna_len) * 100.0
 
-    report = f"""# GenoQC — Gene and Transcript Sequence Quality Control Report
+    report = f"""# CARTAtlas — Gene and Transcript Sequence Quality Control Report
 
-**Project:** GenoQC  
+**Project:** CARTAtlas  
+**Repository:** https://github.com/DarkGlass97/CARTAtlas  
 **Organism:** *Homo sapiens* (NCBI Taxonomy ID: 9606)  
 **Target Scope:** CD19 (`CD19`), CD20 (`MS4A1`), CD22 (`CD22`)  
 **Data Retrieved:** {download_date}  
@@ -227,7 +228,7 @@ def build_report_content(
 ---
 
 ## 1. Project Overview
-**GenoQC** is a modular Python bioinformatics pipeline developed to acquire, validate, and evaluate nucleotide sequence composition and open reading frame (ORF) integrity for three *Homo sapiens* Chimeric Antigen Receptor T-cell (CAR-T) therapy targets (`CD19`, `MS4A1`/CD20, and `CD22`). This analysis evaluates **curated NCBI RefSeq reference sequences**, not patient-derived or experimentally sequenced samples.
+**CARTAtlas** (via its `src/genoqc.py` sequence QC engine) is a modular Python bioinformatics pipeline developed to acquire, validate, and evaluate nucleotide sequence composition and open reading frame (ORF) integrity for three *Homo sapiens* Chimeric Antigen Receptor T-cell (CAR-T) therapy targets (`CD19`, `MS4A1`/CD20, and `CD22`). This analysis evaluates **curated NCBI RefSeq reference sequences**, not patient-derived or experimentally sequenced samples.
 
 ## 2. CAR-T Biological Background
 CAR-T cell immunotherapy engineers patient T-lymphocytes to recognize specific cell-surface antigens expressed on B-cell malignancies:
@@ -411,7 +412,7 @@ def build_integrated_report_content(
     report_date: str | None = None,
     strict: bool = True,
 ) -> str:
-    """Build the 8-section integrated multi-phase GenoQC research report without inventing metrics."""
+    """Build the 8-section integrated multi-phase CARTAtlas research report without inventing metrics."""
     r_date = report_date or datetime.now().strftime("%Y-%m-%d")
     tables = artifacts["tables"]
     figures = artifacts["figures"]
@@ -835,8 +836,10 @@ conda run -n bioinfo python src/safety_immunology.py --disease MCL --h5ad <mcl_t
 conda run -n bioinfo python src/generate_report.py --mode integrated
 ```"""
 
-    report = f"""# GenoQC — Integrated Multi-Phase CAR-T Target Research Report
+    report = f"""# CARTAtlas — Integrated Multi-Phase CAR-T Target Research Report
 
+**Project:** CARTAtlas  
+**Repository:** https://github.com/DarkGlass97/CARTAtlas  
 **Organism:** *Homo sapiens* (NCBI Taxonomy ID: `9606`)  
 **Approved Disease Scope:** `LBCL`, `MCL`, `R/R B-ALL`  
 **Research Mode:** 100% Dry-Lab Computational Research  
@@ -975,7 +978,7 @@ def generate_integrated_research_report(
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     """Parse CLI arguments supporting both legacy sequence QC and integrated multi-phase reporting."""
     parser = argparse.ArgumentParser(
-        description="Generate GenoQC scientific reports (sequence_qc or integrated multi-phase)."
+        description="Generate CARTAtlas scientific reports (sequence_qc or integrated multi-phase)."
     )
     parser.add_argument(
         "--mode",

@@ -1,4 +1,4 @@
-"""Programmatic NCBI RefSeq (MANE Select / curated NM_/NP_) acquisition for GenoQC."""
+"""Programmatic NCBI RefSeq (MANE Select / curated NM_/NP_) acquisition for CARTAtlas."""
 
 import argparse
 import os

@@ -1,5 +1,7 @@
-# GenoQC — Integrated Multi-Phase CAR-T Target Research Report
+# CARTAtlas — Integrated Multi-Phase CAR-T Target Research Report
 
+**Project:** CARTAtlas  
+**Repository:** https://github.com/DarkGlass97/CARTAtlas  
 **Organism:** *Homo sapiens* (NCBI Taxonomy ID: `9606`)  
 **Approved Disease Scope:** `LBCL`, `MCL`, `R/R B-ALL`  
 **Research Mode:** 100% Dry-Lab Computational Research  
@@ -7,7 +9,7 @@
 
 > **Mandatory Scientific & Governance Disclaimers:**
 > 1. RNA expression does not prove surface protein density or CAR recognition.
-> 2. GenoQC is strictly for dry-lab research and educational use only and is not a clinical decision-support system.
+> 2. CARTAtlas is strictly for dry-lab research and educational use only and is not a clinical decision-support system.
 
 ---
 

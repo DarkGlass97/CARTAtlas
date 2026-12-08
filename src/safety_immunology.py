@@ -1,4 +1,4 @@
-"""Normal-tissue on-target/off-tumor safety profiler and TME/CAR-T context module for GenoQC."""
+"""Normal-tissue on-target/off-tumor safety profiler and TME/CAR-T context module for CARTAtlas."""
 
 import argparse
 from pathlib import Path

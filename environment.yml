@@ -1,4 +1,5 @@
-name: genoqc
+# CARTAtlas Conda environment specification (also compatible with an existing `bioinfo` environment)
+name: cartatlas
 channels:
   - conda-forge
 dependencies:

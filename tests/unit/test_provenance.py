@@ -86,6 +86,8 @@ class TestDatasetManifestAndProvenance(unittest.TestCase):
 
             self.assertTrue(json_out.exists())
             loaded_json = json.loads(json_out.read_text(encoding="utf-8"))
+            self.assertEqual(loaded_json["pipeline_name"], "CARTAtlas")
+            self.assertEqual(loaded_json["repository_url"], "https://github.com/DarkGlass97/CARTAtlas")
             self.assertEqual(loaded_json["analysis_name"], "phase1_dry_run")
             self.assertEqual(loaded_json["tax_id"], 9606)
             self.assertIn(EVIDENCE_GAP_DISCLAIMER, loaded_json["evidence_gap_disclaimers"])
@@ -106,6 +108,8 @@ class TestDatasetManifestAndProvenance(unittest.TestCase):
             with csv_out.open("r", encoding="utf-8", newline="") as handle:
                 rows = list(csv.DictReader(handle))
             self.assertEqual(len(rows), 1)
+            self.assertEqual(rows[0]["pipeline_name"], "CARTAtlas")
+            self.assertEqual(rows[0]["repository_url"], "https://github.com/DarkGlass97/CARTAtlas")
             self.assertEqual(rows[0]["analysis_name"], "phase1_dry_run_csv")
             disclaimers = json.loads(rows[0]["evidence_gap_disclaimers_json"])
             self.assertIn(EVIDENCE_GAP_DISCLAIMER, disclaimers)

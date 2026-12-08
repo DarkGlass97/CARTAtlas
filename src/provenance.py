@@ -1,4 +1,4 @@
-"""Dataset manifest validation and reproducible provenance logging for GenoQC."""
+"""Dataset manifest validation and reproducible provenance logging for CARTAtlas."""
 
 import csv
 from datetime import datetime, timezone
@@ -23,6 +23,9 @@ from src.panels import (  # noqa: E402
     validate_organism_scope,
 )
 
+
+PIPELINE_NAME = "CARTAtlas"
+REPOSITORY_URL = "https://github.com/DarkGlass97/CARTAtlas"
 
 REQUIRED_MANIFEST_FIELDS = (
     "accession_id",
@@ -260,6 +263,8 @@ def record_analysis_provenance(
             merged_disclaimers.append(item)
 
     record: dict[str, Any] = {
+        "pipeline_name": PIPELINE_NAME,
+        "repository_url": REPOSITORY_URL,
         "analysis_name": analysis_name.strip(),
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
         "organism": EXPECTED_ORGANISM,
@@ -281,6 +286,8 @@ def record_analysis_provenance(
             handle.write("\n")
     else:
         flat_row = {
+            "pipeline_name": record["pipeline_name"],
+            "repository_url": record["repository_url"],
             "analysis_name": record["analysis_name"],
             "timestamp_utc": record["timestamp_utc"],
             "organism": record["organism"],

@@ -143,7 +143,7 @@ class TestIntegratedScientificReporting(unittest.TestCase):
 
         validate_report_inputs(df_meta, df_metrics, df_summary)
         content = build_report_content(df_meta, df_metrics, df_summary)
-        self.assertIn("# GenoQC — Gene and Transcript Sequence Quality Control Report", content)
+        self.assertIn("# CARTAtlas — Gene and Transcript Sequence Quality Control Report", content)
         self.assertIn("01_sequence_length_comparison.png", content)
         self.assertIn("NP_001761.3", content)
 

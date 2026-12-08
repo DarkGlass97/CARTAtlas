@@ -1,4 +1,4 @@
-"""Non-composite, 10-dimension CAR-T surface target evaluation framework for GenoQC."""
+"""Non-composite, 10-dimension CAR-T surface target evaluation framework for CARTAtlas."""
 
 import argparse
 import json
@@ -226,7 +226,7 @@ _DISEASE_SUBTYPE_RELEVANCE: dict[tuple[str, str], str] = {
     ("CD38", "LBCL"): "Elevated in plasmablastic/ABC-like or high-grade proliferative LBCL states.",
     ("CD38", "MCL"): "Moderately expressed in subset MCL.",
     ("CD38", "R/R B-ALL"): "Frequently expressed across Pro-B/Pre-B ALL and retained in some lineage-plasticity states.",
-    ("CD24", "R/R B-ALL"): "Restricted in GenoQC to R/R B-ALL evaluation (early Pro-B/Pre-B surface marker; broad granulocyte/epithelial safety flag).",
+    ("CD24", "R/R B-ALL"): "Restricted in CARTAtlas to R/R B-ALL evaluation (early Pro-B/Pre-B surface marker; broad granulocyte/epithelial safety flag).",
 }
 
 

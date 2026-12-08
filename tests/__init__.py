@@ -1,1 +1,1 @@
-"""Offline deterministic unit test suite for GenoQC."""
+"""Offline deterministic unit test suite for CARTAtlas."""

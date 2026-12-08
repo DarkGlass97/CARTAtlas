@@ -1,4 +1,4 @@
-"""Donor-aware single-cell target co-expression and combination analysis for GenoQC."""
+"""Donor-aware single-cell target co-expression and combination analysis for CARTAtlas."""
 
 import argparse
 import json

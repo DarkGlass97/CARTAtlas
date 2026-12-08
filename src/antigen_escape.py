@@ -1,4 +1,4 @@
-"""Antigen escape, isoform ORF integrity, relapse shifts, and AlphaMissense/AlphaGenome AVI analyzer for GenoQC."""
+"""Antigen escape, isoform ORF integrity, relapse shifts, and AlphaMissense/AlphaGenome AVI analyzer for CARTAtlas."""
 
 import argparse
 import os

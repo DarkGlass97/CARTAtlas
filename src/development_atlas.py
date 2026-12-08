@@ -1,4 +1,4 @@
-"""Branched 12-stage normal human B-cell developmental reference profiler for GenoQC."""
+"""Branched 12-stage normal human B-cell developmental reference profiler for CARTAtlas."""
 
 import argparse
 from pathlib import Path

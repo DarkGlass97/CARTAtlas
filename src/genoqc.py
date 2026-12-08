@@ -1,4 +1,4 @@
-"""Nucleotide composition, UTR boundary, and CDS ORF integrity QC engine for GenoQC."""
+"""Nucleotide composition, UTR boundary, and CDS ORF integrity QC engine for CARTAtlas."""
 
 import argparse
 from collections import Counter
@@ -231,7 +231,7 @@ def validate_pipeline_dataset(
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Run GenoQC sequence quality control across primary (3) or all_surface (11) human RefSeq targets."
+        description="Run CARTAtlas sequence quality control (src/genoqc.py) across primary (3) or all_surface (11) human RefSeq targets."
     )
     parser.add_argument(
         "--panel",
@@ -300,7 +300,7 @@ def main(argv: list[str] | None = None):
     df_summary = compute_summary_statistics(df_qc)
     df_summary.to_csv(summary_output_path, index=False)
 
-    print("=== GenoQC Sequence Quality Control Results ===")
+    print("=== CARTAtlas Sequence Quality Control Results ===")
     print(
         df_qc[
             [

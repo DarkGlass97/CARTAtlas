@@ -1,4 +1,4 @@
-"""Modular disease biology analyzers for LBCL, MCL, and R/R B-ALL in GenoQC."""
+"""Modular disease biology analyzers for LBCL, MCL, and R/R B-ALL in CARTAtlas."""
 
 import argparse
 from pathlib import Path

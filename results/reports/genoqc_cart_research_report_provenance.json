@@ -1,6 +1,8 @@
 {
+  "pipeline_name": "CARTAtlas",
+  "repository_url": "https://github.com/DarkGlass97/CARTAtlas",
   "analysis_name": "integrated_multi_phase_scientific_report",
-  "timestamp_utc": "2026-12-08T13:42:07.268287+00:00",
+  "timestamp_utc": "2026-12-08T17:09:19.791981+00:00",
   "organism": "Homo sapiens",
   "tax_id": 9606,
   "research_mode": "100% dry-lab computational research",
@@ -105,7 +107,7 @@
   "datasets": [],
   "evidence_gap_disclaimers": [
     "RNA expression does not prove surface protein density or CAR recognition",
-    "GenoQC is strictly for dry-lab research and educational use only and is not a clinical decision-support system."
+    "CARTAtlas is strictly for dry-lab research and educational use only and is not a clinical decision-support system."
   ],
   "extra_metadata": {
     "report_markdown": "results/reports/genoqc_cart_research_report.md"
