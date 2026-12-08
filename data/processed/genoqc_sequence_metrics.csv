@@ -1,7 +1,7 @@
-accession_version,target_antigen,gene_symbol,ncbi_gene_id,organism,transcript_status,sequence_type,sequence_length_bp,A_count,T_count,G_count,C_count,U_count,N_count,other_ambiguous_count,invalid_char_count,invalid_chars_found,GC_percentage,N_percentage,valid_nucleotide_percentage,cds_multiple_of_3,cds_starts_with_atg
-NM_001770.6,CD19,CD19,930,Homo sapiens,MANE Select,mRNA,1918,396,380,569,573,0,0,0,0,None,59.54,0.0,100.0,,
-NM_152866.3,CD20,MS4A1,931,Homo sapiens,MANE Select,mRNA,3556,1142,1070,624,720,0,0,0,0,None,37.8,0.0,100.0,,
-NM_001771.4,CD22,CD22,933,Homo sapiens,MANE Select,mRNA,3274,809,660,861,944,0,0,0,0,None,55.13,0.0,100.0,,
-NM_001770.6_CDS,CD19,CD19,930,Homo sapiens,MANE Select,CDS,1671,340,312,509,510,0,0,0,0,None,60.98,0.0,100.0,True,True
-NM_152866.3_CDS,CD20,MS4A1,931,Homo sapiens,MANE Select,CDS,894,286,232,179,197,0,0,0,0,None,42.06,0.0,100.0,True,True
-NM_001771.4_CDS,CD22,CD22,933,Homo sapiens,MANE Select,CDS,2544,640,517,690,697,0,0,0,0,None,54.52,0.0,100.0,True,True
+accession_version,target_antigen,gene_symbol,ncbi_gene_id,organism,transcript_status,protein_accession_version,protein_comparison_status,utr5_length_bp,utr3_length_bp,utr_status,sequence_type,sequence_length_bp,A_count,T_count,G_count,C_count,U_count,N_count,other_ambiguous_count,total_ambiguous_count,invalid_char_count,invalid_chars_found,GC_percentage,AT_percentage,N_percentage,iupac_ambiguous_percentage,total_ambiguous_percentage,valid_nucleotide_percentage,cds_starts_with_atg,cds_multiple_of_3,cds_has_terminal_stop,cds_has_internal_stop,cds_valid_orf,translated_protein_length_aa
+NM_001770.6,CD19,CD19,930,Homo sapiens,MANE Select,NP_001761.3,EXACT_MATCH,30.0,217.0,EXACT_ANNOTATED,mRNA,1918,396,380,569,573,0,0,0,0,0,None,59.54,40.46,0.0,0.0,0.0,100.0,,,,,,
+NM_152866.3,CD20,MS4A1,931,Homo sapiens,MANE Select,NP_690605.1,EXACT_MATCH,378.0,2284.0,EXACT_ANNOTATED,mRNA,3556,1142,1070,624,720,0,0,0,0,0,None,37.8,62.2,0.0,0.0,0.0,100.0,,,,,,
+NM_001771.4,CD22,CD22,933,Homo sapiens,MANE Select,NP_001762.2,EXACT_MATCH,66.0,664.0,EXACT_ANNOTATED,mRNA,3274,809,660,861,944,0,0,0,0,0,None,55.13,44.87,0.0,0.0,0.0,100.0,,,,,,
+NM_001770.6_CDS,CD19,CD19,930,Homo sapiens,MANE Select,NP_001761.3,EXACT_MATCH,,,NOT_APPLICABLE,CDS,1671,340,312,509,510,0,0,0,0,0,None,60.98,39.02,0.0,0.0,0.0,100.0,True,True,True,False,True,556.0
+NM_152866.3_CDS,CD20,MS4A1,931,Homo sapiens,MANE Select,NP_690605.1,EXACT_MATCH,,,NOT_APPLICABLE,CDS,894,286,232,179,197,0,0,0,0,0,None,42.06,57.94,0.0,0.0,0.0,100.0,True,True,True,False,True,297.0
+NM_001771.4_CDS,CD22,CD22,933,Homo sapiens,MANE Select,NP_001762.2,EXACT_MATCH,,,NOT_APPLICABLE,CDS,2544,640,517,690,697,0,0,0,0,0,None,54.52,45.48,0.0,0.0,0.0,100.0,True,True,True,False,True,847.0

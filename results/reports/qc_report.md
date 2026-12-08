@@ -1,87 +1,80 @@
 # GenoQC — Gene and Transcript Sequence Quality Control Report
 
-**Project ID:** GenoQC  
+**Project:** GenoQC  
 **Organism:** *Homo sapiens* (NCBI Taxonomy ID: 9606)  
-**Target Scope:** CD19, CD20 (`MS4A1`), CD22  
-**Report Generated:** 2026-12-07  
+**Target Scope:** CD19 (`CD19`), CD20 (`MS4A1`), CD22 (`CD22`)  
+**Data Retrieved:** 2026-12-08  
+**Report Generated:** 2026-12-08  
 
 ---
 
 ## 1. Project Overview
-**GenoQC** is a modular Python bioinformatics pipeline developed to acquire, validate, and evaluate nucleotide sequence quality metrics for primary Chimeric Antigen Receptor T-cell (CAR-T) therapy targets in *Homo sapiens*. Rather than evaluating whole-genome assembly contigs, this tool performs targeted, reproducible quality control on curated human mRNA and Coding Sequence (CDS) reference records.
+**GenoQC** is a modular Python bioinformatics pipeline developed to acquire, validate, and evaluate nucleotide sequence composition and open reading frame (ORF) integrity for three *Homo sapiens* Chimeric Antigen Receptor T-cell (CAR-T) therapy targets (`CD19`, `MS4A1`/CD20, and `CD22`). This analysis evaluates **curated NCBI RefSeq reference sequences**, not patient-derived or experimentally sequenced samples.
 
 ## 2. CAR-T Biological Background
-CAR-T cell therapy relies on engineering patient T-cells to recognize specific cell-surface antigens expressed on malignant B-lymphocytes:
-* **CD19 (`CD19`):** A Type I transmembrane glycoprotein expressed from early pro-B cells through mature B cells. It functions as a B-cell receptor (BCR) co-receptor lowering the activation threshold. Despite high initial remission rates, alternative splicing and epitope loss can drive CD19-negative relapse (*antigen escape*).
-* **CD20 (`MS4A1`):** A multi-pass (four-transmembrane) surface protein involved in B-cell activation and intracellular calcium ($Ca^{2+}$) regulation. Its official human gene symbol is **`MS4A1`**. It serves as a primary alternative or dual-targeting antigen in CD19-relapsed B-cell malignancies.
-* **CD22 (`CD22`):** A sialic acid-binding immunoglobulin-like lectin (Siglec) expressed on mature B cells that negatively regulates BCR signaling. Its large extracellular domain provides distinct epitope positioning for monospecific and bispecific (CD19/CD22) CAR-T constructs.
+CAR-T cell immunotherapy engineers patient T-lymphocytes to recognize specific cell-surface antigens expressed on B-cell malignancies:
+* **CD19 (`CD19`, Gene ID: 930):** A single-pass Type I transmembrane glycoprotein expressed across the B-cell lineage, functioning as a B-cell receptor (BCR) co-receptor.
+* **CD20 (`MS4A1`, Gene ID: 931):** A four-pass transmembrane surface protein involved in B-cell activation and calcium signaling; its official HGNC human gene symbol is **`MS4A1`**.
+* **CD22 (`CD22`, Gene ID: 933):** A single-pass Type I transmembrane sialic acid-binding immunoglobulin-like lectin (Siglec) that regulates BCR signaling.
 
-## 3. Research Objective
-1. Programmatically retrieve curated RefSeq (`NM_`) canonical (**MANE Select**) transcript records for human `CD19`, `MS4A1`, and `CD22` from NCBI.
-2. Separate full-length mRNA transcripts (containing 5' and 3' UTRs) from protein-coding sequences (CDS).
-3. Compute exact nucleotide composition, valid base percentage, ambiguous base (`N` and IUPAC) ratios, and unambiguous GC content (`GC%`).
-4. Compare sequence architecture across the three CAR-T targets and establish a validated data foundation for downstream alignment and structural studies.
+## 3. Target Gene Information & Data Sources
+All reference sequences were retrieved from the **National Center for Biotechnology Information (NCBI) RefSeq** database (`nuccore`, GenBank format) via Entrez E-utilities on **2026-12-08**. Each record was verified against *Homo sapiens* (TaxID: `9606`), its expected NCBI Gene ID, and **MANE Select** annotation.
 
-## 4. Target Gene Information
-| Target Antigen | Official Human Gene Symbol | NCBI Gene ID | Organism | Taxonomy ID | Membrane Topology |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| CD19 | `CD19` | 930 | *Homo sapiens* | 9606 | Single-pass Type I transmembrane |
-| CD20 | `MS4A1` | 931 | *Homo sapiens* | 9606 | Four-pass (tetraspanin-like) transmembrane |
-| CD22 | `CD22` | 933 | *Homo sapiens* | 9606 | Single-pass Type I transmembrane (Siglec) |
+| target_antigen | gene_symbol | ncbi_gene_id | accession_version | sequence_type | transcript_status | protein_accession_version | protein_comparison_status | total_refseq_nm_records | download_date |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| CD19 | CD19 | 930 | NM_001770.6 | mRNA | MANE Select | NP_001761.3 | EXACT_MATCH | 3 | 2026-12-08 |
+| CD19 | CD19 | 930 | NM_001770.6_CDS | CDS | MANE Select | NP_001761.3 | EXACT_MATCH | 3 | 2026-12-08 |
+| CD20 | MS4A1 | 931 | NM_152866.3 | mRNA | MANE Select | NP_690605.1 | EXACT_MATCH | 3 | 2026-12-08 |
+| CD20 | MS4A1 | 931 | NM_152866.3_CDS | CDS | MANE Select | NP_690605.1 | EXACT_MATCH | 3 | 2026-12-08 |
+| CD22 | CD22 | 933 | NM_001771.4 | mRNA | MANE Select | NP_001762.2 | EXACT_MATCH | 5 | 2026-12-08 |
+| CD22 | CD22 | 933 | NM_001771.4_CDS | CDS | MANE Select | NP_001762.2 | EXACT_MATCH | 5 | 2026-12-08 |
 
-## 5. Data Sources
-All biological sequence data were retrieved directly from the **National Center for Biotechnology Information (NCBI) RefSeq** database (`nuccore` / GenBank format) using the NCBI Entrez Programming Utilities (E-utilities API).
+## 4. Acquisition, Biological Validation, and QC Methodology
+* **Strict Transcript Selection:** Predicted models (`XM_`) were excluded. For each target, GenBank annotations were checked for TaxID `9606` and the expected NCBI Gene ID (`930`, `931`, `933`). Exactly one **MANE Select** transcript was required per target; missing or multiple MANE Select candidates cause immediate pipeline failure without silent fallback.
+* **CDS & Protein Validation:** Coding sequences were extracted using Biopython `feature.extract(record.seq)` from annotated GenBank `CDS` features. Each CDS was computationally validated for: (1) `ATG` start codon, (2) length divisible by 3, (3) valid terminal stop codon (`TAA`, `TAG`, or `TGA`), (4) absence of internal in-frame stop codons, and (5) exact amino acid identity between Standard Genetic Code (`table=1`) translation and the annotated RefSeq protein (`NP_`) sequence.
+* **UTR Boundary Extraction:** 5' UTR and 3' UTR lengths were derived from exact forward-strand GenBank CDS coordinates (`loc.start`, `loc.end`) when orientation and contiguity were unambiguous.
+* **Nucleotide QC Formulas (without DNA/RNA interconversion):**
+  * $\text{GC\%} = \frac{G + C}{A + T + G + C} \times 100$ *(excludes `N` and IUPAC ambiguous symbols from denominator)*
+  * $\text{AT\%} = \frac{A + T}{A + T + G + C} \times 100$
+  * $\text{N\%} = \frac{N}{\text{Total Length}} \times 100$ *(`N` bases only)*
+  * $\text{IUPAC Ambiguous\%} = \frac{\text{Other IUPAC Ambiguous Bases}}{\text{Total Length}} \times 100$
+  * $\text{Total Ambiguous\%} = \frac{N + \text{Other IUPAC Ambiguous Bases}}{\text{Total Length}} \times 100$
+  * $\text{Valid Nucleotide\%} = \frac{A + T + G + C}{\text{Total Length}} \times 100$ *(reference sequence completeness, distinct from experimental sequencing base-call quality)*
 
-| target_antigen | gene_symbol | ncbi_gene_id | accession_version | sequence_type | transcript_status | total_curated_nm_isoforms | download_date |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| CD19 | CD19 | 930 | NM_001770.6 | mRNA | MANE Select | 3 | 2026-12-07 |
-| CD19 | CD19 | 930 | NM_001770.6_CDS | CDS | MANE Select | 3 | 2026-12-07 |
-| CD20 | MS4A1 | 931 | NM_152866.3 | mRNA | MANE Select | 3 | 2026-12-07 |
-| CD20 | MS4A1 | 931 | NM_152866.3_CDS | CDS | MANE Select | 3 | 2026-12-07 |
-| CD22 | CD22 | 933 | NM_001771.4 | mRNA | MANE Select | 5 | 2026-12-07 |
-| CD22 | CD22 | 933 | NM_001771.4_CDS | CDS | MANE Select | 5 | 2026-12-07 |
+## 5. Statistical & Validation Results
 
-## 6. Data Acquisition Methodology
-* **Query Strategy:** Targeted Entrez queries restricted to official human gene symbols, organism `"Homo sapiens"`, mRNA biomolecules (`biomol_mrna[PROP]`), and curated RefSeq records (`srcdb_refseq[PROP]`).
-* **Transcript Selection:** Predicted models (`XM_`) were excluded. Among curated `NM_` records, **MANE Select** reference transcripts were programmatically prioritized to ensure clinical and biological standardization.
-* **CDS Extraction:** Coding sequences were parsed directly from annotated `CDS` feature coordinates within each GenBank record using Biopython (`feature.extract(record.seq)`), preserving exact exon boundaries without UTR contamination.
+### 5.1 Per-Sequence Nucleotide Composition & QC Metrics
+| target_antigen | gene_symbol | accession_version | sequence_type | sequence_length_bp | A_count | T_count | G_count | C_count | N_count | other_ambiguous_count | GC_percentage | AT_percentage | N_percentage | iupac_ambiguous_percentage | total_ambiguous_percentage | valid_nucleotide_percentage |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| CD19 | CD19 | NM_001770.6 | mRNA | 1918 | 396 | 380 | 569 | 573 | 0 | 0 | 59.54 | 40.46 | 0.0 | 0.0 | 0.0 | 100.0 |
+| CD20 | MS4A1 | NM_152866.3 | mRNA | 3556 | 1142 | 1070 | 624 | 720 | 0 | 0 | 37.8 | 62.2 | 0.0 | 0.0 | 0.0 | 100.0 |
+| CD22 | CD22 | NM_001771.4 | mRNA | 3274 | 809 | 660 | 861 | 944 | 0 | 0 | 55.13 | 44.87 | 0.0 | 0.0 | 0.0 | 100.0 |
+| CD19 | CD19 | NM_001770.6_CDS | CDS | 1671 | 340 | 312 | 509 | 510 | 0 | 0 | 60.98 | 39.02 | 0.0 | 0.0 | 0.0 | 100.0 |
+| CD20 | MS4A1 | NM_152866.3_CDS | CDS | 894 | 286 | 232 | 179 | 197 | 0 | 0 | 42.06 | 57.94 | 0.0 | 0.0 | 0.0 | 100.0 |
+| CD22 | CD22 | NM_001771.4_CDS | CDS | 2544 | 640 | 517 | 690 | 697 | 0 | 0 | 54.52 | 45.48 | 0.0 | 0.0 | 0.0 | 100.0 |
 
-## 7. Sequence Information
-Two distinct nucleotide sequence categories were analyzed separately for each target:
-* **mRNA (`NM_...`):** Processed mature transcript sequences including the 5' untranslated region (5' UTR), coding sequence (CDS), and 3' untranslated region (3' UTR).
-* **CDS (`NM_..._CDS`):** Strictly protein-coding nucleotide sequences starting at the initiation codon (`ATG`) and terminating at the stop codon, with lengths verified as exact multiples of 3 nucleotides.
-
-## 8. QC Methodology
-For every FASTA sequence, the following deterministic quality control formulas were applied without automatic DNA/RNA alphabet conversion:
-* **Unambiguous GC Percentage:**
-  $$\text{GC\%} = \frac{G + C}{A + T + G + C} \times 100$$
-  *(Ambiguous bases such as `N` or IUPAC degenerate symbols are excluded from the denominator.)*
-* **Ambiguous Base (`N`) Percentage:**
-  $$\text{N\%} = \frac{N}{\text{Total Sequence Length}} \times 100$$
-* **Valid Nucleotide Percentage:**
-  $$\text{Valid Nucleotide\%} = \frac{A + T + G + C}{\text{Total Sequence Length}} \times 100$$
-* **Secondary Assembly Metrics (`N50` / `L50`):** Computed strictly as secondary descriptive metrics per sequence group. Because `N50` and `L50` are designed to evaluate fragmentation in large *de novo* genome assemblies, they do not serve as direct quality indicators for small targeted transcript sets.
-
-## 9. Statistical Results
-
-### 9.1 Per-Sequence Quality Control Metrics
-| target_antigen | gene_symbol | accession_version | sequence_type | sequence_length_bp | A_count | T_count | G_count | C_count | N_count | GC_percentage | N_percentage | valid_nucleotide_percentage |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| CD19 | CD19 | NM_001770.6 | mRNA | 1918 | 396 | 380 | 569 | 573 | 0 | 59.54 | 0.0 | 100.0 |
-| CD20 | MS4A1 | NM_152866.3 | mRNA | 3556 | 1142 | 1070 | 624 | 720 | 0 | 37.8 | 0.0 | 100.0 |
-| CD22 | CD22 | NM_001771.4 | mRNA | 3274 | 809 | 660 | 861 | 944 | 0 | 55.13 | 0.0 | 100.0 |
-| CD19 | CD19 | NM_001770.6_CDS | CDS | 1671 | 340 | 312 | 509 | 510 | 0 | 60.98 | 0.0 | 100.0 |
-| CD20 | MS4A1 | NM_152866.3_CDS | CDS | 894 | 286 | 232 | 179 | 197 | 0 | 42.06 | 0.0 | 100.0 |
-| CD22 | CD22 | NM_001771.4_CDS | CDS | 2544 | 640 | 517 | 690 | 697 | 0 | 54.52 | 0.0 | 100.0 |
-
-### 9.2 Group-Level Summary Statistics (mRNA vs. CDS)
-| sequence_type | total_sequences | total_nucleotides_bp | min_length_bp | max_length_bp | mean_length_bp | median_length_bp | mean_GC_percentage | mean_N_percentage | mean_valid_nucleotide_percentage | secondary_N50_bp | secondary_L50_count |
+### 5.2 CDS ORF & RefSeq Protein Translation Validation
+| target_antigen | gene_symbol | accession_version | sequence_length_bp | cds_starts_with_atg | cds_multiple_of_3 | cds_has_terminal_stop | cds_has_internal_stop | cds_valid_orf | translated_protein_length_aa | protein_accession_version | protein_comparison_status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| mRNA | 3 | 8748 | 1918 | 3556 | 2916.0 | 3274.0 | 50.82 | 0.0 | 100.0 | 3274 | 2 |
-| CDS | 3 | 5109 | 894 | 2544 | 1703.0 | 1671.0 | 52.52 | 0.0 | 100.0 | 1671 | 2 |
+| CD19 | CD19 | NM_001770.6_CDS | 1671 | True | True | True | False | True | 556.0 | NP_001761.3 | EXACT_MATCH |
+| CD20 | MS4A1 | NM_152866.3_CDS | 894 | True | True | True | False | True | 297.0 | NP_690605.1 | EXACT_MATCH |
+| CD22 | CD22 | NM_001771.4_CDS | 2544 | True | True | True | False | True | 847.0 | NP_001762.2 | EXACT_MATCH |
 
-## 10. Visualization
-Publication-grade figures (300 DPI) were generated using Matplotlib (`src/visualize.py`). Because the dataset comprises $n = 3$ canonical targets per sequence type, grouped and stacked bar charts were selected instead of histograms to prevent misleading distribution binning.
+### 5.3 UTR Annotation Summary (mRNA)
+| target_antigen | gene_symbol | accession_version | sequence_length_bp | utr5_length_bp | utr3_length_bp | utr_status |
+| --- | --- | --- | --- | --- | --- | --- |
+| CD19 | CD19 | NM_001770.6 | 1918 | 30 | 217 | EXACT_ANNOTATED |
+| CD20 | MS4A1 | NM_152866.3 | 3556 | 378 | 2284 | EXACT_ANNOTATED |
+| CD22 | CD22 | NM_001771.4 | 3274 | 66 | 664 | EXACT_ANNOTATED |
+
+### 5.4 Group-Level Summary Statistics (mRNA vs. CDS)
+| sequence_type | total_sequences | total_nucleotides_bp | min_length_bp | max_length_bp | mean_length_bp | median_length_bp | mean_GC_percentage | mean_AT_percentage | mean_N_percentage | mean_valid_nucleotide_percentage | secondary_N50_bp | secondary_L50_count |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| mRNA | 3 | 8748 | 1918 | 3556 | 2916 | 3274 | 50.82 | 49.18 | 0.0 | 100.0 | 3274 | 2 |
+| CDS | 3 | 5109 | 894 | 2544 | 1703 | 1671 | 52.52 | 47.48 | 0.0 | 100.0 | 1671 | 2 |
+
+## 6. Visualization
+Publication-grade figures (300 DPI) were generated from validated metrics using `src/visualize.py`. Grouped and stacked bar charts are used because the dataset consists of $n = 3$ reference targets per sequence type.
 
 ### Figure 1: Sequence Length Comparison (mRNA vs. CDS)
 ![Sequence Length Comparison](../figures/01_sequence_length_comparison.png)
@@ -89,25 +82,23 @@ Publication-grade figures (300 DPI) were generated using Matplotlib (`src/visual
 ### Figure 2: GC Content (%) Comparison
 ![GC Percentage Comparison](../figures/02_gc_percentage_comparison.png)
 
-### Figure 3: Nucleotide Base Composition & Sequence Quality
+### Figure 3: Nucleotide Base Composition
 ![Nucleotide Composition QC](../figures/03_nucleotide_composition_qc.png)
 
-## 11. Biological Interpretation
-* **Sequence Quality & Completeness:** All six analyzed sequences (`CD19`, `MS4A1`, and `CD22` mRNA and CDS) exhibited **100.00% valid nucleotides (`A, T, G, C`)** and **0.00% ambiguous bases (`N` or IUPAC)**, confirming reference-grade sequence integrity. All three CDS records start with `ATG` and have lengths divisible by 3 (`1671 bp`, `894 bp`, and `2544 bp`, corresponding to `557`, `298`, and `848` codons including stop codons).
-* **UTR Architecture Divergence (`MS4A1` vs. `CD19`/`CD22`):** Although `MS4A1` (CD20) possesses the longest full-length mRNA (`3556 bp`), it has the shortest coding region (`894 bp`). Approximately **74.9% (`2662 bp`)** of the `MS4A1` transcript consists of non-coding untranslated regions (UTRs), suggesting extensive post-transcriptional regulatory capacity (such as mRNA stability and microRNA binding sites). Conversely, `CD19` (`1918 bp` mRNA vs. `1671 bp` CDS) has compact UTRs (`247 bp` combined).
-* **Extracellular Domain Size Reflected in CDS Length:** `CD22` requires the longest coding sequence (`2544 bp`) to encode its multi-domain Siglec extracellular structure, whereas the four-pass transmembrane `MS4A1` protein is encoded by a compact `894 bp` CDS.
-* **GC Content Stratification:** `CD19` (`59.54%` mRNA, `60.98%` CDS) and `CD22` (`55.13%` mRNA, `54.52%` CDS) are GC-rich, which can promote stable mRNA secondary structures. In contrast, `MS4A1` is markedly AT-rich (`37.80%` mRNA, `42.06%` CDS), consistent with hydrophobic transmembrane segment codon composition and AT-rich regulatory 3' UTR elements.
+## 7. Scientific Observations & Interpretation
+* **Reference Sequence Completeness vs. Experimental Quality:** All six RefSeq reference sequences (`CD19`, `MS4A1`, and `CD22` mRNA and CDS) contain **100.00% valid `A, T, G, C` nucleotides** and **0.00% ambiguous (`N` or IUPAC) bases**. This reflects reference sequence completeness in NCBI RefSeq rather than experimental sequencing quality (such as Phred scores or read coverage).
+* **Computational ORF & Protein Verification:** All three extracted CDS records pass computational ORF checks (`ATG` start, divisible by 3, valid terminal stop codon, zero internal stop codons) and match their annotated NCBI RefSeq `NP_` protein translations with 100% amino acid identity.
+* **mRNA vs. CDS Length Architecture:** `MS4A1` has the longest MANE Select mRNA (`3556 bp`) but the shortest CDS (`894 bp`), meaning `2662 bp` (74.9%) of the transcript lies in annotated 5' and 3' UTRs. By contrast, `CD19` (`1918 bp` mRNA, `1671 bp` CDS) has `247 bp` of combined UTR sequence, and `CD22` has the longest CDS (`2544 bp` out of `3274 bp` mRNA). The functional significance of UTR length differences (such as potential post-transcriptional regulation) cannot be inferred from sequence length alone and would require motif or experimental validation.
+* **GC Content Differences:** `CD19` (`59.54%` mRNA, `60.98%` CDS) and `CD22` (`55.13%` mRNA, `54.52%` CDS) exhibit higher GC content than `MS4A1` (`37.80%` mRNA, `42.06%` CDS). These compositional differences are observed across the reference transcripts; determining their biological drivers or effects requires dedicated sequence and functional analysis.
 
-## 12. Limitations
-1. **Canonical Isoform Restriction:** The current analysis evaluates only the single **MANE Select** reference transcript per gene. While total curated `NM_` isoform counts (`3` for `CD19`, `3` for `MS4A1`, `5` for `CD22`) were recorded in metadata, exon-skipping variants implicated in CAR-T antigen escape were not yet compared at the sequence level.
-2. **Nucleotide-Only Scope:** Nucleotide QC metrics (`GC%`, base counts) do not capture post-translational modifications (e.g., N-linked glycosylation on CD19 and CD22), protein folding, or surface epitope accessibility.
-3. **Sample Size Constraints:** Metrics such as `N50` and `L50` are reported purely for methodological completeness and have limited statistical meaning on a three-gene target panel.
+## 8. Limitations & Pipeline Status
+1. **Reference-Only Scope:** Results describe curated *Homo sapiens* NCBI RefSeq MANE Select records, not patient-derived sequencing reads or tumor transcriptomes.
+2. **Single Canonical Transcript per Gene:** Only the single **MANE Select** transcript per target is analyzed. Retrieved RefSeq `NM_` record counts (`3` for `CD19`, `3` for `MS4A1`, `5` for `CD22`) reflect database entries returned by Entrez and do not by themselves establish alternative protein coding or clinical antigen escape.
+3. **Computational vs. Experimental Validation:** All checks in this pipeline are computational. Protein expression, folding, glycosylation, and CAR-T epitope accessibility require experimental assays.
+4. **Secondary Metrics (`N50` / `L50`):** Included only as secondary summary descriptors; they do not measure transcript quality in a three-gene reference panel.
+5. **Pipeline Status:** Fail-fast validation is enforced at retrieval, QC calculation, plotting, and report generation stages. Run `python -m unittest discover -s tests -v` to verify unit tests locally.
 
-## 13. Conclusion
-The `GenoQC` pipeline successfully acquired, verified, and benchmarked canonical human reference sequences for **CD19**, **CD20 (`MS4A1`)**, and **CD22**. The results highlight major structural contrasts in transcript UTR proportion and GC composition across these three CAR-T targets, establishing a clean, traceable dataset for subsequent isoform alignment and protein-level epitope analyses.
-
-## 14. References
-1. **NCBI Gene & RefSeq Database:** National Center for Biotechnology Information (NCBI). *Homo sapiens* `CD19` (Gene ID: 930, `NM_001770.6`), `MS4A1` (Gene ID: 931, `NM_152866.3`), and `CD22` (Gene ID: 933, `NM_001771.4`). https://www.ncbi.nlm.nih.gov/
+## 9. References
+1. **NCBI Gene & RefSeq:** National Center for Biotechnology Information (NCBI). *Homo sapiens* `CD19` (Gene ID: 930), `MS4A1` (Gene ID: 931), and `CD22` (Gene ID: 933). https://www.ncbi.nlm.nih.gov/
 2. **MANE Collaboration:** Morales, J. et al. (2022). A joint NCBI and EMBL-EBI transcript set for clinical genomics and reporting. *Nature*, 604(7905), 310–315.
 3. **Biopython:** Cock, P. J. A. et al. (2009). Biopython: freely available Python tools for computational molecular biology and bioinformatics. *Bioinformatics*, 25(11), 1422–1423.
-4. **CAR-T Target Biology:** Majzner, R. G., & Mackall, C. L. (2018). Tumor antigen escape from CAR T-cell therapy. *Cancer Discovery*, 8(10), 1219–1226.

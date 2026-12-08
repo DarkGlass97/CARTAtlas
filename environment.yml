@@ -1,31 +1,11 @@
-name: bioinfo
+name: genoqc
 channels:
-  - bioconda
   - conda-forge
 dependencies:
   - python=3.11
-  - samtools
-  - bcftools
-  - bwa
-  - minimap2
-  - bedtools
-  - seqkit
-  - fastp
-  - fastqc
-  - multiqc
-  - sra-tools
-  - pysam
-  - biopython
-  - pandas
-  - numpy
-  - scipy
-  - matplotlib
-  - seaborn
-  - jupyterlab
-  - ipykernel
-  - scanpy
-  - pydeseq2
-  - snakemake
-  - nextflow
+  - biopython=1.88
+  - pandas=2.3.3
+  - numpy=2.4.6
+  - matplotlib=3.11.2
+  - python-dotenv
   - pip
-prefix: /opt/homebrew/Caskroom/miniforge/base/envs/bioinfo

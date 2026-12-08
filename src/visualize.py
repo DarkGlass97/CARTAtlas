@@ -6,6 +6,7 @@ import matplotlib.pyplot as plt
 
 PROCESSED_METRICS_PATH = Path("data/processed/genoqc_sequence_metrics.csv")
 FIGURES_DIR = Path("results/figures")
+EXPECTED_ANTIGENS = ["CD19", "CD20", "CD22"]
 
 
 def set_publication_style():
@@ -25,20 +26,34 @@ def set_publication_style():
     })
 
 
+def validate_metrics_dataframe(df: pd.DataFrame) -> None:
+    """Ensure all 3 targets and both sequence types are complete and valid before plotting."""
+    for seq_type in ("mRNA", "CDS"):
+        sub = df[df["sequence_type"] == seq_type]
+        present = set(sub["target_antigen"].dropna().tolist())
+        missing = sorted(set(EXPECTED_ANTIGENS) - present)
+        if missing:
+            raise ValueError(
+                f"Cannot generate figures: missing {seq_type} metrics for {', '.join(missing)}."
+            )
+    cds_rows = df[df["sequence_type"] == "CDS"]
+    if not cds_rows["cds_valid_orf"].astype("boolean").fillna(False).all():
+        raise ValueError("Cannot generate figures: one or more CDS records failed ORF validation.")
+
+
 def prepare_paired_data(df: pd.DataFrame) -> tuple[list[str], pd.DataFrame, pd.DataFrame]:
     """Align mRNA and CDS records in a fixed target order (CD19, CD20/MS4A1, CD22)."""
-    target_order = ["CD19", "CD20", "CD22"]
     labels = ["CD19\n(CD19)", "CD20\n(MS4A1)", "CD22\n(CD22)"]
 
     mrna_df = (
         df[df["sequence_type"] == "mRNA"]
         .set_index("target_antigen")
-        .reindex(target_order)
+        .reindex(EXPECTED_ANTIGENS)
     )
     cds_df = (
         df[df["sequence_type"] == "CDS"]
         .set_index("target_antigen")
-        .reindex(target_order)
+        .reindex(EXPECTED_ANTIGENS)
     )
     return labels, mrna_df, cds_df
 
@@ -53,7 +68,7 @@ def plot_length_comparison(labels: list[str], mrna_df: pd.DataFrame, cds_df: pd.
         x - width / 2,
         mrna_df["sequence_length_bp"],
         width,
-        label="mRNA (Full Transcript)",
+        label="mRNA (MANE Select Transcript)",
         color="#2B5C8F",
         edgecolor="black",
         linewidth=0.7,
@@ -112,7 +127,6 @@ def plot_gc_comparison(labels: list[str], mrna_df: pd.DataFrame, cds_df: pd.Data
         linewidth=0.7,
     )
 
-    # 50% GC reference line
     ax.axhline(50.0, color="#6C757D", linestyle=":", linewidth=1.2, label="50% GC Reference")
 
     ax.set_title("GC Content (%) Comparison Across Human CAR-T Targets", pad=14)
@@ -135,8 +149,7 @@ def plot_gc_comparison(labels: list[str], mrna_df: pd.DataFrame, cds_df: pd.Data
 
 
 def plot_nucleotide_composition(df: pd.DataFrame):
-    """Figure 3: Stacked bar chart showing A, T, G, C, and N percentage composition for all sequences."""
-    # Establish fixed display order
+    """Figure 3: Stacked bar chart showing A, T, G, C, and ambiguous base percentages."""
     order_map = {"CD19": 0, "CD20": 1, "CD22": 2}
     type_map = {"mRNA": 0, "CDS": 1}
     df_sorted = df.copy()
@@ -154,7 +167,7 @@ def plot_nucleotide_composition(df: pd.DataFrame):
     t_pct = df_sorted["T_count"] / total * 100
     g_pct = df_sorted["G_count"] / total * 100
     c_pct = df_sorted["C_count"] / total * 100
-    n_pct = df_sorted["N_percentage"]
+    ambig_pct = df_sorted["total_ambiguous_percentage"]
 
     fig, ax = plt.subplots(figsize=(10.5, 5.8))
     x = np.arange(len(x_labels))
@@ -164,9 +177,16 @@ def plot_nucleotide_composition(df: pd.DataFrame):
     ax.bar(x, t_pct, width, bottom=a_pct, label="T (%)", color="#DD8452", edgecolor="white")
     ax.bar(x, g_pct, width, bottom=a_pct + t_pct, label="G (%)", color="#55A868", edgecolor="white")
     ax.bar(x, c_pct, width, bottom=a_pct + t_pct + g_pct, label="C (%)", color="#C44E52", edgecolor="white")
-    ax.bar(x, n_pct, width, bottom=a_pct + t_pct + g_pct + c_pct, label="N / Ambiguous (%)", color="#333333")
+    ax.bar(
+        x,
+        ambig_pct,
+        width,
+        bottom=a_pct + t_pct + g_pct + c_pct,
+        label="N / Ambiguous (%)",
+        color="#333333",
+    )
 
-    ax.set_title("Nucleotide Base Composition & Sequence Quality (Valid Bases vs. N%)", pad=14)
+    ax.set_title("Nucleotide Base Composition Across Reference Sequences (A, T, G, C, Ambiguous)", pad=14)
     ax.set_ylabel("Nucleotide Composition (%)")
     ax.set_xlabel("Target Sequence & Type")
     ax.set_xticks(x)
@@ -184,10 +204,12 @@ def main():
     if not PROCESSED_METRICS_PATH.exists():
         raise FileNotFoundError(f"Metrics file not found: {PROCESSED_METRICS_PATH}")
 
+    df = pd.read_csv(PROCESSED_METRICS_PATH)
+    validate_metrics_dataframe(df)
+
     FIGURES_DIR.mkdir(parents=True, exist_ok=True)
     set_publication_style()
 
-    df = pd.read_csv(PROCESSED_METRICS_PATH)
     labels, mrna_df, cds_df = prepare_paired_data(df)
 
     print("=== Generating GenoQC Scientific Figures (300 DPI) ===")

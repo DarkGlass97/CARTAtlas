@@ -1,3 +1,3 @@
-sequence_type,total_sequences,total_nucleotides_bp,min_length_bp,max_length_bp,mean_length_bp,median_length_bp,mean_GC_percentage,mean_N_percentage,mean_valid_nucleotide_percentage,secondary_N50_bp,secondary_L50_count
-mRNA,3,8748,1918,3556,2916.0,3274.0,50.82,0.0,100.0,3274,2
-CDS,3,5109,894,2544,1703.0,1671.0,52.52,0.0,100.0,1671,2
+sequence_type,total_sequences,total_nucleotides_bp,min_length_bp,max_length_bp,mean_length_bp,median_length_bp,mean_GC_percentage,mean_AT_percentage,mean_N_percentage,mean_valid_nucleotide_percentage,secondary_N50_bp,secondary_L50_count
+mRNA,3,8748,1918,3556,2916.0,3274.0,50.82,49.18,0.0,100.0,3274,2
+CDS,3,5109,894,2544,1703.0,1671.0,52.52,47.48,0.0,100.0,1671,2
