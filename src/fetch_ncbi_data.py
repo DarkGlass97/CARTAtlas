@@ -140,6 +140,12 @@ def search_refseq_transcripts(
         search_results = Entrez.read(handle)
         handle.close()
 
+        if not isinstance(search_results, dict):
+            raise RuntimeError(
+                f"Unexpected NCBI esearch response format for {gene_symbol}: "
+                f"{type(search_results).__name__}."
+            )
+
         if total_count is None:
             total_count = int(search_results.get("Count", 0))
 
@@ -274,7 +280,7 @@ def validate_cds_and_protein(
 
     # Translate full CDS including terminal stop codon using Standard Genetic Code (table=1)
     try:
-        full_translation = str(Seq(seq_str).translate(table=1, to_stop=False))
+        full_translation = str(Seq(seq_str).translate(table="Standard", to_stop=False))
     except Exception as exc:
         raise ValueError(
             f"[{gene_symbol} | {transcript_id}] CDS translation failed: {exc}"

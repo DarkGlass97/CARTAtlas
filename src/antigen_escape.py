@@ -4,7 +4,7 @@ import argparse
 import os
 from pathlib import Path
 import sys
-from typing import Any, Sequence
+from typing import Any, Sequence, cast
 
 from Bio import SeqIO
 from Bio.Seq import Seq
@@ -143,7 +143,7 @@ def _inspect_cds_translation(seq_str: str, genoqc_metrics: dict[str, Any]) -> di
 
     if only_atgc and usable_len >= 3:
         trimmed_seq = upper_seq[:usable_len]
-        full_prot = str(Seq(trimmed_seq).translate(table=1, to_stop=False))
+        full_prot = str(Seq(trimmed_seq).translate(table="Standard", to_stop=False))
         if "*" in full_prot:
             stop_idx = full_prot.index("*")
             first_stop_pos = stop_idx + 1
@@ -233,8 +233,9 @@ def compare_transcript_variants(
             f"{EXPECTED_ORGANISM} ({EXPECTED_TAX_ID})."
         )
 
+    canon_id = canonical_record.id or ""
     canon_val = validate_isoform_identifiers(
-        canonical_record.id,
+        canon_id,
         protein_id=canonical_protein_id,
         target_symbol=target_symbol,
         disease=disease,
@@ -243,7 +244,7 @@ def compare_transcript_variants(
     canon_qc = analyze_single_sequence(canonical_record, sequence_type="CDS")
     if not canon_qc["cds_valid_orf"]:
         raise ValueError(
-            f"Canonical reference CDS '{canonical_record.id}' for {target_symbol} failed ORF validation."
+            f"Canonical reference CDS '{canon_id}' for {target_symbol} failed ORF validation."
         )
 
     canon_prot_aa = int(canon_qc["translated_protein_length_aa"])
@@ -255,7 +256,7 @@ def compare_transcript_variants(
             "target_symbol": target_symbol,
             "organism": organism,
             "tax_id": tax_id,
-            "transcript_id": canonical_record.id,
+            "transcript_id": canon_id,
             "transcript_accession": canon_val["transcript_accession"],
             "protein_id": canon_val["protein_accession"] or "",
             "is_canonical_reference": True,
@@ -298,8 +299,9 @@ def compare_transcript_variants(
                 "Each entry in variant_records must be a SeqRecord or a dict containing 'record': SeqRecord."
             )
 
+        var_id = rec.id or ""
         var_val = validate_isoform_identifiers(
-            rec.id,
+            var_id,
             protein_id=meta.get("protein_id"),
             target_symbol=target_symbol,
             disease=disease,
@@ -331,7 +333,7 @@ def compare_transcript_variants(
                 "target_symbol": target_symbol,
                 "organism": organism,
                 "tax_id": tax_id,
-                "transcript_id": rec.id,
+                "transcript_id": var_id,
                 "transcript_accession": var_val["transcript_accession"],
                 "protein_id": var_val["protein_accession"] or "",
                 "is_canonical_reference": False,
@@ -509,14 +511,15 @@ def analyze_treatment_escape_shifts(
     meta_filtered = meta[meta["_norm_treatment"].isin(["pre_treatment", "relapse"])].copy()
     donor_rows: list[dict[str, Any]] = []
 
-    for (treat_val, donor_id), grp_meta in meta_filtered.groupby(
+    for grp_key, grp_meta in meta_filtered.groupby(
         ["_norm_treatment", donor_col], sort=False
     ):
+        treat_val, donor_id = cast(tuple[str, str], grp_key)
         obs_ids = grp_meta.index
         for g_meta in tracked_genes:
             sym = g_meta["gene_symbol"]
             if sym in expr_df.columns:
-                vals = pd.to_numeric(expr_df.loc[obs_ids, sym], errors="coerce").to_numpy(dtype=float)
+                vals = np.asarray(pd.to_numeric(expr_df.loc[obs_ids, sym], errors="coerce"), dtype=float)
                 if np.isnan(vals).any():
                     raise ValueError(
                         f"Gene '{sym}' contains NaN values in donor '{donor_id}' ({treat_val})."
@@ -557,9 +560,15 @@ def analyze_treatment_escape_shifts(
     shift_rows: list[dict[str, Any]] = []
     for g_meta in tracked_genes:
         sym = g_meta["gene_symbol"]
-        sub = donor_metrics_df[donor_metrics_df["gene_symbol"] == sym]
-        pre_sub = sub[(sub["treatment_status"] == "pre_treatment") & (sub["gene_presence_status"] == "measured")]
-        rel_sub = sub[(sub["treatment_status"] == "relapse") & (sub["gene_presence_status"] == "measured")]
+        sub = cast(pd.DataFrame, donor_metrics_df.loc[donor_metrics_df["gene_symbol"] == sym])
+        pre_sub = cast(
+            pd.DataFrame,
+            sub.loc[(sub["treatment_status"] == "pre_treatment") & (sub["gene_presence_status"] == "measured")],
+        )
+        rel_sub = cast(
+            pd.DataFrame,
+            sub.loc[(sub["treatment_status"] == "relapse") & (sub["gene_presence_status"] == "measured")],
+        )
 
         if pre_sub.empty or rel_sub.empty:
             shift_rows.append(
@@ -588,21 +597,23 @@ def analyze_treatment_escape_shifts(
             )
             continue
 
-        pre_vals = pre_sub["rna_mean_expression"].to_numpy(dtype=float)
-        rel_vals = rel_sub["rna_mean_expression"].to_numpy(dtype=float)
+        pre_vals = np.asarray(pre_sub["rna_mean_expression"], dtype=float)
+        rel_vals = np.asarray(rel_sub["rna_mean_expression"], dtype=float)
         pre_mean = float(np.mean(pre_vals))
         rel_mean = float(np.mean(rel_vals))
         delta_mean = rel_mean - pre_mean
         log2_fc = float(np.log2((max(rel_mean, 0.0) + 1e-6) / (max(pre_mean, 0.0) + 1e-6)))
 
+        pre_pct_vals = np.asarray(pre_sub["rna_pct_expressing"], dtype=float)
         pre_pct = (
-            float(pre_sub["rna_pct_expressing"].mean())
-            if pre_sub["rna_pct_expressing"].notna().any()
+            float(np.nanmean(pre_pct_vals))
+            if bool(np.any(~np.isnan(pre_pct_vals)))
             else np.nan
         )
+        rel_pct_vals = np.asarray(rel_sub["rna_pct_expressing"], dtype=float)
         rel_pct = (
-            float(rel_sub["rna_pct_expressing"].mean())
-            if rel_sub["rna_pct_expressing"].notna().any()
+            float(np.nanmean(rel_pct_vals))
+            if bool(np.any(~np.isnan(rel_pct_vals)))
             else np.nan
         )
         delta_pct = (
@@ -618,11 +629,11 @@ def analyze_treatment_escape_shifts(
             if np.allclose(rel_vals, rel_vals[0]) and np.allclose(pre_vals, pre_vals[0]):
                 p_val = 1.0 if np.isclose(rel_vals[0], pre_vals[0]) else 0.0
             elif test_method == "welch_t":
-                _, p_val = stats.ttest_ind(rel_vals, pre_vals, equal_var=False)
-                p_val = float(p_val)
+                ttest_res = stats.ttest_ind(rel_vals, pre_vals, equal_var=False)
+                p_val = float(cast(Any, ttest_res)[1])
             else:
-                _, p_val = stats.mannwhitneyu(rel_vals, pre_vals, alternative="two-sided")
-                p_val = float(p_val)
+                mw_res = stats.mannwhitneyu(rel_vals, pre_vals, alternative="two-sided")
+                p_val = float(cast(Any, mw_res)[1])
 
         if delta_mean <= downregulation_threshold:
             direction = "downregulated_at_relapse"
@@ -657,7 +668,9 @@ def analyze_treatment_escape_shifts(
         )
 
     shifts_df = pd.DataFrame(shift_rows)
-    shifts_df["fdr_bh"] = benjamini_hochberg_fdr(shifts_df["p_value"].to_numpy(dtype=float))
+    shifts_df["fdr_bh"] = benjamini_hochberg_fdr(
+        [float(x) for x in np.asarray(shifts_df["p_value"], dtype=float)]
+    )
 
     # Assess coordinated B-cell lineage plasticity signature
     delta_map = dict(zip(shifts_df["gene_symbol"], shifts_df["delta_mean"]))
@@ -926,9 +939,10 @@ def save_antigen_escape_outputs(
 
     shifts_df: pd.DataFrame | None = None
     if treatment_shifts_result is not None:
-        shifts_df = treatment_shifts_result["shifts_df"]
+        loaded_shifts_df = cast(pd.DataFrame, treatment_shifts_result["shifts_df"])
+        shifts_df = loaded_shifts_df
         shifts_path = tables_dir / DEFAULT_TREATMENT_SHIFTS_FILENAME
-        shifts_df.to_csv(shifts_path, index=False)
+        loaded_shifts_df.to_csv(shifts_path, index=False)
 
     if variant_impact_df is not None:
         variant_impact_path = tables_dir / DEFAULT_VARIANT_IMPACT_FILENAME
@@ -942,7 +956,7 @@ def save_antigen_escape_outputs(
         if acc and acc not in accessions:
             accessions.append(acc)
 
-    disclaimers = list(ANTIGEN_ESCAPE_CAVEATS)
+    disclaimers: list[str] = list(ANTIGEN_ESCAPE_CAVEATS)
     if variant_impact_df is not None:
         disclaimers.append(VARIANT_IMPACT_CAVEAT)
 
