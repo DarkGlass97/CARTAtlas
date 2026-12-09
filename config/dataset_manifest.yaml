@@ -1,38 +1,70 @@
-schema_version: "1.0"
+schema_version: "2.0"
 scope:
   organism: "Homo sapiens"
   tax_id: 9606
   research_mode: "100% dry-lab computational research"
+  approved_target_genes: ["CD19", "MS4A1", "CD22"]
 
 required_fields:
   - accession_id
   - source_url
+  - downloaded_file_urls
   - publication
-  - version
+  - pmid
+  - doi
+  - release_date
   - download_date
+  - version
   - organism
   - disease_annotation
   - sample_count
   - cell_count
+  - donor_ids
+  - timepoints
+  - sample_types
   - treatment_status
   - tissue_origin
+  - sorting_enrichment_protocol
+  - cd19_cd20_fraction_separation
   - processing_method
   - inclusion_status
   - inclusion_exclusion_rationale
+  - source_files
+
+allowed_inclusion_statuses:
+  - included
+  - pending_download
+  - pending_validation
+  - excluded
+  - reference_only
 
 datasets:
   GSE182434:
     accession_id: "GSE182434"
+    geo_title: "The Landscape of Tumor Cell States and Ecosystems in Diffuse Large B Cell Lymphoma [scRNA-seq]"
     source_url: "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE182434"
-    publication: "Steen et al., Cancer Cell 2021 (PMID: 34597589; DOI: 10.1016/j.ccell.2021.09.009)"
+    downloaded_file_urls:
+      - "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE182nnn/GSE182434/matrix/GSE182434-GPL20301_series_matrix.txt.gz"
+      - "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE182nnn/GSE182434/matrix/GSE182434-GPL24676_series_matrix.txt.gz"
+      - "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE182nnn/GSE182434/suppl/GSE182434_cell_annotation.txt.gz"
+      - "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE182nnn/GSE182434/suppl/GSE182434_raw_count_matrix.txt.gz"
+    publication: "Steen CB et al., Cancer Cell 2021 — 'The landscape of tumor cell states and ecosystems in diffuse large B cell lymphoma'"
+    pmid: "34597589"
+    doi: "10.1016/j.ccell.2021.09.009"
+    release_date: "2021-09-30"
     version: "GEO_2021-10-14"
     download_date: "2026-12-08"
     organism: "Homo sapiens"
     disease_annotation: "LBCL"
     sample_count: 16
     cell_count: 28416
+    donor_ids: ["DLBCL002", "DLBCL007", "DLBCL008", "DLBCL111", "FL1", "FL2", "FL3", "T2"]
+    timepoints: ["not_specified_in_geo_metadata"]
+    sample_types: ["DLBCL_lymph_node", "FL_lymph_node_excluded", "Tonsil_control"]
     treatment_status: "not_specified_in_geo_metadata"
     tissue_origin: "lymph_node_dlbcl_fl_and_tonsil_control"
+    sorting_enrichment_protocol: "FACS-sorted paired CD19+/CD20+ B-cell (*B) and CD19-/CD20- non-B-cell (*NB) fractions across 8 donors (16 samples total) on 10x Genomics scRNA-seq (GPL20301 / GPL24676)."
+    cd19_cd20_fraction_separation: "Paired CD19+/CD20+ B-cell fraction (DLBCL002B, DLBCL007B, DLBCL008B, DLBCL111B, T2B; FL1B-FL3B excluded) separated from CD19-/CD20- non-B-cell TME fraction (*NB)."
     processing_method: "scRNA-seq (10x Genomics; FACS-sorted CD19+/CD20+ B-cell and CD19-/CD20- non-B-cell paired fractions across 8 donors)"
     inclusion_status: "included"
     inclusion_exclusion_rationale: >
@@ -41,142 +73,193 @@ datasets:
       T cells), 3 FL patients (excluded from LBCL analyses), and 1 Tonsil control (T2;
       20 normal Plasma cells and 1,663 coarse normal B cells). Treatment status is not
       specified in GEO metadata, and B-cell fractions were sorted on CD19+/CD20+.
+    source_files:
+      - path: "data/raw/GSE182434/GSE182434-GPL20301_series_matrix.txt.gz"
+        size_bytes: 3293
+        sha256: "f3c35f2dff7d7ff8a77a66b7e0ca5aa28c1f4aedf9a3becfe1aa046a701edc82"
+      - path: "data/raw/GSE182434/GSE182434-GPL24676_series_matrix.txt.gz"
+        size_bytes: 2943
+        sha256: "1e32734af99dc5aeaffd253d6bac2f6cd457405ca6f87d21208f925a80b18e38"
+      - path: "data/raw/GSE182434/GSE182434_cell_annotation.txt.gz"
+        size_bytes: 178166
+        sha256: "150bf7fec6a21d144f27d18e130731a15c12e5202ad604d7086b75d0a2776745"
+      - path: "data/raw/GSE182434/GSE182434_raw_count_matrix.txt.gz"
+        size_bytes: 58754431
+        sha256: "cb25f5777fcaf7990a3226d16a57733373de80c8ca5915f9ef575fd3ba539c44"
 
   GSE32018:
     accession_id: "GSE32018"
+    geo_title: "Gene-expression profile in a series of non-Hodgkin lymphoma (NHL) patients"
     source_url: "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE32018"
-    publication: "Gomez-Abad et al., Blood 2011 (PMID: 21937691; DOI: 10.1182/blood-2011-03-340893)"
+    downloaded_file_urls:
+      - "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE32nnn/GSE32018/matrix/GSE32018_series_matrix.txt.gz"
+      - "https://ftp.ncbi.nlm.nih.gov/geo/platforms/GPL6nnn/GPL6480/annot/GPL6480.annot.gz"
+    publication: "Gomez-Abad C et al., Blood 2011 — 'PIM2 inhibition as a rational therapeutic approach in B-cell lymphoma'"
+    pmid: "21937691"
+    doi: "10.1182/blood-2011-03-340893"
+    release_date: "2011-10-17"
     version: "GEO_2019-01-23"
     download_date: "2026-12-08"
     organism: "Homo sapiens"
     disease_annotation: "MCL"
     sample_count: 127
     cell_count: null
+    donor_ids: ["24_MCL_tumors", "7_normal_lymph_node", "6_reactive_tonsil", "90_other_BNHL_excluded"]
+    timepoints: ["not_specified_in_geo_metadata"]
+    sample_types: ["freshly_frozen_lymph_node", "reactive_tonsil_control"]
     treatment_status: "not_specified_in_geo_metadata"
     tissue_origin: "lymph_node_and_tonsil_control"
+    sorting_enrichment_protocol: "Unsorted bulk RNA from freshly frozen lymph nodes and reactive tonsils profiled on Agilent-014850 Whole Human Genome Microarray 4x44K (GPL6480)."
+    cd19_cd20_fraction_separation: "Not applicable (unsorted bulk tissue microarray; no CD19/CD20 FACS sorting)."
     processing_method: "bulk_microarray_gene_expression (GPL6480 Agilent 4x44K normalized log-ratios)"
-    inclusion_status: "included_bulk_reference"
+    inclusion_status: "included"
     inclusion_exclusion_rationale: >
       Multi-subtype B-NHL bulk microarray cohort (127 GEO samples total: 114 B-NHL
-      patients + 13 normal controls). Filtered strictly to 24 MCL tumors vs. 13 normal
-      controls (7 lymph node + 6 reactive tonsil; 37 samples analyzed across 19,528
-      unambiguously mapped HGNC genes); tested with Welch t-test + BH FDR, never DESeq2.
+      patients + 13 normal controls) from Gomez-Abad et al., Blood 2011 ('PIM2 inhibition
+      as a rational therapeutic approach in B-cell lymphoma', PMID: 21937691). Filtered
+      strictly to 24 MCL tumors vs. 13 normal controls (7 lymph node + 6 reactive tonsil;
+      37 samples analyzed across 19,528 unambiguously mapped HGNC genes); tested with
+      Welch t-test + BH FDR, never DESeq2.
+    source_files:
+      - path: "data/raw/GSE32018/GSE32018_series_matrix.txt.gz"
+        size_bytes: 28673921
+        sha256: "e78493bb03368e573b5b23266a56960c8351ebe74de15b93af50d1f00291152a"
+      - path: "data/raw/GSE32018/GPL6480.annot.gz"
+        size_bytes: 7380104
+        sha256: "aacec81b2d95f183f0827b43e769388a92917811b81920c13ecc8fe148c5a3ab"
 
   GSE184031:
     accession_id: "GSE184031"
+    geo_title: "Single Cell RNA Sequencing Analysis of MCL Patient Samples"
     source_url: "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE184031"
+    downloaded_file_urls:
+      - "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE184nnn/GSE184031/matrix/GSE184031_series_matrix.txt.gz"
+      - "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE184nnn/GSE184031/suppl/GSE184031_RAW.tar"
     publication: "GEO direct submission (no standalone primary PMID indexed)"
+    pmid: null
+    doi: null
+    release_date: "2022-09-02"
     version: "GEO_2022-09-04"
     download_date: "2026-12-08"
     organism: "Homo sapiens"
     disease_annotation: "MCL"
     sample_count: 4
     cell_count: 5849
+    donor_ids: ["MCL_Patient_1", "MCL_Patient_2", "MCL_Patient_3", "MCL_Patient_4"]
+    timepoints: ["Stage_IV_MCL"]
+    sample_types: ["CD19_depleted_PBMC"]
     treatment_status: "not_specified_in_geo_metadata"
     tissue_origin: "peripheral_blood_cd19_depleted"
+    sorting_enrichment_protocol: "CD19-depleted PBMCs fixed in methanol at -80C, rehydrated, and profiled with 10x Genomics Single Cell 3' v3."
+    cd19_cd20_fraction_separation: "CD19+ fraction explicitly depleted prior to sequencing (CD19-depleted PBMC); CD19+ malignant B cells are absent by design."
     processing_method: "scRNA-seq (10x Genomics; CD19+ depleted methanol-fixed PBMCs; 1,496 QC-passed TME T cells)"
-    inclusion_status: "excluded_from_malignant_bcell_quantification"
+    inclusion_status: "excluded"
+    allowed_roles: ["microenvironment_only"]
     inclusion_exclusion_rationale: >
       Explicitly excluded from malignant B-cell target quantification because
       CD19+ depletion removes canonical B-cell populations and introduces
-      severe selection bias for B-cell surface target expression; used exclusively
-      in tme_only_mode for MCL TME T-cell immune profiling (4 Stage IV MCL patients).
+      severe selection bias for B-cell surface target expression; permitted
+      exclusively in microenvironment_only (tme_only_mode) for MCL TME T-cell
+      immune profiling (4 Stage IV MCL patients).
+    source_files:
+      - path: "data/raw/GSE184031/GSE184031_series_matrix.txt.gz"
+        size_bytes: 2853
+        sha256: "f6462a15f23c88433ce0b81531c7448985bc0d77f29492cf4f39538d5b5c553f"
+      - path: "data/raw/GSE184031/GSE184031_RAW.tar"
+        size_bytes: 66426880
+        sha256: "70721f608662fa7f375e0f119e91f4b4162fa88fc9d04d49536d83aab1e8b1e2"
 
   GSE130116:
     accession_id: "GSE130116"
+    geo_title: "The Evolving Immune Microenvironment of B-cell Acute Lymphoblastic Leukemia [human bone marrow dataset]"
     source_url: "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE130116"
-    publication: "Witkowski et al., Cancer Cell 2020 (PMID: 32470390; DOI: 10.1016/j.ccell.2020.04.015)"
+    downloaded_file_urls:
+      - "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE130nnn/GSE130116/matrix/GSE130116_series_matrix.txt.gz"
+      - "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE130nnn/GSE130116/suppl/GSE130116_barcodes.tsv.gz"
+      - "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE130nnn/GSE130116/suppl/GSE130116_features.tsv.gz"
+    publication: "Witkowski MT et al., Cancer Cell 2020 — 'Extensive Remodeling of the Immune Microenvironment in B Cell Acute Lymphoblastic Leukemia'"
+    pmid: "32470390"
+    doi: "10.1016/j.ccell.2020.04.015"
+    release_date: "2020-06-08"
     version: "GEO_2020-06-08"
     download_date: "2026-12-08"
     organism: "Homo sapiens"
     disease_annotation: "R/R B-ALL"
     sample_count: 24
     cell_count: 159703
+    donor_ids: ["ETV001", "ETV002", "ETV003", "ETV004", "ETV005", "PH001", "PH002", "4_Healthy_BM_Donors"]
+    timepoints: ["Diagnosis", "Remission", "Relapse", "Healthy_Control"]
+    sample_types: ["bone_marrow_mononuclear_sorted_1_to_5_CD19pos_CD19negCD45pos", "healthy_CD45pos_bone_marrow"]
     treatment_status: "paired_diagnosis_remission_relapse"
     tissue_origin: "bone_marrow"
-    processing_method: "scRNA-seq (10x Genomics; sorted CD19+ and CD19-CD45+ B-ALL fractions plus healthy CD45+ BM)"
+    sorting_enrichment_protocol: "Sony SY3200 FACS sorting with FITC anti-CD45, APC anti-CD19, PE anti-CD10, and DAPI; 10x Genomics Single Cell 3' v2."
+    cd19_cd20_fraction_separation: "B-ALL specimens sorted and recombined at 1:5 ratio of CD19+ : CD19-CD45+ bone marrow cells; healthy BM donors sorted as CD45+ bone marrow cells. Downstream h5ad separates B-lineage (gse130116_rr_ball_bcells.h5ad) from TME T cells (gse130116_rr_ball_tme_tcells.h5ad) and healthy BM B cells (gse130116_healthy_bm_bcells.h5ad)."
+    processing_method: "scRNA-seq (10x Genomics 3' v2; 1:5 CD19+ : CD19-CD45+ B-ALL fractions plus healthy CD45+ BM)"
     inclusion_status: "included"
     inclusion_exclusion_rationale: >
       Paired diagnosis, remission, and relapse human B-ALL bone marrow scRNA-seq
       cohort (7 B-ALL patients: 5 ETV6-RUNX1, 2 Ph+; plus 4 healthy BM donors;
       159,703 QC cells yielding 28,073 B-lineage and 53,697 TME T cells) enabling
-      comparison of pre-treatment vs. relapse target expression and developmental shifts.
+      comparison of pre-treatment vs. relapse target expression.
+    source_files:
+      - path: "data/raw/GSE130116/GSE130116_series_matrix.txt.gz"
+        size_bytes: 4343
+        sha256: "279a924050c3e48243223236aa978d81edc8cb9129851b6ea8bab7dc4ae599f4"
+      - path: "data/raw/GSE130116/GSE130116_barcodes.tsv.gz"
+        size_bytes: 2550196
+        sha256: "750df68d888f18f1300f12918c0d4f56e003b7c4778eb0d7430fc7c1d45fc42e"
+      - path: "data/raw/GSE130116/GSE130116_features.tsv.gz"
+        size_bytes: 304728
+        sha256: "7fa9dec83e1f504114fe6815e75ceb5571d1c172e7a58a13b0903491f3cf8d63"
 
   GSE132509:
     accession_id: "GSE132509"
+    geo_title: "Single-cell analysis of childhood leukemia reveals a link between developmental states and ribosomal protein expression as a source of intra-individual heterogeneity"
     source_url: "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE132509"
-    publication: "Caron et al., Scientific Reports 2020 (DOI: 10.1038/s41598-020-64929-x)"
+    downloaded_file_urls: []
+    publication: "Caron M et al., Scientific Reports 2020 — 'Single-cell analysis of childhood leukemia reveals a link between developmental states and ribosomal protein expression as a source of intra-individual heterogeneity'"
+    pmid: "32404982"
+    doi: "10.1038/s41598-020-64929-x"
+    release_date: "2020-01-30"
     version: "pending_download"
     download_date: null
     organism: "Homo sapiens"
     disease_annotation: "R/R B-ALL"
-    sample_count: null
+    sample_count: 11
     cell_count: null
-    treatment_status: "pediatric_diagnosis_pre_b_all"
+    donor_ids: ["8_pediatric_ALL_patients", "3_healthy_pediatric_PBMMC_controls"]
+    timepoints: ["pediatric_diagnosis_only"]
+    sample_types: ["pediatric_bone_marrow_ALL", "healthy_pediatric_PBMMC_reference"]
+    treatment_status: "pediatric_diagnosis_not_paired_relapse"
     tissue_origin: "bone_marrow"
+    sorting_enrichment_protocol: "Unsorted Ficoll-enriched mononuclear cells (BMMCs/PBMMCs) on 10x Genomics 3' scRNA-seq (pending local download)."
+    cd19_cd20_fraction_separation: "Healthy pediatric PBMMC controls must be evaluated strictly separately from leukemia samples (ETV6-RUNX1, HHD, Pre-T ALL); not a paired relapse-validation cohort."
     processing_method: "scRNA-seq (10x Genomics 3')"
-    inclusion_status: "included"
+    inclusion_status: "pending_download"
     inclusion_exclusion_rationale: >
-      Pediatric Pre-B ALL and healthy pediatric bone marrow scRNA-seq cohort
-      providing single-cell developmental trajectory context for early B-cell
-      precursor states.
+      Not an active included dataset while pending_download. Evaluated strictly as an
+      additional pediatric developmental reference (healthy pediatric PBMMC controls
+      separated from diagnosis-only leukemia samples); never described as a paired
+      relapse-validation cohort.
+    source_files: []
 
 reference_atlases:
-  GTEX_V10_MEDIAN_TPM:
-    source_name: "GTEx Portal API v2 (gtex_v10 medianGeneExpression)"
-    source_url: "https://gtexportal.org/home/documentationPage#gtexApi"
-    local_path: "data/raw/reference/gtex_normal_tissue_tpm.csv"
-    download_date: "2026-12-08"
-    organism: "Homo sapiens"
-    target_coverage: "11 human CAR-T surface targets (CD19, MS4A1, CD22, CD79B, CD37, TNFRSF13C, CD72, ROR1, CD40, CD38, CD24)"
-    mapped_tissues: 9
-    unsampled_tissues_left_unmapped:
-      - bone_marrow
-      - lymph_node
-      - granulocytes_neutrophils
-      - activated_t_cells
-      - vascular_endothelium
-  HPA_NORMAL_TISSUE_IHC:
-    source_name: "Human Protein Atlas (HPA XML / API)"
-    source_url: "https://www.proteinatlas.org/about/licence"
-    local_path: "data/raw/reference/hpa_normal_tissue_protein.csv"
-    download_date: "2026-12-08"
-    organism: "Homo sapiens"
-    target_coverage: "10 of 11 surface targets (CD19, MS4A1, CD22, CD79B, CD37, TNFRSF13C, CD72, CD40, CD38, CD24); ROR1 has 0 HPA normal-tissue IHC records and remains missing_protein_evidence"
-    mapped_tissues: 10
-    unsampled_tissues_left_unmapped:
-      - whole_blood
-      - granulocytes_neutrophils
-      - activated_t_cells
-      - vascular_endothelium
-  NORMAL_TISSUE_RNA_COMBINED:
-    source_name: "GTEx v10 + Human Protein Atlas v24 (Consensus/Immune/Single-Cell) + DICE DB (Activated CD4/CD8 T cells)"
-    source_urls:
-      - "https://gtexportal.org/home/documentationPage#gtexApi"
-      - "https://www.proteinatlas.org/download/tsv/rna_tissue_consensus.tsv.zip"
-      - "https://www.proteinatlas.org/download/tsv/rna_immune_cell.tsv.zip"
-      - "https://www.proteinatlas.org/download/tsv/rna_single_cell_type.tsv.zip"
-      - "https://dice-database.org/download/mean_tpm_merged.csv"
-    local_path: "data/raw/reference/normal_tissue_rna_gtex_hpa.csv"
-    download_date: "2026-12-08"
-    organism: "Homo sapiens"
-    target_coverage: "153 of 154 target-tissue pairs across 11 surface targets x 14 critical normal tissues"
-    mapped_compartments:
-      - "9 GTEx v10 vital/hematopoietic tissues (TPM): brain_cortex, heart_left_ventricle, lung, liver, kidney_cortex, pancreas, colon_transverse, whole_blood, spleen"
-      - "HPA v24 consensus RNA (nTPM): bone_marrow ('bone marrow'), lymph_node ('lymph node')"
-      - "HPA v24 immune cell RNA (nTPM): granulocytes_neutrophils ('neutrophil')"
-      - "HPA v24 single-cell type RNA (nCPM): vascular_endothelium ('vascular endothelial cells')"
-      - "DICE DB activated T-cell RNA (TPM): activated_t_cells = max('T cell, CD4, naive [activated]', 'T cell, CD8, naive [activated]')"
-    unsampled_pairs_left_unmapped:
-      - "CD24 x activated_t_cells (ENSG00000272398 absent in DICE GENCODE v19 reference; ENSG00000185275 verified via Ensembl to be CD24P4 pseudogene and intentionally excluded)"
   JARDINE_2021_FETAL_BM_ATLAS:
-    source_name: "Jardine et al., Nature 2021 - Human Fetal Bone Marrow (CITE-seq) via CELLxGENE"
+    source_name: "Jardine L et al., Nature 2021 — 'Blood and immune development in human fetal bone marrow and Down syndrome'"
+    pmid: "34588693"
+    doi: "10.1038/s41586-021-03929-x"
     source_url: "https://datasets.cellxgene.cziscience.com/7b278368-e146-4811-bc55-b2b022586de3.h5ad"
     local_raw_path: "data/raw/bcell_reference/jardine2021_fetal_bm_citeseq.h5ad"
     combined_processed_path: "data/processed/bcell_development_reference_combined.h5ad"
+    release_date: "2021-09-29"
     download_date: "2026-12-08"
+    inclusion_status: "reference_only"
     organism: "Homo sapiens"
     selected_cells: 3507
+    source_files:
+      - path: "data/raw/bcell_reference/jardine2021_fetal_bm_citeseq.h5ad"
+        size_bytes: 170199028
+        sha256: "7fcd1c0647069892b920ee94ea6e0186efe71c0dec0a86757297aaaedd0973a0"
     stage_mapping:
       Pro-B: "cell.labels == 'pro B progenitor' (366 cells)"
       Immature B: "cell.labels == 'immature B cell' (403 cells)"
@@ -189,15 +272,24 @@ reference_atlases:
       - Large Pre-BII
       - Small Pre-BII
       - Transitional B
+
   KING_2021_TONSIL_BCELL_ATLAS:
-    source_name: "King et al., Sci. Immunol. 2021 - Human Tonsil B Cells scRNA-seq via CELLxGENE"
+    source_name: "King HW et al., Sci. Immunol. 2021 — 'Single-cell analysis of human B cell maturation predicts how antibody class switching shapes selection dynamics'"
+    pmid: "33579751"
+    doi: "10.1126/sciimmunol.abe6291"
     source_url: "https://datasets.cellxgene.cziscience.com/c0353db0-5c9d-4867-a1ee-1cd7079cf59c.h5ad"
     local_raw_path: "data/raw/bcell_reference/king2021_tonsil_bcells.h5ad"
     combined_processed_path: "data/processed/bcell_development_reference_combined.h5ad"
+    release_date: "2021-02-12"
     download_date: "2026-12-08"
+    inclusion_status: "reference_only"
     organism: "Homo sapiens"
     selected_cells: 25728
     donors: 7
+    source_files:
+      - path: "data/raw/bcell_reference/king2021_tonsil_bcells.h5ad"
+        size_bytes: 214369325
+        sha256: "604cd92bcae6a6f8078b02667aa16a34ebc8135454698886e746e54b47e39381"
     stage_mapping:
       Mature Naive B: "author_cell_type == 'Naive' (6397 cells)"
       Activated B: "author_cell_type == 'Activated' (1143 cells)"
@@ -207,26 +299,124 @@ reference_atlases:
       excluded_boundary_stages:
         - "unassigned_preGC ('preGC', 599 cells)"
         - "unassigned_prePB ('prePB', 189 cells)"
-    missing_stage_marker: "IGLL1 absent in King 2021 filtered 19517-gene matrix (all 11 surface targets and 4 diagnostic controls present across all 3 atlases)"
+
+  GTEX_V10_MEDIAN_TPM:
+    source_name: "GTEx Portal API v2 (gtex_v10 medianGeneExpression)"
+    source_url: "https://gtexportal.org/home/documentationPage#gtexApi"
+    local_path: "data/raw/reference/gtex_normal_tissue_tpm.csv"
+    release_version: "GTEx v10"
+    download_date: "2026-12-08"
+    inclusion_status: "reference_only"
+    organism: "Homo sapiens"
+    source_files:
+      - path: "data/raw/reference/gtex_normal_tissue_tpm.csv"
+        size_bytes: 6489
+        sha256: "f495159afedd8187f6eebdf4762e8ac595edbc6eeb47c5fdac8c13f1f9ce3861"
+
+  HPA_NORMAL_TISSUE_IHC:
+    source_name: "Human Protein Atlas (HPA XML / API)"
+    source_url: "https://www.proteinatlas.org/about/licence"
+    local_path: "data/raw/reference/hpa_v26_three_targets_protein.csv"
+    archived_v24_local_path: "data/raw/reference/hpa_normal_tissue_protein.csv"
+    archived_source_version: "HPA v24 (retrieved 2026-12-08)"
+    current_upstream_release: "HPA v26.0 (released 2026-11-11; live XML version=26 verified)"
+    download_date: "2026-12-08"
+    inclusion_status: "reference_only"
+    organism: "Homo sapiens"
+    version_audit_note: >
+      Audited and retrieved live HPA v26.0 XML records for CD19 (ENSG00000177455),
+      MS4A1 (ENSG00000156738), and CD22 (ENSG00000012124) into
+      data/raw/reference/hpa_v26_three_targets_protein.csv (293 cell-type/tissue rows,
+      antibody reliability='enhanced'). Archived HPA v24 CSV is preserved untouched.
+    source_files:
+      - path: "data/raw/reference/hpa_v26_three_targets_protein.csv"
+        size_bytes: 41521
+        sha256: "214f426b902529f4897353442747c91e87c13c8dae0b46e6becfe3d592132d6b"
+      - path: "data/raw/reference/hpa_normal_tissue_protein.csv"
+        size_bytes: 7922
+        sha256: "03e394e23b00d1a626d48eae5a2c81a81e7b2e4842becd293252b73c6f399e37"
+
+  NORMAL_TISSUE_RNA_COMBINED:
+    source_name: "GTEx v10 + Human Protein Atlas v24 (archived) + DICE DB (Activated CD4/CD8 T cells)"
+    source_urls:
+      - "https://gtexportal.org/home/documentationPage#gtexApi"
+      - "https://www.proteinatlas.org/download/tsv/rna_tissue_consensus.tsv.zip"
+      - "https://www.proteinatlas.org/download/tsv/rna_immune_cell.tsv.zip"
+      - "https://www.proteinatlas.org/download/tsv/rna_single_cell_type.tsv.zip"
+      - "https://dice-database.org/download/mean_tpm_merged.csv"
+    local_path: "data/raw/reference/normal_tissue_rna_gtex_hpa.csv"
+    archived_hpa_version: "HPA v24"
+    current_upstream_hpa_release: "HPA v26.0 (2026-11-11)"
+    download_date: "2026-12-08"
+    inclusion_status: "reference_only"
+    organism: "Homo sapiens"
+    source_files:
+      - path: "data/raw/reference/normal_tissue_rna_gtex_hpa.csv"
+        size_bytes: 8650
+        sha256: "394fdc7f0592d61769d7b6ed35699aa130a3c572224327d5e19a1315c6f361cc"
+
   ALPHAMISSENSE_SURFACE_TARGETS:
-    source_name: "AlphaMissense via EBI AlphaFold Protein Structure Database API (per-protein amino-acid substitution tables)"
+    source_name: "AlphaMissense via EBI AlphaFold Protein Structure Database API (strictly CD19, MS4A1, CD22 per-variant tables + legacy 11-target audit)"
+    publication: "Cheng J et al., Science 2023 — 'Accurate proteome-wide missense variant effect prediction with AlphaMissense'"
     source_url: "https://alphafold.ebi.ac.uk/api/prediction/{uniprot_id}"
-    local_path: "data/raw/reference/alphamissense_surface_targets.csv"
+    local_path: "data/raw/reference/phase7_alphamissense_three_targets_variants.csv.gz"
+    legacy_summary_path: "data/raw/reference/alphamissense_surface_targets.csv"
+    legacy_11_target_total_audited: 82593
+    strict_3_target_total_verified: 32300
+    variant_origin_class: "theoretically_enumerated_aa_substitution"
     genome_build: "GRCh38"
     download_date: "2026-12-08"
+    inclusion_status: "reference_only"
     organism: "Homo sapiens"
-    target_coverage: "All 11 human CAR-T surface targets (P15391, P11836, P20273, P40259, P11049, Q96RJ3, P21854, Q01973, P25942, P28907, P25063)"
     evidence_classification: "predicted_in_silico_variant_impact"
-    provenance_notes: "Retrieved as compact gene-filtered per-UniProt substitution tables (<1.6 MB total; no multi-GB proteome archive downloaded). Scores reflect in silico missense pathogenicity predictions and do not prove clinical CAR epitope loss."
+    evidence_category: "predicted_structural_or_regulatory_impact"
+    source_files:
+      - path: "data/raw/reference/alphamissense_surface_targets.csv"
+        size_bytes: 4182
+        sha256: "c251c151cea2adeecba172dcbf1892602fbb5a7d46df36987e6a297723b43793"
+      - path: "data/raw/reference/alphamissense_three_targets/AF-P15391-F1-aa-substitutions.csv"
+        size_bytes: 198552
+        sha256: "34bf3c667874047468f3b875a8b37cf6c175b65f0599afd2fc8f14861b0d732f"
+      - path: "data/raw/reference/alphamissense_three_targets/AF-P11836-F1-aa-substitutions.csv"
+        size_bytes: 105117
+        sha256: "0db699f8670e69a7ab72d8755239c2d296eb591f45372fdf1cc3619ce92c6472"
+      - path: "data/raw/reference/alphamissense_three_targets/AF-P20273-F1-aa-substitutions.csv"
+        size_bytes: 303778
+        sha256: "0c1984d422e19d0e1c6cf46b6300d099441dd3ac34beef5d0dac9083ffdb5bb1"
+      - path: "data/raw/reference/phase7_alphamissense_three_targets_variants.csv.gz"
+        size_bytes: 355589
+        sha256: "6aa29f5821e7bf8aab1cdd22be0802b94b6a71d498f93df05e0b327df71bf656"
+
   ALPHAGENOME_AVI_SURFACE_TARGETS:
-    source_name: "Google DeepMind AlphaGenome SDK (v2.1.0) & Atlas AVI API + Ensembl GRCh38 Gene Intervals"
+    source_name: "Google DeepMind AlphaGenome SDK & Atlas AVI API (strictly CD19, MS4A1, CD22 per-variant inputs & scores)"
+    package_name: "alphagenome"
+    package_version: "2.1.0"
+    pinned_dependency: "alphagenome==2.1.0"
+    minimum_dependency_constraint: "alphagenome==2.1.0"
+    model_version: "AlphaGenome 1 (AG1) / v1 API"
+    atlas_avi_source_version: "AlphaGenome Atlas AVI (queried 2026-12-08)"
+    alphagenome_model_version: "AlphaGenome 1 (AG1 / v1)"
+    alphagenome_atlas_release: "AlphaGenome Atlas (GENCODE v46 / GRCh38)"
+    avi_prediction_type: "AlphaGenome Variant Impact (AVI) Phred-scaled composite & modality scores"
+    variant_origin_class: "theoretically_enumerated_genomic_snv"
+    citation: "Avsec Z et al., Nature 649, 1206-1218 (2026); DOI: 10.1038/s41586-025-10014-0 (bioRxiv DOI: 10.1101/2025.06.25.661532)"
     source_url: "https://deepmind.google.com/science/alphagenome/atlas"
-    ensembl_lookup_url: "https://rest.ensembl.org/lookup/symbol/homo_sapiens/{gene_symbol}?expand=1"
-    local_path: "data/raw/reference/alphagenome_avi_surface_targets.csv"
+    local_path: "data/raw/reference/phase7_alphagenome_avi_variant_scores.csv.gz"
+    input_variants_path: "data/raw/reference/phase7_alphagenome_input_variants.csv.gz"
+    legacy_summary_path: "data/raw/reference/alphagenome_avi_surface_targets.csv"
     genome_build: "GRCh38"
     download_date: "2026-12-08"
+    inclusion_status: "reference_only"
     organism: "Homo sapiens"
-    target_coverage: "All 11 human CAR-T surface targets scored live across 33,000 SNVs (3,000 SNVs/target across 500 bp TSS/promoter + 500 bp canonical splice-junction windows), with primary focus on CD19, CD22, and MS4A1"
-    dna_client_live_verification: "CD19 chr16:28927461-28943845 (v1:CL:0000236 human B cell) -> RNA_SEQ (16384, 4), SPLICE_SITES (16384, 4)"
     evidence_classification: "predicted_in_silico_variant_impact"
-    provenance_notes: "Live authenticated AlphaGenome API & Atlas AVI queries executed via ALPHAGENOME_API_KEY (secret redacted); scores represent predicted molecular/splicing/regulatory variant impacts and do not prove clinical CAR epitope loss."
+    evidence_category: "predicted_structural_or_regulatory_impact"
+    source_files:
+      - path: "data/raw/reference/alphagenome_avi_surface_targets.csv"
+        size_bytes: 7462
+        sha256: "34b84c297873de35df922bb2749a3ed2e4fa6ae45b4503949ea92cebb2e949ee"
+      - path: "data/raw/reference/phase7_alphagenome_input_variants.csv.gz"
+        size_bytes: 60842
+        sha256: "85a53e1fe240606e0f3069341ad510258369ff7d36b5e60d83ac2a611f5c663c"
+      - path: "data/raw/reference/phase7_alphagenome_avi_variant_scores.csv.gz"
+        size_bytes: 591046
+        sha256: "fab745600292217ba5e04b29fb9c0fa9eb64065da4ab9356b0825f852ced54bc"

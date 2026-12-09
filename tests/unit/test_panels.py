@@ -21,7 +21,9 @@ from src.fetch_ncbi_data import (  # noqa: E402
 )
 from src.panels import (  # noqa: E402
     APPROVED_DISEASES,
+    APPROVED_TARGET_GENES,
     CANONICAL_BCELL_STAGES,
+    FORMER_ALTERNATIVE_TARGETS,
     get_alternative_surface_candidates,
     get_disease_panel,
     get_primary_reference_targets,
@@ -81,36 +83,62 @@ class TestPanelsConfigurationAndValidation(unittest.TestCase):
         )
         self.assertEqual(TARGETS, primary)
 
-    def test_rejects_intracellular_diagnostic_and_missing_markers_as_cart_targets(self):
-        for non_target in ("CCND1", "SOX11", "PAX5", "CD5", "BCL6", "MYC", "UNKNOWN_GENE"):
+    def test_accepts_three_approved_targets_and_rejects_all_former_alternatives_and_intracellular_markers(self):
+        expected_ids = {"CD19": 930, "MS4A1": 931, "CD22": 933}
+        for sym in APPROVED_TARGET_GENES:
+            with self.subTest(approved_target=sym):
+                rec = validate_cart_target_candidate(sym)
+                self.assertEqual(rec["ncbi_gene_id"], expected_ids[sym])
+                for disease in APPROVED_DISEASES:
+                    d_rec = validate_cart_target_candidate(sym, disease=disease)
+                    self.assertEqual(d_rec["gene_symbol"], sym)
+
+        self.assertEqual(len(FORMER_ALTERNATIVE_TARGETS), 8)
+        for retired in FORMER_ALTERNATIVE_TARGETS:
+            with self.subTest(retired_target=retired):
+                with self.assertRaises(ValueError):
+                    validate_cart_target_candidate(retired)
+                for disease in APPROVED_DISEASES:
+                    with self.assertRaises(ValueError):
+                        validate_cart_target_candidate(retired, disease=disease)
+
+        for non_target in ("CCND1", "SOX11", "PAX5", "EBF1", "TCF3", "IKZF1", "CD5", "BCL6", "MYC", "UNKNOWN_GENE"):
             with self.subTest(symbol=non_target):
                 with self.assertRaises(ValueError):
                     validate_cart_target_candidate(non_target)
 
-        # Valid primary and alternative plasma-membrane targets pass
-        self.assertEqual(validate_cart_target_candidate("CD19")["ncbi_gene_id"], 930)
-        self.assertEqual(validate_cart_target_candidate("ROR1")["ncbi_gene_id"], 4919)
+    def test_retired_alternative_candidates_empty_and_out_of_scope_config_rejected(self):
+        self.assertEqual(get_alternative_surface_candidates(), [])
+        for disease in APPROVED_DISEASES:
+            self.assertEqual(get_alternative_surface_candidates(disease=disease), [])
 
-    def test_cd24_disease_restriction_to_rr_ball(self):
-        # Allowed in R/R B-ALL
-        cd24_entry = validate_cart_target_candidate("CD24", disease="R/R B-ALL")
-        self.assertEqual(cd24_entry["disease_restriction"], "R/R B-ALL")
-        self.assertIn("granulocyte", cd24_entry["safety_flag"])
+        base_cfg = load_target_panels()
+        bad_cfg = copy.deepcopy(base_cfg)
+        bad_cfg["primary_reference_targets"]["CD79B"] = {
+            "target_antigen": "CD79B",
+            "gene_symbol": "CD79B",
+            "ncbi_gene_id": 974,
+            "uniprot_id": "P40259",
+            "subcellular_location": "plasma_membrane",
+            "is_cart_surface_target": True,
+        }
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp_path = Path(tmpdir)
+            (tmp_path / "target_panels.yaml").write_text(
+                yaml.safe_dump(bad_cfg), encoding="utf-8"
+            )
+            with self.assertRaises(ValueError):
+                load_target_panels(config_dir=tmp_path)
 
-        # Rejected in LBCL and MCL
-        for restricted_out in ("LBCL", "MCL"):
-            with self.subTest(disease=restricted_out):
-                with self.assertRaises(ValueError):
-                    validate_cart_target_candidate("CD24", disease=restricted_out)
-
-        ball_cands = {c["gene_symbol"] for c in get_alternative_surface_candidates(disease="R/R B-ALL")}
-        lbcl_cands = {c["gene_symbol"] for c in get_alternative_surface_candidates(disease="LBCL")}
-        mcl_cands = {c["gene_symbol"] for c in get_alternative_surface_candidates(disease="MCL")}
-
-        self.assertIn("CD24", ball_cands)
-        self.assertNotIn("CD24", lbcl_cands)
-        self.assertNotIn("CD24", mcl_cands)
-        self.assertEqual(len(get_alternative_surface_candidates()), 8)
+        bad_alt_cfg = copy.deepcopy(base_cfg)
+        bad_alt_cfg["alternative_surface_candidates"] = {"CD79B": {"gene_symbol": "CD79B"}}
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp_path = Path(tmpdir)
+            (tmp_path / "target_panels.yaml").write_text(
+                yaml.safe_dump(bad_alt_cfg), encoding="utf-8"
+            )
+            with self.assertRaises(ValueError):
+                load_target_panels(config_dir=tmp_path)
 
     def test_disease_panel_enforces_three_disease_scope(self):
         for disease in ("LBCL", "MCL", "R/R B-ALL"):
@@ -189,8 +217,9 @@ class TestPanelsConfigurationAndValidation(unittest.TestCase):
 
     def test_fetch_ncbi_panel_selection_and_predicted_flag_offline(self):
         self.assertEqual(len(get_targets_for_panel("primary")), 3)
-        self.assertEqual(len(get_targets_for_panel("alternative")), 8)
-        self.assertEqual(len(get_targets_for_panel("all_surface")), 11)
+        for retired_panel in ("alternative", "all_surface"):
+            with self.assertRaises(ValueError):
+                get_targets_for_panel(retired_panel)
         self.assertFalse(is_valid_transcript_accession("XM_000001.1", allow_predicted=False))
         self.assertTrue(is_valid_transcript_accession("XM_000001.1", allow_predicted=True))
         self.assertFalse(is_valid_protein_accession("XP_000001.1", allow_predicted=False))

@@ -64,14 +64,14 @@ class TestSingleCellCoexpression(unittest.TestCase):
                 modality="single_cell",
             )
 
-    def test_rejects_intracellular_markers_restricted_targets_and_gse184031(self):
+    def test_rejects_intracellular_markers_former_alternatives_and_gse184031(self):
         expr = pd.DataFrame(
-            {"CD19": [5.0, 6.0], "CD22": [4.0, 5.0], "CD24": [7.0, 8.0], "CCND1": [9.0, 9.0]},
+            {"CD19": [5.0, 6.0], "MS4A1": [4.0, 5.0], "CD22": [7.0, 8.0], "CCND1": [9.0, 9.0]},
             index=["c1", "c2"],
         )
         meta = pd.DataFrame({"donor_id": ["D1", "D2"]}, index=["c1", "c2"])
 
-        for bad_combo in [("CD19", "CCND1"), ("CD19", "SOX11"), ("PAX5", "CD5")]:
+        for bad_combo in [("CD19", "CCND1"), ("CD19", "SOX11"), ("PAX5", "CD5"), ("CD19", "CD24"), ("CD19", "CD79B"), ("CD19", "ROR1")]:
             with self.subTest(combo=bad_combo):
                 with self.assertRaises(ValueError):
                     analyze_target_coexpression(
@@ -81,23 +81,16 @@ class TestSingleCellCoexpression(unittest.TestCase):
                         metadata_df=meta,
                     )
 
-        # CD24 restricted away from LBCL/MCL, allowed in R/R B-ALL
-        for restricted_dis in ("LBCL", "MCL"):
-            with self.assertRaises(ValueError):
-                analyze_target_coexpression(
-                    restricted_dis,
-                    combinations=[("CD19", "CD24")],
-                    expression_df=expr,
-                    metadata_df=meta,
-                )
-
         ball_res = analyze_target_coexpression(
             "R/R B-ALL",
-            combinations=[("CD19", "CD24")],
+            combinations=[("CD19", "MS4A1"), ("CD19", "CD22")],
             expression_df=expr,
             metadata_df=meta,
         )
-        self.assertEqual(ball_res["summary_df"].iloc[0]["combination_label"], "CD19 + CD24")
+        self.assertEqual(
+            set(ball_res["summary_df"]["combination_label"]),
+            {"CD19 + MS4A1", "CD19 + CD22"},
+        )
 
         # GSE184031 blocked from malignant MCL quantification
         with self.assertRaises(ValueError) as ctx:
@@ -112,22 +105,22 @@ class TestSingleCellCoexpression(unittest.TestCase):
         self.assertIn("GSE184031", str(ctx.exception))
 
     def test_exact_pairwise_and_multi_target_arithmetic_unequal_donors(self):
-        # Donor 1 (100 cells): 60 (CD19+, CD22+), 20 (CD19+, CD22-), 10 (CD19-, CD22+), 10 (CD19-, CD22-); CD72+ in first 90
-        # Donor 2 (10 cells):  2 (CD19+, CD22+),  2 (CD19+, CD22-),  4 (CD19-, CD22+),  2 (CD19-, CD22-); CD72+ in last 6
+        # Donor 1 (100 cells): 60 (CD19+, CD22+), 20 (CD19+, CD22-), 10 (CD19-, CD22+), 10 (CD19-, CD22-); MS4A1+ in first 90
+        # Donor 2 (10 cells):  2 (CD19+, CD22+),  2 (CD19+, CD22-),  4 (CD19-, CD22+),  2 (CD19-, CD22-); MS4A1+ in last 6
         d1_cd19 = [3.0] * 60 + [3.0] * 20 + [0.0] * 10 + [0.0] * 10
         d1_cd22 = [3.0] * 60 + [0.0] * 20 + [3.0] * 10 + [0.0] * 10
-        d1_cd72 = [1.5] * 90 + [0.0] * 10
+        d1_ms4a1 = [1.5] * 90 + [0.0] * 10
 
         d2_cd19 = [3.0] * 2 + [3.0] * 2 + [0.0] * 4 + [0.0] * 2
         d2_cd22 = [3.0] * 2 + [0.0] * 2 + [3.0] * 4 + [0.0] * 2
-        d2_cd72 = [0.0] * 4 + [1.5] * 6
+        d2_ms4a1 = [0.0] * 4 + [1.5] * 6
 
         cids = [f"d1_{i}" for i in range(100)] + [f"d2_{i}" for i in range(10)]
         expr = pd.DataFrame(
             {
                 "CD19": d1_cd19 + d2_cd19,
                 "CD22": d1_cd22 + d2_cd22,
-                "CD72": d1_cd72 + d2_cd72,
+                "MS4A1": d1_ms4a1 + d2_ms4a1,
             },
             index=cids,
         )
@@ -142,7 +135,7 @@ class TestSingleCellCoexpression(unittest.TestCase):
 
         res = analyze_target_coexpression(
             "R/R B-ALL",
-            combinations=[("CD19", "CD22"), ("CD19", "CD22", "CD72")],
+            combinations=[("CD19", "CD22"), ("CD19", "CD22", "MS4A1")],
             expression_df=expr,
             metadata_df=meta,
             sensitivity_thresholds=[0.0, 2.0],
@@ -151,60 +144,58 @@ class TestSingleCellCoexpression(unittest.TestCase):
         donor_df = res["donor_metrics_df"]
         summary_df = res["summary_df"]
 
-        # Check threshold > 0.0 for CD19 + CD22
+        # Check threshold > 0.0 for CD19 + CD22 (strict Phase 5 fractions in [0.0, 1.0])
         d1_pair = donor_df[
             (donor_df["donor_id"] == "D1")
             & (donor_df["combination_label"] == "CD19 + CD22")
-            & (donor_df["expr_threshold"] == 0.0)
+            & (donor_df["detection_threshold"] == 0.0)
         ].iloc[0]
-        self.assertAlmostEqual(d1_pair["both_positive_pct"], 60.0)
-        self.assertAlmostEqual(d1_pair["target_a_only_pct"], 20.0)
-        self.assertAlmostEqual(d1_pair["target_b_only_pct"], 10.0)
-        self.assertAlmostEqual(d1_pair["all_negative_pct"], 10.0)
-        self.assertAlmostEqual(d1_pair["union_coverage_pct"], 90.0)
-        # If CD19 is lost, CD22 retains 60 + 10 = 70%
-        self.assertAlmostEqual(d1_pair["residual_coverage_if_cd19_lost_pct"], 70.0)
+        self.assertAlmostEqual(d1_pair["fraction_cells_both_targets_rna_detected"], 0.60)
+        self.assertAlmostEqual(d1_pair["fraction_cells_target_a_only_rna_detected"], 0.20)
+        self.assertAlmostEqual(d1_pair["fraction_cells_target_b_only_rna_detected"], 0.10)
+        self.assertAlmostEqual(d1_pair["fraction_cells_no_target_rna_detected"], 0.10)
+        self.assertAlmostEqual(d1_pair["fraction_cells_any_target_rna_detected"], 0.90)
+        for forbidden_col in ("union_coverage_pct", "residual_coverage_if_cd19_lost_pct"):
+            self.assertNotIn(forbidden_col, donor_df.columns)
+            self.assertNotIn(forbidden_col, summary_df.columns)
 
         d2_pair = donor_df[
             (donor_df["donor_id"] == "D2")
             & (donor_df["combination_label"] == "CD19 + CD22")
-            & (donor_df["expr_threshold"] == 0.0)
+            & (donor_df["detection_threshold"] == 0.0)
         ].iloc[0]
-        self.assertAlmostEqual(d2_pair["both_positive_pct"], 20.0)
-        self.assertAlmostEqual(d2_pair["target_a_only_pct"], 20.0)
-        self.assertAlmostEqual(d2_pair["target_b_only_pct"], 40.0)
-        self.assertAlmostEqual(d2_pair["all_negative_pct"], 20.0)
-        self.assertAlmostEqual(d2_pair["union_coverage_pct"], 80.0)
-        # If CD19 is lost, CD22 retains 20 + 40 = 60%
-        self.assertAlmostEqual(d2_pair["residual_coverage_if_cd19_lost_pct"], 60.0)
+        self.assertAlmostEqual(d2_pair["fraction_cells_both_targets_rna_detected"], 0.20)
+        self.assertAlmostEqual(d2_pair["fraction_cells_target_a_only_rna_detected"], 0.20)
+        self.assertAlmostEqual(d2_pair["fraction_cells_target_b_only_rna_detected"], 0.40)
+        self.assertAlmostEqual(d2_pair["fraction_cells_no_target_rna_detected"], 0.20)
+        self.assertAlmostEqual(d2_pair["fraction_cells_any_target_rna_detected"], 0.80)
 
-        # Donor-level equal weighting: mean(60%, 20%) = 40.0%, union mean(90%, 80%) = 85.0%, IQR(Q75-Q25 of [80, 90]) = 5.0
+        # Donor-level equal weighting: mean(0.60, 0.20) = 0.40, any-target mean(0.90, 0.80) = 0.85, IQR = 0.05
         sum_pair = summary_df[
             (summary_df["combination_label"] == "CD19 + CD22")
-            & (summary_df["expr_threshold"] == 0.0)
+            & (summary_df["detection_threshold"] == 0.0)
         ].iloc[0]
         self.assertEqual(sum_pair["donor_count"], 2)
-        self.assertEqual(sum_pair["cell_count"], 110)
-        self.assertAlmostEqual(sum_pair["both_positive_pct_mean"], 40.0)
-        self.assertAlmostEqual(sum_pair["union_coverage_pct_mean"], 85.0)
-        self.assertAlmostEqual(sum_pair["union_coverage_pct_iqr"], 5.0)
-        self.assertAlmostEqual(sum_pair["residual_coverage_if_cd19_lost_pct_mean"], 65.0)
+        self.assertEqual(sum_pair["total_cells"], 110)
+        self.assertAlmostEqual(sum_pair["fraction_cells_both_targets_rna_detected_mean"], 0.40)
+        self.assertAlmostEqual(sum_pair["fraction_cells_any_target_rna_detected_mean"], 0.85)
+        self.assertAlmostEqual(sum_pair["fraction_cells_any_target_rna_detected_iqr"], 0.05)
 
-        # Sensitivity threshold > 2.0 turns CD72 (1.5) negative while CD19/CD22 (3.0) stay positive
+        # Sensitivity threshold > 2.0 turns MS4A1 (1.5) negative while CD19/CD22 (3.0) stay positive
         sum_tri_hi = summary_df[
-            (summary_df["combination_label"] == "CD19 + CD22 + CD72")
-            & (summary_df["expr_threshold"] == 2.0)
+            (summary_df["combination_label"] == "CD19 + CD22 + MS4A1")
+            & (summary_df["detection_threshold"] == 2.0)
         ].iloc[0]
         self.assertEqual(sum_tri_hi["combo_size"], 3)
-        self.assertAlmostEqual(sum_tri_hi["all_positive_pct_mean"], 0.0)
-        self.assertAlmostEqual(sum_tri_hi["union_coverage_pct_mean"], 85.0)
+        self.assertAlmostEqual(sum_tri_hi["fraction_cells_all_targets_rna_detected_mean"], 0.0)
+        self.assertAlmostEqual(sum_tri_hi["fraction_cells_any_target_rna_detected_mean"], 0.85)
 
     def test_stratification_across_lbcl_subtypes_and_rr_ball_treatment_states(self):
         # LBCL GCB vs ABC
         lbcl_expr = pd.DataFrame(
             {
                 "CD19": [5.0, 5.0, 4.0, 4.0],
-                "CD79B": [0.0, 0.0, 5.0, 5.0],
+                "MS4A1": [0.0, 0.0, 5.0, 5.0],
             },
             index=["l1", "l2", "l3", "l4"],
         )
@@ -218,7 +209,7 @@ class TestSingleCellCoexpression(unittest.TestCase):
         )
         lbcl_res = analyze_target_coexpression(
             "LBCL",
-            combinations=[("CD19", "CD79B")],
+            combinations=[("CD19", "MS4A1")],
             expression_df=lbcl_expr,
             metadata_df=lbcl_meta,
             dataset_accession="GSE182434",
@@ -227,10 +218,10 @@ class TestSingleCellCoexpression(unittest.TestCase):
         lbcl_sum = lbcl_res["summary_df"]
         gcb_row = lbcl_sum[lbcl_sum["subtype"] == "GCB"].iloc[0]
         abc_row = lbcl_sum[lbcl_sum["subtype"] == "ABC"].iloc[0]
-        self.assertAlmostEqual(gcb_row["both_positive_pct_mean"], 0.0)
-        self.assertAlmostEqual(abc_row["both_positive_pct_mean"], 100.0)
+        self.assertAlmostEqual(gcb_row["fraction_cells_both_targets_rna_detected_mean"], 0.0)
+        self.assertAlmostEqual(abc_row["fraction_cells_both_targets_rna_detected_mean"], 1.0)
 
-        # R/R B-ALL pre_treatment vs relapse: CD19 drops at relapse while CD22 rescues coverage
+        # R/R B-ALL pre_treatment vs relapse: CD19 RNA non-detected at relapse while CD22 RNA detected
         ball_expr = pd.DataFrame(
             {
                 "CD19": [5.0, 5.0, 0.0, 0.0],
@@ -257,21 +248,22 @@ class TestSingleCellCoexpression(unittest.TestCase):
         ball_sum = ball_res["summary_df"]
         pre_row = ball_sum[ball_sum["treatment_status"] == "pre_treatment"].iloc[0]
         rel_row = ball_sum[ball_sum["treatment_status"] == "relapse"].iloc[0]
-        self.assertAlmostEqual(pre_row["both_positive_pct_mean"], 100.0)
-        self.assertAlmostEqual(rel_row["both_positive_pct_mean"], 0.0)
-        self.assertAlmostEqual(rel_row["target_b_only_pct_mean"], 100.0)
-        self.assertAlmostEqual(rel_row["union_coverage_pct_mean"], 100.0)
-        self.assertAlmostEqual(rel_row["residual_coverage_if_cd19_lost_pct_mean"], 100.0)
+        self.assertAlmostEqual(pre_row["fraction_cells_both_targets_rna_detected_mean"], 1.0)
+        self.assertAlmostEqual(rel_row["fraction_cells_both_targets_rna_detected_mean"], 0.0)
+        self.assertAlmostEqual(rel_row["fraction_cells_target_b_only_rna_detected_mean"], 1.0)
+        self.assertAlmostEqual(rel_row["fraction_cells_any_target_rna_detected_mean"], 1.0)
+        self.assertFalse(rel_row["rna_non_detection_proves_antigen_loss"])
+        self.assertFalse(rel_row["surface_protein_coexpression_inferred"])
 
     def test_caveat_flags_and_end_to_end_tables_provenance_figure_in_tempdir(self):
-        genes = ["CD19", "CD22", "CD79B", "CD72"]
+        genes = ["CD19", "MS4A1", "CD22"]
         adata = ad.AnnData(
             X=np.array(
                 [
-                    [4.0, 4.0, 3.0, 2.0],
-                    [4.0, 0.0, 3.0, 2.0],
-                    [0.0, 4.0, 3.0, 0.0],
-                    [0.0, 0.0, 0.0, 0.0],
+                    [4.0, 3.0, 4.0],
+                    [4.0, 3.0, 0.0],
+                    [0.0, 3.0, 4.0],
+                    [0.0, 0.0, 0.0],
                 ],
                 dtype=float,
             ),
@@ -288,7 +280,7 @@ class TestSingleCellCoexpression(unittest.TestCase):
 
         res = analyze_target_coexpression(
             "LBCL",
-            combinations=[("CD19", "CD22"), ("CD19", "CD79B"), ("CD19", "CD22", "CD72")],
+            combinations=[("CD19", "MS4A1"), ("CD19", "CD22"), ("CD19", "MS4A1", "CD22")],
             adata=adata,
             dataset_accession="GSE182434",
             require_manifest=True,
@@ -313,7 +305,9 @@ class TestSingleCellCoexpression(unittest.TestCase):
             self.assertEqual(fig_path.read_bytes()[:8], b"\x89PNG\r\n\x1a\n")
 
             sum_csv = pd.read_csv(saved["summary_path"])
-            self.assertFalse(sum_csv["rna_proves_surface_density"].any())
+            self.assertFalse(sum_csv["rna_proves_surface_antigen_positivity"].any())
+            self.assertFalse(sum_csv["rna_non_detection_proves_antigen_loss"].any())
+            self.assertFalse(sum_csv["surface_protein_coexpression_inferred"].any())
             self.assertFalse(sum_csv["dual_target_superiority_proven"].any())
             for flag in COEXPRESSION_CAVEAT_FLAGS:
                 self.assertIn(flag, sum_csv["caveat_flags"].iloc[0])

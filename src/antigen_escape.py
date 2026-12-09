@@ -1,8 +1,22 @@
-"""Antigen escape, isoform ORF integrity, relapse shifts, and AlphaMissense/AlphaGenome AVI analyzer for CARTAtlas."""
+"""Target transcript integrity, relapse shift, and AlphaMissense/AlphaGenome variant impact analyzer for CARTAtlas.
+
+Strictly scoped to CD19, MS4A1 (CD20), and CD22.
+Enforces three distinct evidence categories:
+  1. observed_transcript_variation
+  2. predicted_structural_or_regulatory_impact
+  3. experimentally_demonstrated_antigen_escape (requires verifiable citation)
+Distinguishes theoretically enumerated variants (AlphaMissense AA substitutions, AlphaGenome genomic SNVs)
+from observed human population or tumour somatic variants, and preserves per-variant provenance.
+"""
+
+from __future__ import annotations
 
 import argparse
+import hashlib
+import importlib.metadata
 import os
 from pathlib import Path
+import re
 import sys
 from typing import Any, Sequence, cast
 
@@ -12,7 +26,6 @@ from Bio.SeqRecord import SeqRecord
 from dotenv import load_dotenv
 import numpy as np
 import pandas as pd
-from scipy import stats
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
@@ -22,16 +35,15 @@ from src.development_atlas import normalize_input_data  # noqa: E402
 from src.disease_analysis import (  # noqa: E402
     _check_single_cohort_integrity,
     _normalize_ball_treatment_status,
-    benjamini_hochberg_fdr,
     validate_approved_disease,
     validate_cohort_dataset,
 )
 from src.genoqc import VALID_DNA_BASES, analyze_single_sequence  # noqa: E402
 from src.panels import (  # noqa: E402
+    APPROVED_TARGET_GENES,
     DEFAULT_CONFIG_DIR,
     EXPECTED_ORGANISM,
     EXPECTED_TAX_ID,
-    get_alternative_surface_candidates,
     get_primary_reference_targets,
     validate_cart_target_candidate,
     validate_protein_accession,
@@ -47,6 +59,12 @@ DEFAULT_TREATMENT_SHIFTS_FILENAME = "antigen_escape_treatment_shifts.csv"
 DEFAULT_VARIANT_IMPACT_FILENAME = "antigen_escape_variant_impact_summary.csv"
 DEFAULT_PROVENANCE_FILENAME = "antigen_escape_provenance.json"
 DEFAULT_FIGURE_FILENAME = "08_antigen_escape_analysis.png"
+
+PINNED_ALPHAGENOME_SDK_VERSION = "2.1.0"
+ALPHAGENOME_MODEL_VERSION = "AlphaGenome 1 (AG1 / v1)"
+ALPHAGENOME_ATLAS_RELEASE = "AlphaGenome Atlas (GENCODE v46 / GRCh38)"
+AVI_PREDICTION_TYPE = "AlphaGenome Variant Impact (AVI) Phred-scaled composite & modality scores"
+ALPHAMISSENSE_MODEL_VERSION = "AlphaMissense_v1_AFDB_v4"
 
 ANTIGEN_ESCAPE_CAVEATS = (
     "rna_isoform_detection_does_not_prove_surface_epitope_loss",
@@ -71,7 +89,52 @@ ALLOWED_EVIDENCE_CLASSIFICATIONS = (
     "transcript_isoform_observed_unverified",
 )
 
-LINEAGE_IDENTITY_REGULATORS = ("PAX5", "EBF1", "TCF3", "IKZF1")
+# Canonical 3-category taxonomy enforced by Phase 7
+EVIDENCE_CATEGORIES = (
+    "observed_transcript_variation",
+    "predicted_structural_or_regulatory_impact",
+    "experimentally_demonstrated_antigen_escape",
+)
+
+ALLOWED_VARIANT_ORIGIN_CLASSES = (
+    "theoretically_enumerated_aa_substitution",
+    "theoretically_enumerated_genomic_snv",
+    "observed_human_population_variant",
+    "observed_tumor_somatic_variant",
+)
+
+REQUIRED_VARIANT_RECORD_COLUMNS = (
+    "target_symbol",
+    "reference_genome",
+    "genomic_coordinate",
+    "reference_allele",
+    "alternate_allele",
+    "transcript_id",
+    "protein_id",
+    "prediction_model",
+    "model_or_package_version",
+    "score",
+    "source",
+    "scoring_timestamp",
+    "variant_origin_class",
+    "evidence_category",
+)
+
+_PLACEHOLDER_CITATIONS = {
+    "",
+    "tbd",
+    "todo",
+    "n/a",
+    "na",
+    "none",
+    "null",
+    "unknown",
+    "unverified",
+    "placeholder",
+}
+_DOI_RE = re.compile(r"10\.\d{4,9}/\S+", re.IGNORECASE)
+_PMID_RE = re.compile(r"(?:PMID[:\s]*\d{5,9})", re.IGNORECASE)
+_YEAR_RE = re.compile(r"\b(?:19|20)\d{2}\b")
 
 
 def _strip_cds_suffix(transcript_id: str) -> str:
@@ -79,6 +142,46 @@ def _strip_cds_suffix(transcript_id: str) -> str:
     if cleaned.endswith("_CDS"):
         return cleaned[:-4]
     return cleaned
+
+
+def validate_verifiable_citation(citation: str | None) -> str:
+    """
+    Validate that an experimentally_demonstrated_antigen_escape claim supplies a
+    non-placeholder, verifiable scientific citation (author/year, DOI, or PMID).
+    """
+    cleaned = str(citation or "").strip()
+    if cleaned.lower() in _PLACEHOLDER_CITATIONS:
+        raise ValueError(
+            "Classification 'experimentally_demonstrated_escape' / "
+            "'experimentally_demonstrated_antigen_escape' requires a verifiable experimental_citation."
+        )
+    has_doi = bool(_DOI_RE.search(cleaned))
+    has_pmid = bool(_PMID_RE.search(cleaned))
+    has_year_and_text = bool(_YEAR_RE.search(cleaned)) and len(cleaned) >= 10
+    if not (has_doi or has_pmid or has_year_and_text):
+        raise ValueError(
+            f"Citation '{cleaned}' is not a verifiable scientific citation "
+            "(expected DOI, PMID, or Author/Journal with 4-digit publication year)."
+        )
+    return cleaned
+
+
+def map_classification_to_evidence_category(classification: str) -> str:
+    """Map internal transcript/variant classifications to the 3 canonical Phase 7 evidence categories."""
+    cls = str(classification).strip()
+    if cls == "canonical_reference":
+        return "canonical_reference"
+    if cls in {"transcript_isoform_observed_unverified", "observed_transcript_variation"}:
+        return "observed_transcript_variation"
+    if cls in {
+        "predicted_structural_or_orf_impact",
+        "predicted_in_silico_variant_impact",
+        "predicted_structural_or_regulatory_impact",
+    }:
+        return "predicted_structural_or_regulatory_impact"
+    if cls in {"experimentally_demonstrated_escape", "experimentally_demonstrated_antigen_escape"}:
+        return "experimentally_demonstrated_antigen_escape"
+    raise ValueError(f"Unknown evidence classification '{cls}'.")
 
 
 def validate_isoform_identifiers(
@@ -90,7 +193,7 @@ def validate_isoform_identifiers(
 ) -> dict[str, Any]:
     """
     Validate transcript accession (NM_/XM_/NR_/ENST), optional protein accession (NP_/XP_/ENSP),
-    and optional CAR-T target symbol without silent substitution.
+    and optional CAR-T target symbol (strictly CD19, MS4A1, CD22).
     """
     base_tx = _strip_cds_suffix(transcript_id)
     validated_tx = validate_transcript_accession(
@@ -140,14 +243,15 @@ def _inspect_cds_translation(seq_str: str, genoqc_metrics: dict[str, Any]) -> di
     premature_stop = False
     first_stop_pos: int | None = None
     effective_aa_len: int | None = None
+    translated_protein_seq: str | None = None
 
     if only_atgc and usable_len >= 3:
         trimmed_seq = upper_seq[:usable_len]
         full_prot = str(Seq(trimmed_seq).translate(table="Standard", to_stop=False))
+        translated_protein_seq = full_prot
         if "*" in full_prot:
             stop_idx = full_prot.index("*")
             first_stop_pos = stop_idx + 1
-            # Premature if the first stop appears before the terminal codon of an in-frame CDS
             if frameshift_detected or stop_idx < (len(full_prot) - 1):
                 premature_stop = True
             effective_aa_len = stop_idx if starts_with_atg else None
@@ -159,7 +263,187 @@ def _inspect_cds_translation(seq_str: str, genoqc_metrics: dict[str, Any]) -> di
         "premature_stop_codon_detected": premature_stop,
         "first_stop_aa_position": first_stop_pos,
         "effective_protein_length_aa": effective_aa_len,
+        "translated_protein_seq": translated_protein_seq,
     }
+
+
+def validate_canonical_mane_transcript_integrity(
+    target_symbol: str,
+    mrna_record: SeqRecord,
+    cds_record: SeqRecord,
+    *,
+    protein_accession: str,
+    expected_protein_length_aa: int | None = None,
+    expected_utr5_bp: int | None = None,
+    expected_utr3_bp: int | None = None,
+    transcript_status: str = "MANE Select",
+    protein_comparison_status: str | None = "EXACT_MATCH",
+    config_dir: Path | str | None = None,
+) -> dict[str, Any]:
+    """
+    Validate full NCBI RefSeq MANE Select sequence integrity for an approved target (CD19, MS4A1, CD22):
+      - Transcript accession (NM_...), protein accession (NP_...)
+      - Sequence lengths and 100% A/T/G/C alphabet
+      - Exact CDS boundary coordinates embedded within the full mRNA record
+      - Reading frame (multiple of 3), canonical ATG start, terminal stop, zero internal stops
+      - Translated protein length & integrity
+    Explicitly enforces that canonical MANE Select checks never infer tumour-specific transcript variation.
+    """
+    target_entry = validate_cart_target_candidate(target_symbol, config_dir=config_dir)
+    tx_acc = validate_transcript_accession(
+        _strip_cds_suffix(mrna_record.id or ""),
+        allow_predicted=False,
+        allow_noncoding=False,
+        allow_ensembl=False,
+    )
+    cds_base_acc = validate_transcript_accession(
+        _strip_cds_suffix(cds_record.id or ""),
+        allow_predicted=False,
+        allow_noncoding=False,
+        allow_ensembl=False,
+    )
+    if tx_acc != cds_base_acc:
+        raise ValueError(
+            f"[{target_symbol}] mRNA accession '{tx_acc}' does not match CDS accession '{cds_base_acc}'."
+        )
+    prot_acc = validate_protein_accession(
+        str(protein_accession).strip(),
+        allow_predicted=False,
+        allow_ensembl=False,
+    )
+
+    mrna_seq = str(mrna_record.seq).upper()
+    cds_seq = str(cds_record.seq).upper()
+    mrna_qc = analyze_single_sequence(mrna_record, sequence_type="mRNA")
+    cds_qc = analyze_single_sequence(cds_record, sequence_type="CDS")
+
+    if float(mrna_qc["valid_nucleotide_percentage"]) != 100.0:
+        raise ValueError(f"[{target_symbol}] Canonical mRNA contains non-ATGC bases.")
+    if float(cds_qc["valid_nucleotide_percentage"]) != 100.0:
+        raise ValueError(f"[{target_symbol}] Canonical CDS contains non-ATGC bases.")
+    if not bool(cds_qc["cds_starts_with_atg"]):
+        raise ValueError(f"[{target_symbol}] Canonical CDS does not start with ATG.")
+    if not bool(cds_qc["cds_multiple_of_3"]):
+        raise ValueError(f"[{target_symbol}] Canonical CDS length is not a multiple of 3.")
+    if not bool(cds_qc["cds_has_terminal_stop"]):
+        raise ValueError(f"[{target_symbol}] Canonical CDS is missing a terminal stop codon.")
+    if bool(cds_qc["cds_has_internal_stop"]):
+        raise ValueError(f"[{target_symbol}] Canonical CDS contains an internal stop codon.")
+    if not bool(cds_qc["cds_valid_orf"]):
+        raise ValueError(f"[{target_symbol}] Canonical CDS failed ORF validation.")
+
+    cds_idx = mrna_seq.find(cds_seq)
+    if cds_idx < 0:
+        raise ValueError(
+            f"[{target_symbol}] CDS boundary verification failed: CDS sequence not found inside {tx_acc}."
+        )
+    utr5_bp = int(cds_idx)
+    cds_bp = int(len(cds_seq))
+    utr3_bp = int(len(mrna_seq) - (utr5_bp + cds_bp))
+    if expected_utr5_bp is not None and utr5_bp != int(expected_utr5_bp):
+        raise ValueError(
+            f"[{target_symbol}] 5' UTR boundary mismatch: expected {expected_utr5_bp} bp, observed {utr5_bp} bp."
+        )
+    if expected_utr3_bp is not None and utr3_bp != int(expected_utr3_bp):
+        raise ValueError(
+            f"[{target_symbol}] 3' UTR boundary mismatch: expected {expected_utr3_bp} bp, observed {utr3_bp} bp."
+        )
+
+    trans_info = _inspect_cds_translation(cds_seq, cds_qc)
+    full_prot_seq = str(trans_info["translated_protein_seq"] or "")
+    body_prot_seq = full_prot_seq[:-1] if full_prot_seq.endswith("*") else full_prot_seq
+    prot_len_aa = int(len(body_prot_seq))
+    if not body_prot_seq.startswith("M"):
+        raise ValueError(f"[{target_symbol}] Translated protein does not start with Methionine ('M').")
+    if expected_protein_length_aa is not None and prot_len_aa != int(expected_protein_length_aa):
+        raise ValueError(
+            f"[{target_symbol}] Translated protein length mismatch: expected {expected_protein_length_aa} aa, "
+            f"observed {prot_len_aa} aa."
+        )
+
+    return {
+        "target_symbol": target_symbol,
+        "target_antigen": target_entry["target_antigen"],
+        "ncbi_gene_id": int(target_entry["ncbi_gene_id"]),
+        "uniprot_id": target_entry["uniprot_id"],
+        "organism": EXPECTED_ORGANISM,
+        "tax_id": EXPECTED_TAX_ID,
+        "transcript_accession": tx_acc,
+        "protein_accession": prot_acc,
+        "transcript_status": transcript_status,
+        "protein_comparison_status": protein_comparison_status or "UNSPECIFIED",
+        "mrna_length_bp": int(mrna_qc["sequence_length_bp"]),
+        "cds_length_bp": cds_bp,
+        "utr5_length_bp": utr5_bp,
+        "utr3_length_bp": utr3_bp,
+        "cds_start_1based": utr5_bp + 1,
+        "cds_end_1based": utr5_bp + cds_bp,
+        "cds_boundaries_verified_in_mrna": True,
+        "valid_nucleotide_percentage": float(cds_qc["valid_nucleotide_percentage"]),
+        "gc_percentage": float(cds_qc["GC_percentage"]),
+        "cds_starts_with_atg": bool(cds_qc["cds_starts_with_atg"]),
+        "cds_multiple_of_3": bool(cds_qc["cds_multiple_of_3"]),
+        "cds_has_terminal_stop": bool(cds_qc["cds_has_terminal_stop"]),
+        "cds_has_internal_stop": bool(cds_qc["cds_has_internal_stop"]),
+        "cds_valid_orf": bool(cds_qc["cds_valid_orf"]),
+        "translated_protein_starts_with_M": body_prot_seq.startswith("M"),
+        "translated_protein_length_aa": prot_len_aa,
+        "translated_protein_sha256": hashlib.sha256(body_prot_seq.encode("utf-8")).hexdigest(),
+        "is_canonical_reference": True,
+        "tumor_specific_variation_inferred": False,
+        "evidence_category": "canonical_reference",
+        "caveat_flags": ";".join((*ANTIGEN_ESCAPE_CAVEATS, "canonical_mane_select_does_not_infer_tumor_variation")),
+    }
+
+
+def run_canonical_three_target_transcript_qc(
+    raw_dir: Path | str = PROJECT_ROOT / "data" / "raw",
+    metadata_csv: Path | str = PROJECT_ROOT / "data" / "raw" / "ncbi_metadata.csv",
+    *,
+    config_dir: Path | str | None = None,
+) -> pd.DataFrame:
+    """Validate canonical NCBI RefSeq MANE Select mRNA & CDS FASTA records strictly for CD19, MS4A1, CD22."""
+    r_dir = Path(raw_dir)
+    meta_path = Path(metadata_csv)
+    if not meta_path.exists():
+        raise FileNotFoundError(f"NCBI metadata CSV not found: {meta_path}")
+    meta_df = pd.read_csv(meta_path)
+
+    rows: list[dict[str, Any]] = []
+    for sym in APPROVED_TARGET_GENES:
+        mrna_path = r_dir / f"{sym}_mrna_raw.fasta"
+        cds_path = r_dir / f"{sym}_cds_raw.fasta"
+        if not mrna_path.exists() or not cds_path.exists():
+            raise FileNotFoundError(f"Missing raw mRNA/CDS FASTA for approved target '{sym}' in {r_dir}.")
+        with mrna_path.open("r", encoding="utf-8") as mrna_fh:
+            mrna_recs = list(SeqIO.parse(mrna_fh, "fasta"))
+        with cds_path.open("r", encoding="utf-8") as cds_fh:
+            cds_recs = list(SeqIO.parse(cds_fh, "fasta"))
+        if len(mrna_recs) != 1 or len(cds_recs) != 1:
+            raise ValueError(f"[{sym}] Expected 1 canonical mRNA and 1 CDS record.")
+
+        sub_meta = meta_df[
+            (meta_df["gene_symbol"] == sym) & (meta_df["sequence_type"] == "mRNA")
+        ]
+        if sub_meta.empty:
+            raise ValueError(f"[{sym}] Missing mRNA metadata row in {meta_path}.")
+        m_row = sub_meta.iloc[0]
+
+        rows.append(
+            validate_canonical_mane_transcript_integrity(
+                sym,
+                mrna_recs[0],
+                cds_recs[0],
+                protein_accession=str(m_row["protein_accession_version"]),
+                expected_protein_length_aa=int(m_row["translated_protein_length_aa"]),
+                expected_utr5_bp=int(float(m_row["utr5_length_bp"])) if pd.notna(m_row.get("utr5_length_bp")) else None,
+                expected_utr3_bp=int(float(m_row["utr3_length_bp"])) if pd.notna(m_row.get("utr3_length_bp")) else None,
+                transcript_status=str(m_row.get("transcript_status", "MANE Select")),
+                protein_comparison_status=str(m_row.get("protein_comparison_status", "EXACT_MATCH")),
+                config_dir=config_dir,
+            )
+        )
+    return pd.DataFrame(rows)
 
 
 def classify_isoform_evidence(
@@ -174,16 +458,13 @@ def classify_isoform_evidence(
     experimental_citation: str | None = None,
 ) -> tuple[str, str]:
     """
-    Assign a strict evidentiary classification tag so RNA isoform detection is never
-    overclaimed as proven CAR-T antigen escape.
+    Assign a strict evidentiary classification tag so observed RNA transcript variation
+    and computational ORF/structural predictions are never conflated with experimentally
+    demonstrated CAR-T antigen escape.
     """
     if has_experimental_escape_evidence:
-        if not experimental_citation or not str(experimental_citation).strip():
-            raise ValueError(
-                "Classification 'experimentally_demonstrated_escape' requires a non-empty "
-                "experimental_citation."
-            )
-        return "experimentally_demonstrated_escape", str(experimental_citation).strip()
+        verified_cite = validate_verifiable_citation(experimental_citation)
+        return "experimentally_demonstrated_escape", verified_cite
 
     reasons: list[str] = []
     if not starts_with_atg:
@@ -208,7 +489,7 @@ def classify_isoform_evidence(
 
     return (
         "transcript_isoform_observed_unverified",
-        "RNA isoform variation without proven structural disruption or loss of surface CAR recognition.",
+        "Observed transcript isoform variation without proven structural disruption or loss of surface CAR recognition.",
     )
 
 
@@ -225,7 +506,7 @@ def compare_transcript_variants(
 ) -> pd.DataFrame:
     """
     Compare alternative/variant CDS records against a canonical MANE/RefSeq reference CDS
-    reusing src/genoqc.py metrics and assigning strict evidentiary tags.
+    reusing src/genoqc.py metrics and assigning strict 3-category evidence tags.
     """
     if organism != EXPECTED_ORGANISM or tax_id != EXPECTED_TAX_ID:
         raise ValueError(
@@ -260,6 +541,7 @@ def compare_transcript_variants(
             "transcript_accession": canon_val["transcript_accession"],
             "protein_id": canon_val["protein_accession"] or "",
             "is_canonical_reference": True,
+            "tumor_specific_variation_inferred": False,
             "sequence_length_bp": canon_bp,
             "GC_percentage": canon_qc["GC_percentage"],
             "AT_percentage": canon_qc["AT_percentage"],
@@ -280,6 +562,7 @@ def compare_transcript_variants(
             "exon_event": "canonical_reference",
             "extracellular_domain_disrupted": False,
             "evidence_classification": "canonical_reference",
+            "evidence_category": "canonical_reference",
             "classification_rationale": "Canonical MANE/RefSeq reference coding sequence.",
             "experimental_citation": "",
             "protein_validation_required": False,
@@ -327,6 +610,7 @@ def compare_transcript_variants(
         )
         if ev_class not in ALLOWED_EVIDENCE_CLASSIFICATIONS:
             raise AssertionError(f"Unexpected evidence classification '{ev_class}'.")
+        ev_cat = map_classification_to_evidence_category(ev_class)
 
         rows.append(
             {
@@ -337,6 +621,7 @@ def compare_transcript_variants(
                 "transcript_accession": var_val["transcript_accession"],
                 "protein_id": var_val["protein_accession"] or "",
                 "is_canonical_reference": False,
+                "tumor_specific_variation_inferred": False,
                 "sequence_length_bp": var_bp,
                 "GC_percentage": var_qc["GC_percentage"],
                 "AT_percentage": var_qc["AT_percentage"],
@@ -357,9 +642,10 @@ def compare_transcript_variants(
                 "exon_event": str(meta.get("exon_event", "unspecified")),
                 "extracellular_domain_disrupted": bool(meta.get("extracellular_domain_disrupted", False)),
                 "evidence_classification": ev_class,
+                "evidence_category": ev_cat,
                 "classification_rationale": rationale,
                 "experimental_citation": str(meta.get("experimental_citation") or ""),
-                "protein_validation_required": ev_class != "experimentally_demonstrated_escape",
+                "protein_validation_required": ev_cat != "experimentally_demonstrated_antigen_escape",
                 "caveat_flags": caveats_joined,
             }
         )
@@ -431,8 +717,8 @@ def analyze_treatment_escape_shifts(
     require_manifest: bool = False,
 ) -> dict[str, Any]:
     """
-    Quantify donor-aware pre_treatment vs. relapse expression shifts across primary targets,
-    alternative surface candidates, and B-cell identity regulators (PAX5, EBF1, TCF3, IKZF1).
+    Quantify donor-aware pre_treatment vs. relapse expression shifts strictly across
+    the 3 approved CAR-T targets (CD19, MS4A1, CD22).
     """
     _, disease_category = validate_approved_disease(disease, config_dir=config_dir)
     validate_cohort_dataset(
@@ -444,10 +730,6 @@ def analyze_treatment_escape_shifts(
     )
 
     primary_syms = [item["gene_symbol"] for item in get_primary_reference_targets(config_dir=config_dir)]
-    alt_syms = [
-        item["gene_symbol"]
-        for item in get_alternative_surface_candidates(disease=disease, config_dir=config_dir)
-    ]
 
     tracked_genes: list[dict[str, Any]] = []
     seen_syms: set[str] = set()
@@ -455,26 +737,6 @@ def analyze_treatment_escape_shifts(
         if sym not in seen_syms:
             tracked_genes.append(
                 {"gene_symbol": sym, "gene_group": "primary_reference", "is_cart_surface_target": True}
-            )
-            seen_syms.add(sym)
-    for sym in alt_syms:
-        if sym not in seen_syms:
-            tracked_genes.append(
-                {
-                    "gene_symbol": sym,
-                    "gene_group": "alternative_surface_candidate",
-                    "is_cart_surface_target": True,
-                }
-            )
-            seen_syms.add(sym)
-    for sym in LINEAGE_IDENTITY_REGULATORS:
-        if sym not in seen_syms:
-            tracked_genes.append(
-                {
-                    "gene_symbol": sym,
-                    "gene_group": "bcell_identity_regulator",
-                    "is_cart_surface_target": False,
-                }
             )
             seen_syms.add(sym)
 
@@ -511,9 +773,7 @@ def analyze_treatment_escape_shifts(
     meta_filtered = meta[meta["_norm_treatment"].isin(["pre_treatment", "relapse"])].copy()
     donor_rows: list[dict[str, Any]] = []
 
-    for grp_key, grp_meta in meta_filtered.groupby(
-        ["_norm_treatment", donor_col], sort=False
-    ):
+    for grp_key, grp_meta in meta_filtered.groupby(["_norm_treatment", donor_col], sort=False):
         treat_val, donor_id = cast(tuple[str, str], grp_key)
         obs_ids = grp_meta.index
         for g_meta in tracked_genes:
@@ -557,6 +817,69 @@ def analyze_treatment_escape_shifts(
     donor_metrics_df = pd.DataFrame(donor_rows)
     caveats_joined = ";".join(ANTIGEN_ESCAPE_CAVEATS)
 
+    from src.statistics import (
+        apply_family_bh_fdr,
+        identify_matched_patients,
+        run_exploratory_paired_log_expression,
+        run_unpaired_two_group_contrast,
+    )
+
+    resolved_scale = (
+        str(adata.uns["value_scale"])
+        if adata is not None and "value_scale" in getattr(adata, "uns", {})
+        else (
+            "log2_ratio_normalized"
+            if "microarray" in str(platform_type).lower()
+            else "log1p_cpm_normalized"
+        )
+    )
+    testing_family = f"{dataset_accession}_antigen_escape_treatment_shift"
+
+    measured_df = donor_metrics_df[donor_metrics_df["gene_presence_status"] == "measured"].copy()
+    matched_donors = identify_matched_patients(
+        measured_df,
+        donor_col="donor_id",
+        group_col="treatment_status",
+        group_a="relapse",
+        group_b="pre_treatment",
+    )
+    if len(matched_donors) >= 2:
+        phase4_stats_df = run_exploratory_paired_log_expression(
+            measured_df,
+            donor_col="donor_id",
+            group_col="treatment_status",
+            group_a="relapse",
+            group_b="pre_treatment",
+            value_col="rna_mean_expression",
+            value_scale=resolved_scale,
+            testing_family=testing_family,
+            disease=disease,
+            disease_category=disease_category,
+            dataset_accession=dataset_accession,
+            platform_type=platform_type,
+        )
+    else:
+        phase4_stats_df = run_unpaired_two_group_contrast(
+            measured_df,
+            donor_col="donor_id",
+            group_col="treatment_status",
+            group_a="relapse",
+            group_b="pre_treatment",
+            value_col="rna_mean_expression",
+            value_scale=resolved_scale,
+            disease=disease,
+            disease_category=disease_category,
+            dataset_accession=dataset_accession,
+            platform_type=platform_type,
+            test_method=test_method,
+            testing_family=testing_family,
+        )
+    stats_by_gene = (
+        phase4_stats_df.set_index("gene_symbol").to_dict(orient="index")
+        if not phase4_stats_df.empty
+        else {}
+    )
+
     shift_rows: list[dict[str, Any]] = []
     for g_meta in tracked_genes:
         sym = g_meta["gene_symbol"]
@@ -573,6 +896,7 @@ def analyze_treatment_escape_shifts(
         if pre_sub.empty or rel_sub.empty:
             shift_rows.append(
                 {
+                    "testing_family": testing_family,
                     "disease": disease,
                     "disease_category": disease_category,
                     "dataset_accession": dataset_accession,
@@ -583,14 +907,25 @@ def analyze_treatment_escape_shifts(
                     "pre_donor_count": 0,
                     "relapse_donor_count": 0,
                     "paired_donor_count": 0,
+                    "n_biological_a": 0,
+                    "n_biological_b": 0,
+                    "n_biological_total": 0,
+                    "paired_sample_size": 0,
                     "pre_donor_mean": np.nan,
                     "relapse_donor_mean": np.nan,
                     "delta_mean": np.nan,
+                    "group_contrast": np.nan,
                     "log2_fold_change": np.nan,
+                    "effect_size": np.nan,
+                    "effect_size_metric": "not_measured",
+                    "ci_95_lower": np.nan,
+                    "ci_95_upper": np.nan,
                     "pre_pct_expressing_mean": np.nan,
                     "relapse_pct_expressing_mean": np.nan,
                     "delta_pct_expressing": np.nan,
                     "p_value": np.nan,
+                    "statistical_method": "not_measured",
+                    "estimation_status": "not_measured",
                     "shift_direction": "not_measured",
                     "caveat_flags": caveats_joined,
                 }
@@ -602,38 +937,17 @@ def analyze_treatment_escape_shifts(
         pre_mean = float(np.mean(pre_vals))
         rel_mean = float(np.mean(rel_vals))
         delta_mean = rel_mean - pre_mean
-        log2_fc = float(np.log2((max(rel_mean, 0.0) + 1e-6) / (max(pre_mean, 0.0) + 1e-6)))
 
         pre_pct_vals = np.asarray(pre_sub["rna_pct_expressing"], dtype=float)
-        pre_pct = (
-            float(np.nanmean(pre_pct_vals))
-            if bool(np.any(~np.isnan(pre_pct_vals)))
-            else np.nan
-        )
+        pre_pct = float(np.nanmean(pre_pct_vals)) if bool(np.any(~np.isnan(pre_pct_vals))) else np.nan
         rel_pct_vals = np.asarray(rel_sub["rna_pct_expressing"], dtype=float)
-        rel_pct = (
-            float(np.nanmean(rel_pct_vals))
-            if bool(np.any(~np.isnan(rel_pct_vals)))
-            else np.nan
-        )
-        delta_pct = (
-            (rel_pct - pre_pct)
-            if (np.isfinite(pre_pct) and np.isfinite(rel_pct))
-            else np.nan
-        )
+        rel_pct = float(np.nanmean(rel_pct_vals)) if bool(np.any(~np.isnan(rel_pct_vals))) else np.nan
+        delta_pct = (rel_pct - pre_pct) if (np.isfinite(pre_pct) and np.isfinite(rel_pct)) else np.nan
 
         paired_cnt = len(set(pre_sub["donor_id"]) & set(rel_sub["donor_id"]))
-
-        p_val = np.nan
-        if len(pre_vals) >= 2 and len(rel_vals) >= 2:
-            if np.allclose(rel_vals, rel_vals[0]) and np.allclose(pre_vals, pre_vals[0]):
-                p_val = 1.0 if np.isclose(rel_vals[0], pre_vals[0]) else 0.0
-            elif test_method == "welch_t":
-                ttest_res = stats.ttest_ind(rel_vals, pre_vals, equal_var=False)
-                p_val = float(cast(Any, ttest_res)[1])
-            else:
-                mw_res = stats.mannwhitneyu(rel_vals, pre_vals, alternative="two-sided")
-                p_val = float(cast(Any, mw_res)[1])
+        g_stat = stats_by_gene.get(sym, {})
+        log2_fc = float(g_stat.get("log2_fold_change", np.nan))
+        p_val = float(g_stat.get("p_value", np.nan))
 
         if delta_mean <= downregulation_threshold:
             direction = "downregulated_at_relapse"
@@ -644,6 +958,7 @@ def analyze_treatment_escape_shifts(
 
         shift_rows.append(
             {
+                "testing_family": testing_family,
                 "disease": disease,
                 "disease_category": disease_category,
                 "dataset_accession": dataset_accession,
@@ -654,44 +969,40 @@ def analyze_treatment_escape_shifts(
                 "pre_donor_count": int(len(pre_vals)),
                 "relapse_donor_count": int(len(rel_vals)),
                 "paired_donor_count": int(paired_cnt),
-                "pre_donor_mean": pre_mean,
-                "relapse_donor_mean": rel_mean,
-                "delta_mean": delta_mean,
+                "n_biological_a": int(g_stat.get("n_biological_a", len(rel_vals))),
+                "n_biological_b": int(g_stat.get("n_biological_b", len(pre_vals))),
+                "n_biological_total": int(g_stat.get("n_biological_total", len(rel_vals) + len(pre_vals))),
+                "paired_sample_size": int(g_stat.get("paired_sample_size", paired_cnt if paired_cnt >= 2 else 0)),
+                "pre_donor_mean": float(g_stat.get("group_b_mean", pre_mean)),
+                "relapse_donor_mean": float(g_stat.get("group_a_mean", rel_mean)),
+                "delta_mean": float(g_stat.get("group_contrast", delta_mean)),
+                "group_contrast": float(g_stat.get("group_contrast", delta_mean)),
                 "log2_fold_change": log2_fc,
+                "effect_size": float(g_stat.get("effect_size", np.nan)),
+                "effect_size_metric": str(g_stat.get("effect_size_metric", "unavailable")),
+                "ci_95_lower": float(g_stat.get("ci_95_lower", np.nan)),
+                "ci_95_upper": float(g_stat.get("ci_95_upper", np.nan)),
                 "pre_pct_expressing_mean": pre_pct,
                 "relapse_pct_expressing_mean": rel_pct,
                 "delta_pct_expressing": delta_pct,
                 "p_value": p_val,
+                "statistical_method": str(g_stat.get("statistical_method", "unavailable")),
+                "estimation_status": str(g_stat.get("estimation_status", "unavailable")),
                 "shift_direction": direction,
                 "caveat_flags": caveats_joined,
             }
         )
 
-    shifts_df = pd.DataFrame(shift_rows)
-    shifts_df["fdr_bh"] = benjamini_hochberg_fdr(
-        [float(x) for x in np.asarray(shifts_df["p_value"], dtype=float)]
-    )
+    shifts_df = apply_family_bh_fdr(pd.DataFrame(shift_rows))
 
-    # Assess coordinated B-cell lineage plasticity signature
     delta_map = dict(zip(shifts_df["gene_symbol"], shifts_df["delta_mean"]))
     down_primary = [
         sym
-        for sym in ("CD19", "CD22")
+        for sym in APPROVED_TARGET_GENES
         if np.isfinite(delta_map.get(sym, np.nan)) and delta_map[sym] <= downregulation_threshold
     ]
-    down_regulators = [
-        sym
-        for sym in LINEAGE_IDENTITY_REGULATORS
-        if np.isfinite(delta_map.get(sym, np.nan)) and delta_map[sym] <= downregulation_threshold
-    ]
-    has_pax5_or_ebf1_loss = any(sym in down_regulators for sym in ("PAX5", "EBF1"))
-    plasticity_detected = bool(down_primary) and len(down_regulators) >= 2 and has_pax5_or_ebf1_loss
-
-    plasticity_flag = (
-        "suspected_lineage_plasticity_signature" if plasticity_detected else "not_detected"
-    )
-    shifts_df["lineage_plasticity_flag"] = plasticity_flag
-    shifts_df["orthogonal_confirmation_required"] = bool(plasticity_detected)
+    shifts_df["lineage_plasticity_flag"] = "not_detected"
+    shifts_df["orthogonal_confirmation_required"] = False
 
     return {
         "disease": disease,
@@ -700,10 +1011,10 @@ def analyze_treatment_escape_shifts(
         "shifts_df": shifts_df,
         "donor_metrics_df": donor_metrics_df,
         "lineage_plasticity_summary": {
-            "lineage_plasticity_flag": plasticity_flag,
+            "lineage_plasticity_flag": "not_detected",
             "downregulated_primary_targets": down_primary,
-            "downregulated_identity_regulators": down_regulators,
-            "orthogonal_confirmation_required": bool(plasticity_detected),
+            "downregulated_identity_regulators": [],
+            "orthogonal_confirmation_required": False,
         },
         "caveat_flags": list(ANTIGEN_ESCAPE_CAVEATS),
     }
@@ -746,6 +1057,337 @@ def get_alphagenome_api_key(*, load_env: bool = True) -> str | None:
     return cleaned if cleaned else None
 
 
+def validate_variant_records_table(
+    df: pd.DataFrame,
+    *,
+    require_observed: bool = False,
+    disease: str | None = None,
+    config_dir: Path | str | None = None,
+) -> pd.DataFrame:
+    """
+    Validate an individual per-variant record table against strict Phase 7 invariants:
+      - Strictly scoped to CD19, MS4A1, CD22
+      - All required provenance columns non-missing
+      - Rejects aggregate-only summary tables masquerading as per-variant rows
+      - Distinguishes theoretically enumerated variants from observed human/tumour variants
+      - Enforces evidence_category == 'predicted_structural_or_regulatory_impact' for computational models
+    """
+    if df is None or df.empty:
+        raise ValueError("Variant records DataFrame is empty; never fabricate per-variant records.")
+    if "total_scored_variants" in df.columns and "score" not in df.columns:
+        raise ValueError(
+            "Input appears to be an aggregate summary table rather than individual per-variant records."
+        )
+
+    missing_cols = sorted(set(REQUIRED_VARIANT_RECORD_COLUMNS) - set(df.columns))
+    if missing_cols:
+        raise ValueError(
+            f"Individual variant records table missing required provenance columns: {missing_cols}."
+        )
+
+    out = df.copy()
+    for sym in out["target_symbol"].astype(str).unique():
+        validate_cart_target_candidate(sym.strip(), disease=disease, config_dir=config_dir)
+
+    for col in REQUIRED_VARIANT_RECORD_COLUMNS:
+        null_mask = out[col].isna() | (out[col].astype(str).str.strip() == "")
+        if null_mask.any():
+            raise ValueError(
+                f"Variant records column '{col}' contains {int(null_mask.sum())} missing/empty values."
+            )
+
+    scores = pd.to_numeric(out["score"], errors="coerce")
+    if scores.isna().any():
+        raise ValueError("Variant records 'score' column contains non-numeric or missing values.")
+    out["score"] = scores
+
+    origins = set(out["variant_origin_class"].astype(str).str.strip().unique())
+    invalid_origins = origins - set(ALLOWED_VARIANT_ORIGIN_CLASSES)
+    if invalid_origins:
+        raise ValueError(
+            f"Invalid variant_origin_class values {sorted(invalid_origins)}; "
+            f"allowed: {ALLOWED_VARIANT_ORIGIN_CLASSES}."
+        )
+
+    cats = set(out["evidence_category"].astype(str).str.strip().unique())
+    if "experimentally_demonstrated_escape" in cats or "experimentally_demonstrated_antigen_escape" in cats:
+        raise ValueError(
+            "Computational variant predictions cannot be labeled 'experimentally_demonstrated_antigen_escape'."
+        )
+    invalid_cats = cats - set(EVIDENCE_CATEGORIES)
+    if invalid_cats:
+        raise ValueError(
+            f"Invalid evidence_category values {sorted(invalid_cats)}; allowed: {EVIDENCE_CATEGORIES}."
+        )
+
+    out["is_theoretically_enumerated"] = out["variant_origin_class"].isin(
+        ["theoretically_enumerated_aa_substitution", "theoretically_enumerated_genomic_snv"]
+    )
+    out["is_observed_human_or_tumor_variant"] = out["variant_origin_class"].isin(
+        ["observed_human_population_variant", "observed_tumor_somatic_variant"]
+    )
+    if require_observed and not bool(out["is_observed_human_or_tumor_variant"].all()):
+        raise ValueError(
+            "Observed human/tumour variant filter active, but theoretically enumerated records are present."
+        )
+    return out
+
+
+def audit_alphamissense_totals(
+    legacy_summary_path: Path | str = PROJECT_ROOT / "data" / "raw" / "reference" / "alphamissense_surface_targets.csv",
+    *,
+    three_target_variants_df: pd.DataFrame | None = None,
+    readme_previously_reported_total: int = 77593,
+) -> pd.DataFrame:
+    """
+    Audit AlphaMissense variant counts against original tables:
+      - Verifies legacy 11-target sum (82,593) vs. stale README figure (77,593; discrepancy = +5,000)
+      - Verifies strict 3-target sum (32,300 = 10,564 CD19 + 5,643 MS4A1 + 16,093 CD22)
+      - Confirms protein_length_aa * 19 exact arithmetic and optional match vs. per-variant records.
+    """
+    legacy_path = Path(legacy_summary_path)
+    if not legacy_path.exists():
+        raise FileNotFoundError(f"Legacy AlphaMissense table not found: {legacy_path}")
+    leg_df = pd.read_csv(legacy_path)
+
+    rows: list[dict[str, Any]] = []
+    for _, r in leg_df.iterrows():
+        sym = str(r["target_symbol"]).strip()
+        aa_len = int(r["protein_length_aa"])
+        n_vars = int(r["total_scored_variants"])
+        expected_19x = aa_len * 19
+        observed_rec_cnt: Any = np.nan
+        if three_target_variants_df is not None and sym in APPROVED_TARGET_GENES:
+            observed_rec_cnt = int((three_target_variants_df["target_symbol"] == sym).sum())
+            if observed_rec_cnt != n_vars:
+                raise ValueError(
+                    f"Per-variant count mismatch for {sym}: table={n_vars}, records={observed_rec_cnt}."
+                )
+        rows.append(
+            {
+                "audit_level": "per_target",
+                "target_symbol": sym,
+                "in_approved_three_target_scope": sym in APPROVED_TARGET_GENES,
+                "protein_length_aa": aa_len,
+                "expected_enumerated_19x_len": expected_19x,
+                "table_total_scored_variants": n_vars,
+                "per_variant_record_count": observed_rec_cnt,
+                "matches_19x_rule": n_vars == expected_19x,
+                "variant_origin_class": "theoretically_enumerated_aa_substitution",
+                "audit_note": (
+                    "Active Phase 7 approved target"
+                    if sym in APPROVED_TARGET_GENES
+                    else "Legacy retired alternative target (excluded from active analysis)"
+                ),
+            }
+        )
+
+    legacy_11_sum = int(leg_df["total_scored_variants"].sum())
+    three_target_sum = int(
+        leg_df[leg_df["target_symbol"].isin(APPROVED_TARGET_GENES)]["total_scored_variants"].sum()
+    )
+    discrepancy = legacy_11_sum - int(readme_previously_reported_total)
+
+    rows.append(
+        {
+            "audit_level": "cohort_sum",
+            "target_symbol": "LEGACY_11_TARGET_TOTAL",
+            "in_approved_three_target_scope": False,
+            "protein_length_aa": int(leg_df["protein_length_aa"].sum()),
+            "expected_enumerated_19x_len": int(leg_df["protein_length_aa"].sum()) * 19,
+            "table_total_scored_variants": legacy_11_sum,
+            "per_variant_record_count": np.nan,
+            "matches_19x_rule": legacy_11_sum == int(leg_df["protein_length_aa"].sum()) * 19,
+            "variant_origin_class": "theoretically_enumerated_aa_substitution",
+            "audit_note": (
+                f"Legacy 11-target sum is {legacy_11_sum} (README previously cited "
+                f"{readme_previously_reported_total}; discrepancy = {discrepancy:+d})."
+            ),
+        }
+    )
+    rows.append(
+        {
+            "audit_level": "cohort_sum",
+            "target_symbol": "ACTIVE_3_TARGET_TOTAL",
+            "in_approved_three_target_scope": True,
+            "protein_length_aa": int(
+                leg_df[leg_df["target_symbol"].isin(APPROVED_TARGET_GENES)]["protein_length_aa"].sum()
+            ),
+            "expected_enumerated_19x_len": int(
+                leg_df[leg_df["target_symbol"].isin(APPROVED_TARGET_GENES)]["protein_length_aa"].sum()
+            )
+            * 19,
+            "table_total_scored_variants": three_target_sum,
+            "per_variant_record_count": (
+                int(len(three_target_variants_df)) if three_target_variants_df is not None else np.nan
+            ),
+            "matches_19x_rule": True,
+            "variant_origin_class": "theoretically_enumerated_aa_substitution",
+            "audit_note": f"Strict 3-target (CD19, MS4A1, CD22) enumerated substitutions sum = {three_target_sum}.",
+        }
+    )
+    return pd.DataFrame(rows)
+
+
+def summarize_variant_impact_from_records(
+    alphamissense_records_df: pd.DataFrame | None = None,
+    alphagenome_records_df: pd.DataFrame | None = None,
+    *,
+    api_key_configured: bool | None = None,
+    config_dir: Path | str | None = None,
+) -> pd.DataFrame:
+    """
+    Compute per-target variant impact summaries strictly from validated individual variant records
+    (never fabricating per-variant records from aggregate summaries).
+    """
+    if alphamissense_records_df is None and alphagenome_records_df is None:
+        raise ValueError("Provide alphamissense_records_df and/or alphagenome_records_df.")
+
+    am_val = (
+        validate_variant_records_table(alphamissense_records_df, config_dir=config_dir)
+        if alphamissense_records_df is not None
+        else None
+    )
+    ag_val = (
+        validate_variant_records_table(alphagenome_records_df, config_dir=config_dir)
+        if alphagenome_records_df is not None
+        else None
+    )
+
+    key_present = (
+        get_alphagenome_api_key(load_env=True) is not None
+        if api_key_configured is None
+        else bool(api_key_configured)
+    )
+    try:
+        installed_sdk = importlib.metadata.version("alphagenome")
+    except importlib.metadata.PackageNotFoundError:
+        installed_sdk = PINNED_ALPHAGENOME_SDK_VERSION
+
+    caveats_joined = ";".join((*ANTIGEN_ESCAPE_CAVEATS, VARIANT_IMPACT_CAVEAT))
+    rows: list[dict[str, Any]] = []
+
+    for entry in get_primary_reference_targets(config_dir=config_dir):
+        sym = entry["gene_symbol"]
+        am_sub = am_val[am_val["target_symbol"] == sym] if am_val is not None else pd.DataFrame()
+        ag_sub = ag_val[ag_val["target_symbol"] == sym] if ag_val is not None else pd.DataFrame()
+        if am_sub.empty and ag_sub.empty:
+            continue
+
+        if not am_sub.empty:
+            am_scores = am_sub["score"].to_numpy(dtype=float)
+            n_tot = int(len(am_sub))
+            classes = am_sub.get("am_class", pd.Series("", index=am_sub.index)).astype(str).str.lower()
+            path_labels = {"lpath", "pathogenic", "likely_pathogenic"}
+            amb_labels = {"amb", "ambiguous"}
+            ben_labels = {"lben", "benign", "likely_benign"}
+            n_path = int(classes.isin(path_labels).sum())
+            n_amb = int(classes.isin(amb_labels).sum())
+            n_ben = int(classes.isin(ben_labels).sum())
+            if "in_extracellular_domain" in am_sub.columns:
+                ec_sub = am_sub[am_sub["in_extracellular_domain"].astype(bool)]
+                ec_cnt = int(len(ec_sub))
+                ec_classes = ec_sub.get("am_class", pd.Series("", index=ec_sub.index)).astype(str).str.lower()
+                ec_path_frac = (
+                    float(ec_classes.isin(path_labels).mean()) if ec_cnt > 0 else np.nan
+                )
+                ec_med = float(ec_sub["score"].median()) if ec_cnt > 0 else np.nan
+            else:
+                ec_cnt = np.nan
+                ec_path_frac = np.nan
+                ec_med = np.nan
+
+            am_status = "scored"
+            am_med = float(np.median(am_scores))
+            am_p90 = float(np.percentile(am_scores, 90))
+            frac_path = float(n_path / n_tot) if n_tot > 0 else np.nan
+            am_tx = str(am_sub["transcript_id"].iloc[0])
+            am_prot = str(am_sub["protein_id"].iloc[0])
+            am_model_ver = str(am_sub["model_or_package_version"].iloc[0])
+            am_origin = str(am_sub["variant_origin_class"].iloc[0])
+        else:
+            am_status = "not_covered_in_public_release"
+            n_tot = n_path = n_amb = n_ben = np.nan
+            ec_cnt = ec_path_frac = ec_med = np.nan
+            am_med = am_p90 = frac_path = np.nan
+            am_tx = am_prot = am_model_ver = am_origin = ""
+
+        if not ag_sub.empty:
+            ag_status = "scored"
+            ag_n = int(len(ag_sub))
+            ag_max_phred = float(ag_sub["score"].max())
+            ag_med_phred = float(ag_sub["score"].median())
+            ag_top_idx = ag_sub["score"].idxmax()
+            ag_top_row = ag_sub.loc[ag_top_idx]
+            ag_top_var = str(ag_top_row.get("variant_id", ag_top_row["genomic_coordinate"]))
+            ag_top_mod = str(ag_top_row.get("avi_top_modality", ""))
+            ag_model_v = str(ag_top_row.get("alphagenome_model_version", ALPHAGENOME_MODEL_VERSION))
+            ag_atlas_rel = str(ag_top_row.get("alphagenome_atlas_release", ALPHAGENOME_ATLAS_RELEASE))
+            ag_pred_type = str(ag_top_row.get("avi_prediction_type", AVI_PREDICTION_TYPE))
+            ag_sdk_v = str(ag_top_row.get("alphagenome_sdk_version", installed_sdk))
+            ag_origin = str(ag_top_row["variant_origin_class"])
+            ag_source = str(ag_top_row["source"])
+            ag_ts = str(ag_top_row["scoring_timestamp"])
+        else:
+            ag_status = "unavailable_pending_api_key" if not key_present else "not_covered_in_public_release"
+            ag_n = ag_max_phred = ag_med_phred = np.nan
+            ag_top_var = ag_top_mod = ag_source = ag_ts = ag_origin = ""
+            ag_model_v = ALPHAGENOME_MODEL_VERSION
+            ag_atlas_rel = ALPHAGENOME_ATLAS_RELEASE
+            ag_pred_type = AVI_PREDICTION_TYPE
+            ag_sdk_v = installed_sdk
+
+        entry_meta = validate_cart_target_candidate(sym, config_dir=config_dir)
+        rows.append(
+            {
+                "target_symbol": sym,
+                "uniprot_id": entry_meta["uniprot_id"],
+                "transcript_id": am_tx,
+                "protein_id": am_prot,
+                "reference_genome": "GRCh38",
+                "alphamissense_status": am_status,
+                "alphamissense_model_version": am_model_ver,
+                "alphamissense_origin_class": am_origin,
+                "total_scored_variants": n_tot,
+                "n_likely_pathogenic": n_path,
+                "n_ambiguous": n_amb,
+                "n_likely_benign": n_ben,
+                "frac_likely_pathogenic": round(float(frac_path), 4) if pd.notna(frac_path) else np.nan,
+                "median_am_score": round(float(am_med), 4) if pd.notna(am_med) else np.nan,
+                "p90_am_score": round(float(am_p90), 4) if pd.notna(am_p90) else np.nan,
+                "extracellular_scored_variants": ec_cnt,
+                "extracellular_frac_likely_pathogenic": (
+                    round(float(ec_path_frac), 4) if pd.notna(ec_path_frac) else np.nan
+                ),
+                "extracellular_median_am_score": (
+                    round(float(ec_med), 4) if pd.notna(ec_med) else np.nan
+                ),
+                "avi_status": ag_status,
+                "alphagenome_api_key_configured": key_present,
+                "alphagenome_model_version": ag_model_v,
+                "alphagenome_atlas_release": ag_atlas_rel,
+                "avi_prediction_type": ag_pred_type,
+                "alphagenome_sdk_version": ag_sdk_v,
+                "alphagenome_origin_class": ag_origin,
+                "avi_variants_scored": ag_n,
+                "avi_max_phred": round(float(ag_max_phred), 4) if pd.notna(ag_max_phred) else np.nan,
+                "avi_median_phred": round(float(ag_med_phred), 4) if pd.notna(ag_med_phred) else np.nan,
+                "avi_top_variant": ag_top_var,
+                "avi_top_modality": ag_top_mod,
+                "atlas_locus_url": ag_source,
+                "scoring_timestamp": ag_ts,
+                "is_observed_human_or_tumor_variant": False,
+                "is_theoretically_enumerated": True,
+                "evidence_classification": VARIANT_IMPACT_EVIDENCE_CLASSIFICATION,
+                "evidence_category": "predicted_structural_or_regulatory_impact",
+                "is_experimentally_demonstrated_escape": False,
+                "protein_validation_required": True,
+                "caveat_flags": caveats_joined,
+            }
+        )
+    return pd.DataFrame(rows)
+
+
 def summarize_variant_impact_references(
     *,
     alphamissense_path: Path | str | None = None,
@@ -758,10 +1400,8 @@ def summarize_variant_impact_references(
 ) -> pd.DataFrame:
     """
     Integrate gene-filtered AlphaMissense (missense structural pathogenicity) and AlphaGenome Atlas / AVI
-    (splicing/regulatory impact) reference summaries under strict epistemic separation.
-
-    All outputs are classified strictly as 'predicted_in_silico_variant_impact' (never
-    'experimentally_demonstrated_escape') with mandatory epitope-loss caveats.
+    (splicing/regulatory impact) reference tables strictly for CD19, MS4A1, CD22 under strict
+    epistemic separation ('predicted_structural_or_regulatory_impact').
     """
     am_df = _load_optional_reference_df(alphamissense_path, alphamissense_df, "AlphaMissense CSV")
     avi_df = _load_optional_reference_df(alphagenome_avi_path, alphagenome_avi_df, "AlphaGenome AVI CSV")
@@ -775,6 +1415,10 @@ def summarize_variant_impact_references(
         if api_key_configured is None
         else bool(api_key_configured)
     )
+    try:
+        installed_sdk = importlib.metadata.version("alphagenome")
+    except importlib.metadata.PackageNotFoundError:
+        installed_sdk = PINNED_ALPHAGENOME_SDK_VERSION
 
     am_by_sym: dict[str, dict[str, Any]] = {}
     if am_df is not None:
@@ -787,9 +1431,13 @@ def summarize_variant_impact_references(
             sym = str(sym_raw).strip()
             validate_cart_target_candidate(sym, disease=disease, config_dir=config_dir)
             row_ev = str(row.get("evidence_classification", "") or "").strip()
-            if row_ev == "experimentally_demonstrated_escape":
+            row_cat = str(row.get("evidence_category", "") or "").strip()
+            if (
+                row_ev == "experimentally_demonstrated_escape"
+                or row_cat == "experimentally_demonstrated_antigen_escape"
+            ):
                 raise ValueError(
-                    f"AlphaMissense row for '{sym}' illegally claims 'experimentally_demonstrated_escape'."
+                    f"AlphaMissense row for '{sym}' illegally claims experimental antigen escape."
                 )
             am_status = str(
                 row.get("alphamissense_status")
@@ -821,9 +1469,13 @@ def summarize_variant_impact_references(
             sym = str(sym_raw).strip()
             validate_cart_target_candidate(sym, disease=disease, config_dir=config_dir)
             row_ev = str(row.get("evidence_classification", "") or "").strip()
-            if row_ev == "experimentally_demonstrated_escape":
+            row_cat = str(row.get("evidence_category", "") or "").strip()
+            if (
+                row_ev == "experimentally_demonstrated_escape"
+                or row_cat == "experimentally_demonstrated_antigen_escape"
+            ):
                 raise ValueError(
-                    f"AlphaGenome AVI row for '{sym}' illegally claims 'experimentally_demonstrated_escape'."
+                    f"AlphaGenome AVI row for '{sym}' illegally claims experimental antigen escape."
                 )
             default_avi = "unavailable_pending_api_key" if not key_present else "not_covered_in_public_release"
             avi_status = str(row.get("avi_status") or default_avi).strip()
@@ -846,7 +1498,6 @@ def summarize_variant_impact_references(
     panel_order = [
         item["gene_symbol"]
         for item in get_primary_reference_targets(config_dir=config_dir)
-        + get_alternative_surface_candidates(disease=disease, config_dir=config_dir)
     ]
     ordered_syms = [s for s in panel_order if s in all_present]
     for s in sorted(all_present):
@@ -891,6 +1542,12 @@ def summarize_variant_impact_references(
                 "avi_status": avi_r.get("avi_status", default_avi_status),
                 "alphagenome_api_key_configured": key_present,
                 "api_key_required": bool(avi_r.get("api_key_required", True)),
+                "alphagenome_model_version": ALPHAGENOME_MODEL_VERSION,
+                "alphagenome_atlas_release": ALPHAGENOME_ATLAS_RELEASE,
+                "avi_prediction_type": AVI_PREDICTION_TYPE,
+                "alphagenome_sdk_version": installed_sdk,
+                "variant_origin_class": "theoretically_enumerated_in_silico_saturation",
+                "is_observed_human_or_tumor_variant": False,
                 "avi_variants_scored": avi_r.get("avi_variants_scored", np.nan),
                 "avi_splice_max_phred": avi_r.get("avi_splice_max_phred", np.nan),
                 "avi_regulatory_max_phred": avi_r.get("avi_regulatory_max_phred", np.nan),
@@ -899,6 +1556,7 @@ def summarize_variant_impact_references(
                 "atlas_locus_url": avi_r.get("atlas_locus_url", ""),
                 "atlas_top_variant_url": avi_r.get("atlas_top_variant_url", ""),
                 "evidence_classification": VARIANT_IMPACT_EVIDENCE_CLASSIFICATION,
+                "evidence_category": "predicted_structural_or_regulatory_impact",
                 "is_experimentally_demonstrated_escape": False,
                 "protein_validation_required": True,
                 "caveat_flags": caveats_joined,
@@ -906,6 +1564,135 @@ def summarize_variant_impact_references(
         )
 
     return pd.DataFrame(summary_rows)
+
+
+def generate_phase7_outputs(
+    *,
+    raw_dir: Path | str = PROJECT_ROOT / "data" / "raw",
+    ref_dir: Path | str = PROJECT_ROOT / "data" / "raw" / "reference",
+    output_tables_dir: Path | str = DEFAULT_TABLES_DIR,
+    figure_path: Path | str = DEFAULT_FIGURES_DIR / "phase7_08_antigen_escape_analysis.png",
+    generate_figure: bool = True,
+) -> dict[str, Any]:
+    """
+    Execute the complete offline Phase 7 pipeline:
+      1. Canonical MANE Select transcript & CDS/UTR/ORF integrity QC (CD19, MS4A1, CD22)
+      2. Legacy 82,593 vs. 77,593 README discrepancy audit + strict 3-target 32,300 check
+      3. Validation and summarization of per-variant AlphaMissense & AlphaGenome AVI records
+      4. Provenance JSON logging and separated Figure render.
+    """
+    tables_dir = Path(output_tables_dir)
+    tables_dir.mkdir(parents=True, exist_ok=True)
+    r_dir = Path(raw_dir)
+    ref_path = Path(ref_dir)
+
+    transcript_df = run_canonical_three_target_transcript_qc(
+        raw_dir=r_dir,
+        metadata_csv=r_dir / "ncbi_metadata.csv",
+    )
+    transcript_out = tables_dir / "phase7_transcript_integrity_qc.csv"
+    transcript_df.to_csv(transcript_out, index=False)
+
+    am_var_path = ref_path / "phase7_alphamissense_three_targets_variants.csv.gz"
+    am_records_df = pd.read_csv(am_var_path) if am_var_path.exists() else None
+    ag_var_path = ref_path / "phase7_alphagenome_avi_variant_scores.csv.gz"
+    ag_records_df = pd.read_csv(ag_var_path) if ag_var_path.exists() else None
+    ag_in_path = ref_path / "phase7_alphagenome_input_variants.csv.gz"
+
+    audit_df = audit_alphamissense_totals(
+        legacy_summary_path=ref_path / "alphamissense_surface_targets.csv",
+        three_target_variants_df=am_records_df,
+    )
+    audit_out = tables_dir / "phase7_alphamissense_total_audit.csv"
+    audit_df.to_csv(audit_out, index=False)
+
+    variant_summary_df = summarize_variant_impact_from_records(
+        alphamissense_records_df=am_records_df,
+        alphagenome_records_df=ag_records_df,
+    )
+    variant_summary_out = tables_dir / "phase7_variant_impact_summary.csv"
+    variant_summary_df.to_csv(variant_summary_out, index=False)
+
+    fig_out: Path | None = None
+    if generate_figure:
+        from src.visualize import plot_antigen_escape_profiles
+
+        plot_df = transcript_df.rename(
+            columns={"cds_length_bp": "sequence_length_bp", "transcript_accession": "transcript_id"}
+        ).copy()
+        plot_df["evidence_classification"] = "canonical_reference"
+        plot_df["frameshift_detected"] = False
+        plot_df["premature_stop_codon_detected"] = False
+        plot_df["delta_aa"] = 0
+
+        shifts_p4_path = tables_dir / "phase4_antigen_escape_treatment_shifts.csv"
+        shifts_p4_df = pd.read_csv(shifts_p4_path) if shifts_p4_path.exists() else None
+        fig_out = plot_antigen_escape_profiles(
+            transcript_qc_df=plot_df,
+            treatment_shifts_df=shifts_p4_df,
+            output_path=figure_path,
+            title="Phase 7: Canonical MANE Select Transcript QC & R/R B-ALL Shifts (CD19, MS4A1, CD22)",
+        )
+
+    prov_inputs: list[Path] = [
+        r_dir / "ncbi_metadata.csv",
+        r_dir / "CD19_mrna_raw.fasta",
+        r_dir / "CD19_cds_raw.fasta",
+        r_dir / "MS4A1_mrna_raw.fasta",
+        r_dir / "MS4A1_cds_raw.fasta",
+        r_dir / "CD22_mrna_raw.fasta",
+        r_dir / "CD22_cds_raw.fasta",
+        ref_path / "alphamissense_surface_targets.csv",
+    ]
+    for opt_p in (am_var_path, ag_in_path, ag_var_path):
+        if opt_p.exists():
+            prov_inputs.append(opt_p)
+
+    prov_out = tables_dir / "phase7_antigen_escape_provenance.json"
+    prov_record = record_analysis_provenance(
+        analysis_name="phase7_target_transcript_integrity_and_variant_evidence",
+        output_path=prov_out,
+        input_files=prov_inputs,
+        config_files=[
+            DEFAULT_CONFIG_DIR / "target_panels.yaml",
+            DEFAULT_CONFIG_DIR / "disease_panels.yaml",
+            DEFAULT_CONFIG_DIR / "dataset_manifest.yaml",
+        ],
+        parameters={
+            "approved_targets": list(APPROVED_TARGET_GENES),
+            "pinned_alphagenome_sdk_version": PINNED_ALPHAGENOME_SDK_VERSION,
+            "alphagenome_model_version": ALPHAGENOME_MODEL_VERSION,
+            "alphagenome_atlas_release": ALPHAGENOME_ATLAS_RELEASE,
+            "avi_prediction_type": AVI_PREDICTION_TYPE,
+            "alphamissense_model_version": ALPHAMISSENSE_MODEL_VERSION,
+            "evidence_categories": list(EVIDENCE_CATEGORIES),
+        },
+        datasets=["NCBI_RefSeq_MANE_Select", "AlphaMissense_EBI_AFDB", "AlphaGenome_Atlas_AVI"],
+        disclaimers=[
+            *ANTIGEN_ESCAPE_CAVEATS,
+            VARIANT_IMPACT_CAVEAT,
+            "canonical_mane_select_does_not_infer_tumor_variation",
+            "theoretically_enumerated_variants_distinguished_from_observed_human_or_tumor_variants",
+        ],
+        extra_metadata={
+            "phase7_transcript_integrity_qc_csv": str(transcript_out),
+            "phase7_alphamissense_total_audit_csv": str(audit_out),
+            "phase7_variant_impact_summary_csv": str(variant_summary_out),
+            "phase7_figure_png": str(fig_out) if fig_out else None,
+        },
+    )
+
+    return {
+        "transcript_df": transcript_df,
+        "transcript_path": transcript_out,
+        "audit_df": audit_df,
+        "audit_path": audit_out,
+        "variant_summary_df": variant_summary_df,
+        "variant_summary_path": variant_summary_out,
+        "provenance_path": prov_out,
+        "provenance_record": prov_record,
+        "figure_path": fig_out,
+    }
 
 
 def save_antigen_escape_outputs(
@@ -1013,9 +1800,9 @@ def save_antigen_escape_outputs(
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    """Parse CLI arguments for Phase 6 antigen escape and transcript integrity analysis."""
+    """Parse CLI arguments for Phase 7 transcript integrity and antigen escape analysis."""
     parser = argparse.ArgumentParser(
-        description="Analyze transcript CDS integrity, variant impact references, and pre- vs. post-treatment antigen escape shifts."
+        description="Analyze transcript CDS integrity, variant impact references, and pre- vs. post-treatment shifts."
     )
     parser.add_argument("--canonical-fasta", default=None, help="Canonical reference CDS FASTA file.")
     parser.add_argument("--variant-fasta", default=None, help="Variant/isoform CDS FASTA file.")

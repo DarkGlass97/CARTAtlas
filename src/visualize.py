@@ -6,18 +6,17 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
+from src.panels import CANONICAL_BCELL_STAGES
+
 
 PROCESSED_METRICS_PATH = Path("data/processed/genoqc_sequence_metrics.csv")
-ALL_SURFACE_METRICS_PATH = Path("data/processed/genoqc_all_surface_sequence_metrics.csv")
 FIGURES_DIR = Path("results/figures")
 EXPECTED_ANTIGENS = ["CD19", "CD20", "CD22"]
 PRIMARY_SURFACE_ANTIGENS = ["CD19", "CD20", "CD22"]
-ALTERNATIVE_SURFACE_ANTIGENS = ["CD79B", "CD37", "BAFF-R", "CD72", "ROR1", "CD40", "CD38", "CD24"]
-ALL_SURFACE_ANTIGENS = PRIMARY_SURFACE_ANTIGENS + ALTERNATIVE_SURFACE_ANTIGENS
+ALL_SURFACE_ANTIGENS = PRIMARY_SURFACE_ANTIGENS
 
 _ANTIGEN_SYMBOL_LABELS = {
     "CD20": "CD20\n(MS4A1)",
-    "BAFF-R": "BAFF-R\n(TNFRSF13C)",
     "CD19": "CD19\n(CD19)",
     "CD22": "CD22\n(CD22)",
 }
@@ -58,6 +57,12 @@ def validate_metrics_dataframe(df: pd.DataFrame) -> None:
     if mrna_present != cds_present:
         raise ValueError(
             f"Cannot generate figures: unpaired mRNA/CDS targets ({sorted(mrna_present ^ cds_present)})."
+        )
+    out_of_scope = sorted((mrna_present | cds_present) - set(EXPECTED_ANTIGENS))
+    if out_of_scope:
+        raise ValueError(
+            f"Cannot generate figures: out-of-scope targets detected ({out_of_scope}); "
+            f"strictly permitted antigens are {EXPECTED_ANTIGENS}."
         )
     cds_rows = df[df["sequence_type"] == "CDS"]
     if not cds_rows["cds_valid_orf"].astype("boolean").fillna(False).all():
@@ -127,7 +132,12 @@ def _annotate_sequence_groups(ax, ordered_antigens: list[str], bars_per_target: 
     )
 
 
-def plot_length_comparison(labels: list[str], mrna_df: pd.DataFrame, cds_df: pd.DataFrame):
+def plot_length_comparison(
+    labels: list[str],
+    mrna_df: pd.DataFrame,
+    cds_df: pd.DataFrame,
+    output_path: Path | str | None = None,
+):
     """Figure 1: Grouped bar chart comparing mRNA and CDS sequence lengths across targets."""
     n_targets = len(labels)
     is_expanded = n_targets > 3
@@ -184,13 +194,20 @@ def plot_length_comparison(labels: list[str], mrna_df: pd.DataFrame, cds_df: pd.
     ax.bar_label(rects1, padding=3, fontsize=lbl_size, fontweight="bold")
     ax.bar_label(rects2, padding=3, fontsize=lbl_size, fontweight="bold")
 
-    output_path = FIGURES_DIR / "01_sequence_length_comparison.png"
-    plt.savefig(output_path, dpi=300, bbox_inches="tight")
+    out_path = Path(output_path) if output_path is not None else FIGURES_DIR / "01_sequence_length_comparison.png"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    plt.savefig(out_path, dpi=300, bbox_inches="tight")
     plt.close(fig)
-    print(f"[OK] Figure generated: {output_path}")
+    print(f"[OK] Figure generated: {out_path}")
+    return out_path
 
 
-def plot_gc_comparison(labels: list[str], mrna_df: pd.DataFrame, cds_df: pd.DataFrame):
+def plot_gc_comparison(
+    labels: list[str],
+    mrna_df: pd.DataFrame,
+    cds_df: pd.DataFrame,
+    output_path: Path | str | None = None,
+):
     """Figure 2: Grouped bar chart comparing mRNA and CDS GC percentages across targets."""
     n_targets = len(labels)
     is_expanded = n_targets > 3
@@ -250,13 +267,15 @@ def plot_gc_comparison(labels: list[str], mrna_df: pd.DataFrame, cds_df: pd.Data
     ax.bar_label(rects1, fmt=fmt_str, padding=3, fontsize=lbl_size, fontweight="bold")
     ax.bar_label(rects2, fmt=fmt_str, padding=3, fontsize=lbl_size, fontweight="bold")
 
-    output_path = FIGURES_DIR / "02_gc_percentage_comparison.png"
-    plt.savefig(output_path, dpi=300, bbox_inches="tight")
+    out_path = Path(output_path) if output_path is not None else FIGURES_DIR / "02_gc_percentage_comparison.png"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    plt.savefig(out_path, dpi=300, bbox_inches="tight")
     plt.close(fig)
-    print(f"[OK] Figure generated: {output_path}")
+    print(f"[OK] Figure generated: {out_path}")
+    return out_path
 
 
-def plot_nucleotide_composition(df: pd.DataFrame):
+def plot_nucleotide_composition(df: pd.DataFrame, output_path: Path | str | None = None):
     """Figure 3: Stacked bar chart showing A, T, G, C, and ambiguous base percentages."""
     ordered_antigens = _ordered_antigens_from_df(df)
     order_map = {ant: idx for idx, ant in enumerate(ordered_antigens)}
@@ -325,10 +344,12 @@ def plot_nucleotide_composition(df: pd.DataFrame):
         frameon=True,
     )
 
-    output_path = FIGURES_DIR / "03_nucleotide_composition_qc.png"
-    plt.savefig(output_path, dpi=300, bbox_inches="tight")
+    out_path = Path(output_path) if output_path is not None else FIGURES_DIR / "03_nucleotide_composition_qc.png"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    plt.savefig(out_path, dpi=300, bbox_inches="tight")
     plt.close(fig)
-    print(f"[OK] Figure generated: {output_path}")
+    print(f"[OK] Figure generated: {out_path}")
+    return out_path
 
 
 def plot_bcell_development_atlas(
@@ -338,9 +359,9 @@ def plot_bcell_development_atlas(
     title: str | None = None,
 ) -> Path:
     """
-    Figure 4: Publication-grade branched B-cell development dotplot showing donor-level
-    mean RNA expression (color) and percentage of expressing cells (dot size), stratified
-    by anatomical compartment and target tier.
+    Figure 4: Two-panel normal B-cell development figure strictly separating:
+      Panel A — Donor-level RNA expression & detection fraction across cohorts/tissues/ages.
+      Panel B — Measured surface protein abundance (CITE-seq ADT ONLY; unavailable when unmeasured).
     """
     required_cols = {
         "stage",
@@ -361,6 +382,12 @@ def plot_bcell_development_atlas(
     if summary_df.empty:
         raise ValueError("Cannot plot B-cell development atlas: summary_df is empty.")
 
+    plot_df = summary_df.copy()
+    if "source_dataset" not in plot_df.columns:
+        plot_df["source_dataset"] = "reference_cohort"
+    if "age_group" not in plot_df.columns:
+        plot_df["age_group"] = "not_reported"
+
     set_publication_style()
     out_path = Path(output_path) if output_path is not None else FIGURES_DIR / "04_bcell_development_atlas.png"
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -368,78 +395,76 @@ def plot_bcell_development_atlas(
     compartment_priority = {
         "bone_marrow": 0,
         "peripheral_blood": 1,
-        "peripheral_blood_and_spleen": 1,
-        "peripheral_blood_and_secondary_lymphoid": 1,
         "secondary_lymphoid": 2,
-        "secondary_lymphoid_organ": 2,
         "mucosa": 3,
-        "bone_marrow_and_mucosa": 3,
     }
-    tier_priority = {
-        "primary_reference": 0,
-        "alternative_surface_candidate": 1,
-        "canonical_developmental_marker": 2,
-        "custom_marker": 3,
-    }
-    tier_labels = {
-        "primary_reference": "Primary Reference",
-        "alternative_surface_candidate": "Alt. Surface Candidates",
-        "canonical_developmental_marker": "Canonical Dev. Markers",
-        "custom_marker": "Custom Markers",
-    }
+    tier_priority = {"primary_reference": 0}
 
-    # Build ordered column definitions: (anatomical_compartment, tissue_origin, stage, stage_order, sampling_status)
-    col_df = (
-        summary_df[
-            ["anatomical_compartment", "tissue_origin", "stage", "stage_order", "sampling_status"]
-        ]
-        .drop_duplicates()
-        .copy()
-    )
+    col_cols = [
+        "source_dataset",
+        "anatomical_compartment",
+        "tissue_origin",
+        "age_group",
+        "stage",
+        "stage_order",
+        "sampling_status",
+    ]
+    if "donor_count" in plot_df.columns:
+        col_cols.append("donor_count")
+    if "single_donor_warning" in plot_df.columns:
+        col_cols.append("single_donor_warning")
+
+    col_df = plot_df[col_cols].drop_duplicates(
+        subset=["source_dataset", "anatomical_compartment", "tissue_origin", "age_group", "stage", "sampling_status"]
+    ).copy()
+    # In multi-cohort runs, avoid repeating identical unsampled columns multiple times per cohort if >1 source_dataset
+    if col_df["source_dataset"].nunique() > 1:
+        sampled_cols = col_df[col_df["sampling_status"] == "sampled"]
+        unsampled_stages = set(CANONICAL_BCELL_STAGES) - set(sampled_cols["stage"])
+        unsampled_cols = col_df[
+            (col_df["sampling_status"] != "sampled") & (col_df["stage"].isin(unsampled_stages))
+        ].drop_duplicates(subset=["stage"])
+        col_df = pd.concat([sampled_cols, unsampled_cols], ignore_index=True)
+
     col_df["comp_rank"] = col_df["anatomical_compartment"].map(
         lambda c: compartment_priority.get(str(c), 99)
     )
     col_df = col_df.sort_values(
-        ["comp_rank", "anatomical_compartment", "stage_order", "tissue_origin"],
+        ["source_dataset", "comp_rank", "stage_order", "tissue_origin", "age_group"],
         kind="mergesort",
     ).reset_index(drop=True)
 
-    # Build ordered gene rows grouped by target tier
-    gene_meta_df = summary_df[["gene_symbol", "target_tier"]].drop_duplicates().copy()
+    gene_meta_df = plot_df[["gene_symbol", "target_tier"]].drop_duplicates().copy()
     if genes is not None:
         gene_rank = {g: i for i, g in enumerate(genes)}
         gene_meta_df = gene_meta_df[gene_meta_df["gene_symbol"].isin(gene_rank)].copy()
         gene_meta_df["gene_rank"] = gene_meta_df["gene_symbol"].map(gene_rank)
-        gene_meta_df["tier_rank"] = gene_meta_df["target_tier"].map(
-            lambda t: tier_priority.get(str(t), 99)
-        )
-        gene_meta_df = gene_meta_df.sort_values(
-            ["tier_rank", "gene_rank"], kind="mergesort"
-        ).reset_index(drop=True)
+        gene_meta_df = gene_meta_df.sort_values(["gene_rank"], kind="mergesort").reset_index(drop=True)
     else:
-        gene_meta_df["tier_rank"] = gene_meta_df["target_tier"].map(
-            lambda t: tier_priority.get(str(t), 99)
-        )
-        gene_meta_df = gene_meta_df.sort_values(
-            ["tier_rank", "gene_symbol"], kind="mergesort"
-        ).reset_index(drop=True)
+        gene_meta_df["tier_rank"] = gene_meta_df["target_tier"].map(lambda t: tier_priority.get(str(t), 99))
+        gene_meta_df = gene_meta_df.sort_values(["tier_rank", "gene_symbol"], kind="mergesort").reset_index(drop=True)
 
     if gene_meta_df.empty:
         raise ValueError("Cannot plot B-cell development atlas: no matching genes to display.")
 
     n_cols = len(col_df)
     n_rows = len(gene_meta_df)
-    fig_w = max(10.5, 0.72 * n_cols + 4.2)
-    fig_h = max(6.0, 0.36 * n_rows + 2.8)
-    fig, ax = plt.subplots(figsize=(fig_w, fig_h))
+    fig_w = max(11.5, 0.78 * n_cols + 4.4)
+    fig_h = max(7.2, 0.55 * n_rows * 2 + 4.0)
+    fig, (ax_rna, ax_prot) = plt.subplots(
+        nrows=2,
+        ncols=1,
+        figsize=(fig_w, fig_h),
+        sharex=True,
+        gridspec_kw={"height_ratios": [1.35, 1.0], "hspace": 0.28},
+    )
 
-    # Map lookup from (tissue_origin, stage, gene_symbol) -> row
     lookup = {
-        (row["tissue_origin"], row["stage"], row["gene_symbol"]): row
-        for _, row in summary_df.iterrows()
+        (row["source_dataset"], row["tissue_origin"], row["age_group"], row["stage"], row["gene_symbol"]): row
+        for _, row in plot_df.iterrows()
     }
 
-    measured_means = pd.to_numeric(summary_df["rna_mean_expression"], errors="coerce").dropna()
+    measured_means = pd.to_numeric(plot_df["rna_mean_expression"], errors="coerce").dropna()
     vmin = float(measured_means.min()) if not measured_means.empty else 0.0
     vmax = float(measured_means.max()) if not measured_means.empty else 1.0
     if vmax <= vmin:
@@ -447,39 +472,50 @@ def plot_bcell_development_atlas(
 
     xs, ys, sizes, colors = [], [], [], []
     unsampled_col_indices = []
+    prot_mat = np.full((n_rows, n_cols), np.nan, dtype=float)
+    prot_status_grid: list[list[str]] = [["unavailable"] * n_cols for _ in range(n_rows)]
+
     for c_idx, c_row in col_df.iterrows():
         if c_row["sampling_status"] == "not_sampled_in_dataset":
             unsampled_col_indices.append(c_idx)
             continue
         for r_idx, g_row in gene_meta_df.iterrows():
-            rec = lookup.get((c_row["tissue_origin"], c_row["stage"], g_row["gene_symbol"]))
+            rec = lookup.get(
+                (c_row["source_dataset"], c_row["tissue_origin"], c_row["age_group"], c_row["stage"], g_row["gene_symbol"])
+            )
             if rec is None:
                 continue
             mean_val = rec["rna_mean_expression"]
             pct_val = rec["rna_pct_expressing"]
-            if pd.isna(mean_val) or pd.isna(pct_val):
-                continue
-            xs.append(c_idx)
-            ys.append(r_idx)
-            sizes.append(max(18.0, (float(pct_val) / 100.0) * 240.0))
-            colors.append(float(mean_val))
+            if pd.notna(mean_val) and pd.notna(pct_val):
+                xs.append(c_idx)
+                ys.append(r_idx)
+                sizes.append(max(22.0, (float(pct_val) / 100.0) * 240.0))
+                colors.append(float(mean_val))
 
+            if rec.get("surface_protein_source") == "cite_seq_adt":
+                pval = pd.to_numeric(rec.get("surface_protein_abundance"), errors="coerce")
+                if pd.notna(pval):
+                    prot_mat[r_idx, c_idx] = float(pval)
+                    prot_status_grid[r_idx][c_idx] = "adt"
+
+    # Panel A: RNA Evidence
     for c_idx in unsampled_col_indices:
-        ax.axvspan(c_idx - 0.45, c_idx + 0.45, color="#EFEFEF", zorder=0)
-        ax.text(
+        ax_rna.axvspan(c_idx - 0.45, c_idx + 0.45, color="#EFEFEF", zorder=0)
+        ax_rna.text(
             c_idx,
             (n_rows - 1) / 2.0,
             "N/S",
             ha="center",
             va="center",
-            fontsize=8.5,
+            fontsize=8.0,
             color="#777777",
             fontweight="bold",
             rotation=90,
             zorder=1,
         )
 
-    scatter = ax.scatter(
+    scatter = ax_rna.scatter(
         xs,
         ys,
         s=sizes,
@@ -491,132 +527,78 @@ def plot_bcell_development_atlas(
         linewidths=0.6,
         zorder=3,
     )
+    ax_rna.set_yticks(range(n_rows))
+    ax_rna.set_yticklabels(gene_meta_df["gene_symbol"].tolist(), fontsize=9.5)
+    ax_rna.set_xlim(-0.6, n_cols - 0.4)
+    ax_rna.set_ylim(-0.6, n_rows - 0.4)
+    ax_rna.invert_yaxis()
+    ax_rna.grid(True, linestyle=":", alpha=0.35, zorder=1)
+    ax_rna.set_ylabel("Target Gene (RNA)")
+    ax_rna.set_title("Panel A: Donor-Stratified Single-Cell RNA Expression & Detection Rate (Stratified by Dataset, Tissue, Age)", fontsize=10.5, fontweight="bold", pad=12)
 
-    # X-axis labels & compartment group headers
-    multi_tissue_stages = col_df.groupby("stage")["tissue_origin"].nunique()
+    cbar_rna = fig.colorbar(scatter, ax=ax_rna, pad=0.02, fraction=0.022, shrink=0.85)
+    cbar_rna.set_label("Donor Mean RNA Expr.", fontsize=8.5, fontweight="bold")
+
+    # Panel B: Measured Surface Protein ONLY (CITE-seq ADT)
+    finite_p = prot_mat[np.isfinite(prot_mat)]
+    p_vmin = float(finite_p.min()) if finite_p.size else 0.0
+    p_vmax = float(finite_p.max()) if (finite_p.size and finite_p.max() > p_vmin) else p_vmin + 1.0
+    cmap_prot = plt.get_cmap("magma").with_extremes(bad="#EAEAEA")
+    im_prot = ax_prot.imshow(prot_mat, aspect="auto", cmap=cmap_prot, vmin=p_vmin, vmax=p_vmax)
+    for r_idx in range(n_rows):
+        for c_idx in range(n_cols):
+            if c_idx in unsampled_col_indices:
+                ax_prot.text(c_idx, r_idx, "N/S", ha="center", va="center", fontsize=7.0, color="#777777")
+            elif prot_status_grid[r_idx][c_idx] == "adt":
+                val = prot_mat[r_idx, c_idx]
+                txt_col = "white" if val < (p_vmin + p_vmax) / 2.0 else "#111111"
+                ax_prot.text(c_idx, r_idx, f"{val:.1f}\nADT", ha="center", va="center", fontsize=7.2, color=txt_col, fontweight="bold")
+            else:
+                ax_prot.text(c_idx, r_idx, "No ADT", ha="center", va="center", fontsize=6.8, color="#666666")
+
+    ax_prot.set_yticks(range(n_rows))
+    ax_prot.set_yticklabels(gene_meta_df["gene_symbol"].tolist(), fontsize=9.5)
+    ax_prot.set_ylabel("Target Protein (ADT)")
+    ax_prot.set_title("Panel B: Measured Surface Protein Evidence (CITE-seq ADT Only; Unavailable Where Unmeasured)", fontsize=10.5, fontweight="bold", pad=10)
+    cbar_prot = fig.colorbar(im_prot, ax=ax_prot, pad=0.02, fraction=0.022, shrink=0.85)
+    cbar_prot.set_label("Measured CITE-seq ADT", fontsize=8.5, fontweight="bold")
+
+    # Compartment / cohort dividers
+    for idx in range(1, n_cols):
+        if (
+            col_df.loc[idx, "source_dataset"] != col_df.loc[idx - 1, "source_dataset"]
+            or col_df.loc[idx, "anatomical_compartment"] != col_df.loc[idx - 1, "anatomical_compartment"]
+        ):
+            ax_rna.axvline(idx - 0.5, color="#888888", linestyle="--", linewidth=0.9, zorder=2)
+            ax_prot.axvline(idx - 0.5, color="#888888", linestyle="--", linewidth=0.9, zorder=2)
+
     x_labels = []
     for _, c_row in col_df.iterrows():
         stage_label = str(c_row["stage"])
         if c_row["sampling_status"] == "not_sampled_in_dataset":
             x_labels.append(f"{stage_label}\n[Not sampled]")
-        elif multi_tissue_stages.get(stage_label, 1) > 1:
-            x_labels.append(f"{stage_label}\n({c_row['tissue_origin']})")
         else:
-            x_labels.append(stage_label)
+            d_cnt = int(c_row["donor_count"]) if "donor_count" in c_row and pd.notna(c_row["donor_count"]) else 0
+            warn = "*" if bool(c_row.get("single_donor_warning", False)) else ""
+            age_txt = str(c_row["age_group"])
+            age_short = "" if age_txt in {"not_reported", "not_reported_in_dataset"} else f", {age_txt}"
+            src_txt = str(c_row["source_dataset"])
+            prefix = f"{src_txt} | " if col_df["source_dataset"].nunique() > 1 else ""
+            x_labels.append(f"{prefix}{stage_label}\n({c_row['tissue_origin']}{age_short}; n={d_cnt}{warn})")
 
-    ax.set_xticks(range(n_cols))
-    ax.set_xticklabels(x_labels, rotation=40, ha="right", fontsize=9)
-    ax.set_yticks(range(n_rows))
-    ax.set_yticklabels(gene_meta_df["gene_symbol"].tolist(), fontsize=9.5)
-    ax.set_xlim(-0.6, n_cols - 0.4)
-    ax.set_ylim(-0.6, n_rows - 0.4)
-    ax.invert_yaxis()
-    ax.grid(True, linestyle=":", alpha=0.35, zorder=1)
+    ax_prot.set_xticks(range(n_cols))
+    ax_prot.set_xticklabels(x_labels, rotation=42, ha="right", fontsize=8.2)
+    ax_prot.set_xlabel("Developmental Stage Stratified by Dataset, Tissue, Age Group (* = single/pooled donor descriptive only)", labelpad=8)
 
-    # Compartment dividers and top labels
-    comp_spans = []
-    start_idx = 0
-    comps = col_df["anatomical_compartment"].tolist()
-    for idx in range(1, len(comps) + 1):
-        if idx == len(comps) or comps[idx] != comps[start_idx]:
-            comp_spans.append((comps[start_idx], start_idx, idx - 1))
-            if idx < len(comps):
-                ax.axvline(idx - 0.5, color="#888888", linestyle="--", linewidth=0.9, zorder=2)
-            start_idx = idx
-
-    comp_label_map = {
-        "bone_marrow": "Bone Marrow",
-        "peripheral_blood": "Peripheral\nBlood",
-        "peripheral_blood_and_spleen": "PB &\nSpleen",
-        "peripheral_blood_and_secondary_lymphoid": "PB & Sec.\nLymphoid",
-        "secondary_lymphoid": "Secondary\nLymphoid",
-        "secondary_lymphoid_organ": "Secondary\nLymphoid",
-        "mucosa": "Mucosa",
-        "bone_marrow_and_mucosa": "BM &\nMucosa",
-    }
-    for comp_name, s_idx, e_idx in comp_spans:
-        mid = (s_idx + e_idx) / 2.0
-        comp_label = comp_label_map.get(
-            str(comp_name), str(comp_name).replace("_", " ").title()
-        )
-        ax.text(
-            mid,
-            -0.78,
-            comp_label,
-            ha="center",
-            va="bottom",
-            fontsize=8.6,
-            fontweight="bold",
-            color="#2B5C8F",
-        )
-
-    # Target tier dividers and right-side annotations
-    tiers = gene_meta_df["target_tier"].tolist()
-    t_start = 0
-    for idx in range(1, len(tiers) + 1):
-        if idx == len(tiers) or tiers[idx] != tiers[t_start]:
-            mid_y = (t_start + idx - 1) / 2.0
-            ax.text(
-                n_cols - 0.25,
-                mid_y,
-                tier_labels.get(tiers[t_start], tiers[t_start]),
-                ha="left",
-                va="center",
-                fontsize=8.5,
-                fontweight="bold",
-                color="#444444",
-            )
-            if idx < len(tiers):
-                ax.axhline(idx - 0.5, color="#888888", linestyle="-", linewidth=0.8, zorder=2)
-            t_start = idx
-
-    cbar = fig.colorbar(
-        scatter,
-        ax=ax,
-        pad=0.22,
-        fraction=0.025,
-        shrink=0.68,
-        anchor=(0.0, 0.08),
-    )
-    cbar.set_label("Donor-Level Mean RNA Expression", fontsize=9.5, fontweight="bold")
-
-    # Dot size legend for % expressing placed cleanly above colorbar, right of tier labels
-    legend_pcts = [25, 50, 75, 100]
-    legend_handles = [
-        ax.scatter(
-            [],
-            [],
-            s=max(18.0, (pct / 100.0) * 240.0),
-            color="#4EA8DE",
-            edgecolors="#222222",
-            linewidths=0.6,
-            label=f"{pct}%",
-        )
-        for pct in legend_pcts
-    ]
-    ax.legend(
-        handles=legend_handles,
-        title="% Expressing",
-        loc="upper left",
-        bbox_to_anchor=(1.22, 1.0),
-        frameon=True,
-        fontsize=8.5,
-        title_fontsize=9,
-    )
-
-    plot_title = title or "Normal Human B-Cell Development Reference Atlas (Donor-Level RNA Expression)"
-    ax.set_title(plot_title, pad=40)
-    ax.set_xlabel("Developmental Stage (Grouped by Anatomical Compartment)", labelpad=8)
-    ax.set_ylabel("Target / Marker Gene")
-
-    fig.subplots_adjust(bottom=0.22, top=0.88)
+    plot_title = title or "Normal Human B-Cell Development Reference Atlas (RNA vs. Measured Surface Protein Separated)"
+    fig.suptitle(plot_title, fontsize=13, fontweight="bold", y=0.98)
     fig.text(
         0.5,
-        0.015,
-        "Note: Donor-level RNA summary only; RNA expression does not prove surface protein density or CAR recognition.",
+        0.01,
+        "Note: Fetal BM and pediatric/adult tonsil are strictly stratified; RNA expression never implies CITE-seq or surface CAR recognition.",
         ha="center",
         va="bottom",
-        fontsize=8.5,
+        fontsize=8.3,
         style="italic",
         color="#555555",
     )
@@ -1093,19 +1075,18 @@ def plot_target_coexpression(
 ) -> Path:
     """
     Figure 7: Donor-stratified stacked horizontal bar chart of single-cell target
-    co-expression combinations (A+B+ / All+, single-positive / partial-positive,
-    and A-B- / All- escape reservoir) across disease/treatment/subtype strata.
+    RNA co-detection patterns across disease, treatment, subtype, and sorting strata.
     """
     required_cols = {
         "disease",
         "stratum_label",
         "combination_label",
         "combo_size",
-        "all_positive_pct_mean",
-        "target_a_only_pct_mean",
-        "target_b_only_pct_mean",
-        "all_negative_pct_mean",
-        "union_coverage_pct_mean",
+        "fraction_cells_all_targets_rna_detected_mean",
+        "fraction_cells_target_a_only_rna_detected_mean",
+        "fraction_cells_target_b_only_rna_detected_mean",
+        "fraction_cells_no_target_rna_detected_mean",
+        "fraction_cells_any_target_rna_detected_mean",
         "donor_count",
     }
     missing_cols = sorted(required_cols - set(summary_df.columns))
@@ -1133,52 +1114,66 @@ def plot_target_coexpression(
     disease_order = {"LBCL": 0, "MCL": 1, "R/R B-ALL": 2}
     plot_df["disease_rank"] = plot_df["disease"].map(lambda d: disease_order.get(str(d), 99))
     sort_cols = ["disease_rank", "stratum_label", "combo_size", "combination_label"]
-    if "expr_threshold" in plot_df.columns:
-        sort_cols.insert(2, "expr_threshold")
+    if "detection_threshold" in plot_df.columns:
+        sort_cols.insert(2, "detection_threshold")
+    if "sorting_fraction" in plot_df.columns:
+        sort_cols.insert(2, "sorting_fraction")
     plot_df = plot_df.sort_values(sort_cols, kind="mergesort").reset_index(drop=True)
 
     y_labels = []
     for _, row in plot_df.iterrows():
         thresh_suffix = (
-            f" [>{row['expr_threshold']:.1f}]"
-            if "expr_threshold" in plot_df.columns and plot_df["expr_threshold"].nunique() > 1
+            f" [>{row['detection_threshold']:.1f}]"
+            if "detection_threshold" in plot_df.columns and plot_df["detection_threshold"].nunique() > 1
+            else ""
+        )
+        sort_suffix = (
+            f" | {row['sorting_fraction']}"
+            if "sorting_fraction" in plot_df.columns and str(row["sorting_fraction"]) != "unavailable_in_metadata"
             else ""
         )
         y_labels.append(
-            f"{row['disease']} | {_format_stratum_display(row['stratum_label'])}\n{row['combination_label']}{thresh_suffix} (n={int(row['donor_count'])})"
+            f"{row['disease']} | {_format_stratum_display(row['stratum_label'])}{sort_suffix}\n"
+            f"{row['combination_label']}{thresh_suffix} (n={int(row['donor_count'])})"
         )
 
-    all_pos = pd.to_numeric(plot_df["all_positive_pct_mean"], errors="coerce").fillna(0.0).to_numpy()
+    all_det = pd.to_numeric(
+        plot_df["fraction_cells_all_targets_rna_detected_mean"], errors="coerce"
+    ).fillna(0.0).to_numpy()
     a_only = np.where(
         plot_df["combo_size"] == 2,
-        pd.to_numeric(plot_df["target_a_only_pct_mean"], errors="coerce").fillna(0.0),
+        pd.to_numeric(plot_df["fraction_cells_target_a_only_rna_detected_mean"], errors="coerce").fillna(0.0),
         0.0,
     )
     b_only = np.where(
         plot_df["combo_size"] == 2,
-        pd.to_numeric(plot_df["target_b_only_pct_mean"], errors="coerce").fillna(0.0),
+        pd.to_numeric(plot_df["fraction_cells_target_b_only_rna_detected_mean"], errors="coerce").fillna(0.0),
         0.0,
     )
-    if "partial_multi_positive_pct_mean" in plot_df.columns:
+    if "fraction_cells_partial_targets_rna_detected_mean" in plot_df.columns:
         partial_vals = pd.to_numeric(
-            plot_df["partial_multi_positive_pct_mean"], errors="coerce"
+            plot_df["fraction_cells_partial_targets_rna_detected_mean"], errors="coerce"
         ).fillna(0.0)
     else:
         partial_vals = pd.Series(0.0, index=plot_df.index)
     partial_multi = np.where(plot_df["combo_size"] >= 3, partial_vals, 0.0)
-    all_neg = pd.to_numeric(plot_df["all_negative_pct_mean"], errors="coerce").fillna(0.0).to_numpy()
-    union_cov = pd.to_numeric(plot_df["union_coverage_pct_mean"], errors="coerce").fillna(0.0).to_numpy()
+    no_det = pd.to_numeric(
+        plot_df["fraction_cells_no_target_rna_detected_mean"], errors="coerce"
+    ).fillna(0.0).to_numpy()
+    any_det = pd.to_numeric(
+        plot_df["fraction_cells_any_target_rna_detected_mean"], errors="coerce"
+    ).fillna(0.0).to_numpy()
 
     y = np.arange(len(plot_df))
     fig_h = max(5.5, 0.56 * len(plot_df) + 2.4)
-    fig, ax = plt.subplots(figsize=(11.5, fig_h))
+    fig, ax = plt.subplots(figsize=(11.8, fig_h))
 
     bar_h = 0.68
-    ax.barh(y, all_pos, height=bar_h, color="#2B5C8F", edgecolor="white", label="A+B+ / All+")
-    left_1 = all_pos
-    ax.barh(y, a_only, left=left_1, height=bar_h, color="#4EA8DE", edgecolor="white", label="A+B- (Target A only)")
+    ax.barh(y, all_det, height=bar_h, color="#2B5C8F", edgecolor="white", label="All targets RNA detected")
+    left_1 = all_det
+    ax.barh(y, a_only, left=left_1, height=bar_h, color="#4EA8DE", edgecolor="white", label="Target A RNA only")
     left_2 = left_1 + a_only
-    ax.barh(y, b_only, left=left_2, height=bar_h, color="#2A9D8F", edgecolor="white", label="A-B+ (Target B only)")
+    ax.barh(y, b_only, left=left_2, height=bar_h, color="#2A9D8F", edgecolor="white", label="Target B RNA only")
     left_3 = left_2 + b_only
     if (partial_multi > 0).any():
         ax.barh(
@@ -1188,24 +1183,24 @@ def plot_target_coexpression(
             height=bar_h,
             color="#E9C46A",
             edgecolor="white",
-            label="Partial+ (3+ targets)",
+            label="Partial targets RNA detected (3-target)",
         )
     left_4 = left_3 + partial_multi
     ax.barh(
         y,
-        all_neg,
+        no_det,
         left=left_4,
         height=bar_h,
         color="#D95F59",
         edgecolor="white",
-        label="A-B- / All- (Escape Reservoir)",
+        label="No target RNA detected (not proven antigen loss)",
     )
 
-    for idx, u_pct in enumerate(union_cov):
+    for idx, any_frac in enumerate(any_det):
         ax.text(
-            101.2,
+            1.015,
             idx,
-            f"Union: {u_pct:.1f}%",
+            f"Any RNA: {any_frac:.2f}",
             va="center",
             ha="left",
             fontsize=8.5,
@@ -1216,28 +1211,28 @@ def plot_target_coexpression(
     ax.set_yticks(y)
     ax.set_yticklabels(y_labels, fontsize=8.5)
     ax.invert_yaxis()
-    ax.set_xlim(0, 117)
-    ax.set_xticks([0, 20, 40, 60, 80, 100])
-    ax.set_xlabel("Donor-Level Mean Single-Cell Fraction (%)")
+    ax.set_xlim(0.0, 1.22)
+    ax.set_xticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
+    ax.set_xlabel("Donor-Level Mean Fraction of Cells with Detected Transcript (0–1)")
     ax.grid(axis="x", linestyle="--", alpha=0.4)
     ax.set_axisbelow(True)
     fig.subplots_adjust(bottom=0.25, top=0.88)
     ax.legend(
         loc="upper center",
         bbox_to_anchor=(0.45, -0.10),
-        ncol=3,
+        ncol=2,
         frameon=True,
         fontsize=8.5,
     )
 
-    plot_title = title or "Single-Cell Target Co-Expression & Escape Reservoir Breakdown (Donor-Aware)"
+    plot_title = title or "Single-Cell Target RNA Co-Detection Patterns & Sorting Strata (Donor-Aware)"
     ax.set_title(plot_title, pad=22)
     pending_dis = [d for d in ("LBCL", "MCL", "R/R B-ALL") if d not in set(plot_df["disease"])]
     if pending_dis:
         ax.text(
             0.5,
             1.01,
-            f"Cohort Pending Download (Phase 5 Pilot Step 3): {', '.join(pending_dis)}",
+            f"Not represented in single-cell panel (bulk/pending): {', '.join(pending_dis)}",
             transform=ax.transAxes,
             ha="center",
             va="bottom",
@@ -1246,8 +1241,8 @@ def plot_target_coexpression(
         )
     ax.text(
         0.45,
-        -0.27,
-        "Caveat: Single-cell RNA co-expression does not prove surface protein co-expression or dual-target CAR superiority.",
+        -0.29,
+        "Caveat: RNA detection does not prove surface antigen positivity or dual-target CAR superiority; sorting selection bias applies.",
         transform=ax.transAxes,
         ha="center",
         va="top",
@@ -1269,10 +1264,9 @@ def plot_antigen_escape_profiles(
     title: str | None = None,
 ) -> Path:
     """
-    Figure 8: Two-panel antigen escape & transcript integrity figure.
-    Panel A: Canonical vs. alternative transcript CDS length, ORF integrity, and evidence classification.
-    Panel B: Donor-stratified pre_treatment vs. relapse expression across surface targets and
-             B-cell identity regulators (PAX5, EBF1, TCF3, IKZF1).
+    Figure 8: Two-panel antigen escape & transcript integrity figure (CD19, MS4A1, CD22).
+    Panel A: Canonical vs. alternative transcript CDS length, ORF integrity, and evidence category.
+    Panel B: Donor-stratified pre_treatment vs. relapse expression across CD19, MS4A1, and CD22.
     """
     has_qc = transcript_qc_df is not None and not transcript_qc_df.empty
     has_shifts = treatment_shifts_df is not None and not treatment_shifts_df.empty
@@ -1314,14 +1308,20 @@ def plot_antigen_escape_profiles(
         class_colors = {
             "canonical_reference": "#2B5C8F",
             "experimentally_demonstrated_escape": "#C44E52",
+            "experimentally_demonstrated_antigen_escape": "#C44E52",
             "predicted_structural_or_orf_impact": "#E9C46A",
+            "predicted_structural_or_regulatory_impact": "#E9C46A",
             "transcript_isoform_observed_unverified": "#8D99AE",
+            "observed_transcript_variation": "#8D99AE",
         }
         class_labels = {
             "canonical_reference": "Canonical Reference",
             "experimentally_demonstrated_escape": "Exp. Demonstrated Escape",
+            "experimentally_demonstrated_antigen_escape": "Exp. Demonstrated Antigen Escape",
             "predicted_structural_or_orf_impact": "Predicted ORF/Structural Impact",
+            "predicted_structural_or_regulatory_impact": "Predicted Structural/Reg. Impact",
             "transcript_isoform_observed_unverified": "Observed Isoform (Unverified)",
+            "observed_transcript_variation": "Observed Transcript Variation",
         }
 
         y = np.arange(len(qc_df))
@@ -1482,10 +1482,10 @@ def plot_safety_and_tme_context(
     title: str | None = None,
 ) -> Path:
     """
-    Figure 9: Two-panel safety & TME context visualization.
-    Panel A: Normal tissue & non-B-cell immune-lineage expression heatmap across targets
-             (explicitly masking unsampled tissues and missing protein data).
-    Panel B: Donor-stratified TME T-cell state signatures across disease/treatment strata.
+    Figure 9: Safety & TME context visualization strictly separating:
+      Panel A1 — Normal tissue RNA expression (GTEx TPM; N/S when unsampled).
+      Panel A2 — Normal tissue protein IHC evidence (Human Protein Atlas; Missing Protein when absent).
+      Panel B  — Donor-stratified TME T-cell state signatures (when provided).
     """
     has_safety = safety_df is not None and not safety_df.empty
     tme_plot_df = None
@@ -1512,40 +1512,48 @@ def plot_safety_and_tme_context(
     )
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
-    n_panels = int(has_safety) + int(has_tme)
-    fig_w = 20.5 if n_panels == 2 else 11.5
-    fig_h = 8.2
-    fig, axes = plt.subplots(
-        nrows=1,
-        ncols=n_panels,
-        figsize=(fig_w, fig_h),
-        gridspec_kw={"width_ratios": [1.65, 1.0], "wspace": 0.72} if n_panels == 2 else None,
-        squeeze=False,
-    )
-    ax_idx = 0
+    if has_safety and has_tme:
+        fig = plt.figure(figsize=(21.0, 9.2))
+        gs = fig.add_gridspec(2, 2, width_ratios=[1.65, 1.0], height_ratios=[1.0, 1.0], wspace=0.58, hspace=0.42)
+        ax_rna = fig.add_subplot(gs[0, 0])
+        ax_prot = fig.add_subplot(gs[1, 0])
+        ax_b = fig.add_subplot(gs[:, 1])
+    elif has_safety:
+        fig, (ax_rna, ax_prot) = plt.subplots(
+            nrows=2,
+            ncols=1,
+            figsize=(14.5, 8.6),
+            gridspec_kw={"height_ratios": [1.0, 1.0], "hspace": 0.44},
+        )
+        ax_b = None
+    else:
+        fig, ax_b = plt.subplots(figsize=(11.5, 7.5))
+        ax_rna = None
+        ax_prot = None
 
-    if has_safety:
+    if has_safety and ax_rna is not None and ax_prot is not None:
         req_safety = {
             "target_symbol",
             "tissue",
             "gtex_rna_status",
             "gtex_rna_tpm",
             "hpa_protein_status",
+            "hpa_protein_level",
             "non_bcell_liability_flag",
         }
         missing_s = sorted(req_safety - set(safety_df.columns))
         if missing_s:
             raise ValueError(f"safety_df missing required columns: {missing_s}.")
 
-        ax_a = axes[0, ax_idx]
-        ax_idx += 1
-
         targets_ordered = safety_df["target_symbol"].drop_duplicates().tolist()
         tissues_ordered = safety_df["tissue"].drop_duplicates().tolist()
         n_rows = len(targets_ordered)
         n_cols = len(tissues_ordered)
 
-        mat = np.full((n_rows, n_cols), np.nan, dtype=float)
+        rna_mat = np.full((n_rows, n_cols), np.nan, dtype=float)
+        prot_mat = np.full((n_rows, n_cols), np.nan, dtype=float)
+        level_code_map = {"not detected": 0.0, "low": 1.0, "medium": 2.0, "high": 3.0}
+
         lookup = {
             (row["target_symbol"], row["tissue"]): row
             for _, row in safety_df.iterrows()
@@ -1554,6 +1562,11 @@ def plot_safety_and_tme_context(
             safety_df.drop_duplicates("target_symbol")
             .set_index("target_symbol")["non_bcell_liability_flag"]
             .to_dict()
+        )
+        hpa_rel_str = (
+            str(safety_df["hpa_source_release"].dropna().iloc[0])
+            if "hpa_source_release" in safety_df.columns and not safety_df["hpa_source_release"].dropna().empty
+            else "HPA"
         )
 
         for r_idx, sym in enumerate(targets_ordered):
@@ -1564,71 +1577,67 @@ def plot_safety_and_tme_context(
                     and rec["gtex_rna_status"] == "measured"
                     and pd.notna(rec["gtex_rna_tpm"])
                 ):
-                    mat[r_idx, c_idx] = float(rec["gtex_rna_tpm"])
+                    rna_mat[r_idx, c_idx] = float(rec["gtex_rna_tpm"])
+                if (
+                    rec is not None
+                    and rec["hpa_protein_status"] == "measured"
+                    and str(rec["hpa_protein_level"]).strip().lower() in level_code_map
+                ):
+                    prot_mat[r_idx, c_idx] = level_code_map[str(rec["hpa_protein_level"]).strip().lower()]
 
-        log_mat = np.where(np.isfinite(mat), np.log10(np.maximum(mat, 0.0) + 1.0), np.nan)
+        # Panel A1: RNA ONLY (zero protein symbols overlaid)
+        log_mat = np.where(np.isfinite(rna_mat), np.log10(np.maximum(rna_mat, 0.0) + 1.0), np.nan)
         finite_log = log_mat[np.isfinite(log_mat)]
         vmin = 0.0
         vmax = float(finite_log.max()) if finite_log.size and finite_log.max() > 0 else 1.0
 
-        cmap = plt.get_cmap("YlOrRd").with_extremes(bad="#EEEEEE")
-        im_a = ax_a.imshow(log_mat, aspect="auto", cmap=cmap, vmin=vmin, vmax=vmax)
-
+        cmap_rna = plt.get_cmap("YlOrRd").with_extremes(bad="#EEEEEE")
+        im_rna = ax_rna.imshow(log_mat, aspect="auto", cmap=cmap_rna, vmin=vmin, vmax=vmax)
         mid_val = (vmin + vmax) / 2.0
+        for r_idx in range(n_rows):
+            for c_idx in range(n_cols):
+                val = rna_mat[r_idx, c_idx]
+                log_val = log_mat[r_idx, c_idx]
+                if np.isnan(val):
+                    ax_rna.text(c_idx, r_idx, "N/S", ha="center", va="center", fontsize=6.5, color="#777777")
+                else:
+                    txt_col = "white" if log_val > mid_val else "#111111"
+                    ax_rna.text(c_idx, r_idx, f"{val:.1f}", ha="center", va="center", fontsize=6.5, color=txt_col)
+
+        y_labels = [f"{sym} [!]" if liab_map.get(sym, False) else sym for sym in targets_ordered]
+        ax_rna.set_yticks(range(n_rows))
+        ax_rna.set_yticklabels(y_labels, fontsize=8.8)
+        ax_rna.set_xticks(range(n_cols))
+        ax_rna.set_xticklabels([t.replace("_", " ") for t in tissues_ordered], rotation=38, ha="right", fontsize=7.5)
+        ax_rna.set_title("Panel A1: Normal Tissue RNA Expression (GTEx TPM; Separate from Protein)", fontsize=10.2, fontweight="bold", pad=8)
+        cbar_rna = fig.colorbar(im_rna, ax=ax_rna, fraction=0.028, pad=0.02)
+        cbar_rna.set_label("RNA: log10(TPM + 1)", fontsize=8.3, fontweight="bold")
+
+        # Panel A2: HPA Protein IHC ONLY (missing_protein_evidence explicitly shaded)
+        cmap_prot = plt.get_cmap("Blues").with_extremes(bad="#EEEEEE")
+        im_prot = ax_prot.imshow(prot_mat, aspect="auto", cmap=cmap_prot, vmin=0.0, vmax=3.0)
+        short_lvl = {0.0: "ND", 1.0: "Low", 2.0: "Med", 3.0: "High"}
         for r_idx, sym in enumerate(targets_ordered):
             for c_idx, tissue in enumerate(tissues_ordered):
                 rec = lookup.get((sym, tissue))
-                prot_missing = (
-                    rec is None or rec["hpa_protein_status"] == "missing_protein_evidence"
-                )
-                prot_tag = "P?" if prot_missing else "P+"
-                val = mat[r_idx, c_idx]
-                log_val = log_mat[r_idx, c_idx]
-                if np.isnan(val):
-                    ax_a.text(
-                        c_idx,
-                        r_idx,
-                        f"N/S\n{prot_tag}",
-                        ha="center",
-                        va="center",
-                        fontsize=6.5,
-                        color="#777777",
-                    )
+                p_code = prot_mat[r_idx, c_idx]
+                if np.isnan(p_code):
+                    ax_prot.text(c_idx, r_idx, "Miss", ha="center", va="center", fontsize=6.5, color="#777777")
                 else:
-                    txt_col = "white" if log_val > mid_val else "#111111"
-                    ax_a.text(
-                        c_idx,
-                        r_idx,
-                        f"{val:.1f}\n{prot_tag}",
-                        ha="center",
-                        va="center",
-                        fontsize=6.5,
-                        color=txt_col,
-                    )
+                    rel_short = str(rec.get("hpa_reliability", ""))[:3].title() if rec is not None else ""
+                    txt_col = "white" if p_code >= 2.0 else "#111111"
+                    lbl = f"{short_lvl[p_code]}\n{rel_short}" if rel_short else short_lvl[p_code]
+                    ax_prot.text(c_idx, r_idx, lbl, ha="center", va="center", fontsize=6.2, color=txt_col)
 
-        y_labels = [
-            f"{sym} [!]" if liab_map.get(sym, False) else sym
-            for sym in targets_ordered
-        ]
-        ax_a.set_yticks(range(n_rows))
-        ax_a.set_yticklabels(y_labels, fontsize=8.5)
-        ax_a.set_xticks(range(n_cols))
-        ax_a.set_xticklabels(
-            [t.replace("_", " ") for t in tissues_ordered],
-            rotation=40,
-            ha="right",
-            fontsize=7.8,
-        )
-        ax_a.set_title(
-            "Panel A: Normal Tissue RNA & Protein Availability ([!] non-B liability; P+/P?: HPA protein)",
-            fontsize=10.2,
-            fontweight="bold",
-            pad=10,
-        )
-        cbar_a = fig.colorbar(im_a, ax=ax_a, fraction=0.035, pad=0.03)
-        cbar_a.set_label("Normal Tissue RNA: log10(TPM / nTPM / nCPM + 1)", fontsize=8.5, fontweight="bold")
+        ax_prot.set_yticks(range(n_rows))
+        ax_prot.set_yticklabels(targets_ordered, fontsize=8.8)
+        ax_prot.set_xticks(range(n_cols))
+        ax_prot.set_xticklabels([t.replace("_", " ") for t in tissues_ordered], rotation=38, ha="right", fontsize=7.5)
+        ax_prot.set_title(f"Panel A2: Normal Tissue Protein IHC ({hpa_rel_str}; 'Miss' = Missing Protein Evidence)", fontsize=10.2, fontweight="bold", pad=8)
+        cbar_prot = fig.colorbar(im_prot, ax=ax_prot, fraction=0.028, pad=0.02, ticks=[0, 1, 2, 3])
+        cbar_prot.ax.set_yticklabels(["Not detected", "Low", "Medium", "High"], fontsize=7.5)
 
-    if has_tme:
+    if has_tme and ax_b is not None:
         req_tme = {
             "disease",
             "dataset_accession",
@@ -1642,7 +1651,6 @@ def plot_safety_and_tme_context(
         if missing_t:
             raise ValueError(f"tme_summary_df missing required columns: {missing_t}.")
 
-        ax_b = axes[0, ax_idx]
         sig_order = [
             "t_cell_activation_cytotoxicity",
             "t_cell_exhaustion_checkpoints",
@@ -1703,26 +1711,17 @@ def plot_safety_and_tme_context(
         ax_b.set_yticks(range(len(strata_df)))
         ax_b.set_yticklabels(y_labels_b, fontsize=8.2)
         ax_b.set_xticks(range(len(sigs_present)))
-        ax_b.set_xticklabels(
-            [sig_labels_map.get(s, s) for s in sigs_present],
-            fontsize=8.3,
-        )
-        ax_b.set_title(
-            "Panel B: Donor-Stratified TME Immune Signatures",
-            fontsize=10.5,
-            fontweight="bold",
-            pad=10,
-        )
+        ax_b.set_xticklabels([sig_labels_map.get(s, s) for s in sigs_present], fontsize=8.3)
+        ax_b.set_title("Panel B: Donor-Stratified TME Immune Signatures", fontsize=10.5, fontweight="bold", pad=10)
         cbar_b = fig.colorbar(im_b, ax=ax_b, fraction=0.04, pad=0.04)
         cbar_b.set_label("Donor-Level Mean Signature", fontsize=8.5, fontweight="bold")
 
-    fig_title = title or "Normal Tissue On-Target/Off-Tumor Safety & TME Immune Context"
-    fig.suptitle(fig_title, fontsize=13, fontweight="bold", y=0.96)
-    fig.subplots_adjust(bottom=0.25, top=0.86)
+    fig_title = title or "Normal Tissue On-Target/Off-Tumor Safety (RNA & Protein Separated) & TME Context"
+    fig.suptitle(fig_title, fontsize=13, fontweight="bold", y=0.98)
     fig.text(
         0.5,
-        0.015,
-        "Caveat: Low/absent RNA does not prove protein absence or clinical safety; research and educational use only (not for clinical decision support).",
+        0.01,
+        "Caveat: RNA absence and missing HPA protein evidence never imply clinical safety; research and educational use only.",
         ha="center",
         va="bottom",
         fontsize=8.2,
@@ -1736,14 +1735,232 @@ def plot_safety_and_tme_context(
     return out_path
 
 
+def plot_phase8_disease_profiles(
+    *,
+    lbcl_det_df: pd.DataFrame,
+    mcl_ebayes_df: pd.DataFrame,
+    ball_deseq2_df: pd.DataFrame,
+    output_path: Path | str | None = None,
+) -> Path:
+    """
+    Phase 8 Multi-Platform Figure 5 (strictly CD19, MS4A1 [CD20], CD22):
+      Panel A — LBCL (GSE182434, scRNA-seq, ABC n=3 / GCB n=1, raw_counts>0, FACS-biased)
+      Panel B — MCL (GSE32018, Agilent bulk microarray, log2 ratio contrast MCL n=24 vs Controls n=13 + LN/Tonsil sensitivity)
+      Panel C — R/R B-ALL (GSE130116, scRNA-seq paired pseudobulk DESeq2, n=7 paired patients, Relapse vs Diagnosis)
+    Platform metrics and scales are strictly separated onto independent panels and axes.
+    """
+    set_publication_style()
+    out_path = Path(output_path) if output_path is not None else FIGURES_DIR / "phase8_05_disease_target_profiles.png"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+
+    targets = ["CD19", "MS4A1", "CD22"]
+    target_disp = {"CD19": "CD19", "MS4A1": "MS4A1 (CD20)", "CD22": "CD22"}
+    x = np.arange(len(targets))
+
+    fig, (ax_a, ax_b, ax_c) = plt.subplots(1, 3, figsize=(17.5, 5.6), gridspec_kw={"wspace": 0.30})
+
+    # Panel A: LBCL RNA detection fraction (threshold=0.0, CD19+CD20+ enriched fraction)
+    lbcl_sub = lbcl_det_df[
+        (lbcl_det_df["disease"] == "LBCL")
+        & (lbcl_det_df["detection_threshold"] == 0.0)
+        & (lbcl_det_df["sorting_fraction"] == "CD19+CD20+_enriched_B_fraction")
+    ].copy()
+    w = 0.34
+    abc_vals = [
+        float(lbcl_sub[(lbcl_sub["subtype"] == "ABC") & (lbcl_sub["gene_symbol"] == g)]["donor_level_detection_fraction_mean"].iloc[0]) * 100.0
+        for g in targets
+    ]
+    gcb_vals = [
+        float(lbcl_sub[(lbcl_sub["subtype"] == "GCB") & (lbcl_sub["gene_symbol"] == g)]["donor_level_detection_fraction_mean"].iloc[0]) * 100.0
+        for g in targets
+    ]
+    r1 = ax_a.bar(x - w / 2, abc_vals, w, color="#2B5C8F", edgecolor="black", linewidth=0.7, label="ABC (n=3 donors, 2,498 cells)")
+    r2 = ax_a.bar(x + w / 2, gcb_vals, w, color="#4EA8DE", edgecolor="black", linewidth=0.7, label="GCB (n=1 donor, 825 cells; descriptive)")
+    ax_a.bar_label(r1, fmt="%.1f%%", padding=2, fontsize=8.0, fontweight="bold")
+    ax_a.bar_label(r2, fmt="%.1f%%", padding=2, fontsize=8.0, fontweight="bold")
+    ax_a.set_xticks(x)
+    ax_a.set_xticklabels([target_disp[g] for g in targets])
+    ax_a.set_ylim(0, 118)
+    ax_a.set_ylabel("Donor-Level RNA Detection (% cells, counts > 0)")
+    ax_a.set_title("Panel A: LBCL (GSE182434, scRNA-seq)\n[FACS CD19+/CD20+ Selection Bias]", fontsize=10.5, fontweight="bold")
+    ax_a.grid(axis="y", linestyle="--", alpha=0.4)
+    ax_a.set_axisbelow(True)
+    ax_a.legend(loc="lower right", fontsize=7.8, frameon=True)
+
+    # Panel B: MCL Agilent microarray log2 ratio contrast (main + LN/tonsil sensitivity)
+    contrasts = [
+        ("mcl_vs_all_normal_controls", "MCL (n=24) vs All Ctrl (n=13)", "#2A9D8F", -0.22),
+        ("mcl_vs_lymph_node_controls", "MCL (n=24) vs LN Ctrl (n=7)", "#E9C46A", 0.0),
+        ("mcl_vs_tonsil_controls", "MCL (n=24) vs Tonsil Ctrl (n=6)", "#E76F51", 0.22),
+    ]
+    for fam, lbl, col, offset in contrasts:
+        sub_m = mcl_ebayes_df[mcl_ebayes_df["testing_family"] == fam].set_index("gene_symbol").reindex(targets)
+        means = sub_m["log2_fold_change"].to_numpy(dtype=float)
+        lo = means - sub_m["ci_95_lower"].to_numpy(dtype=float)
+        hi = sub_m["ci_95_upper"].to_numpy(dtype=float) - means
+        ax_b.errorbar(
+            x + offset,
+            means,
+            yerr=[np.maximum(0.0, lo), np.maximum(0.0, hi)],
+            fmt="o",
+            color=col,
+            ecolor=col,
+            elinewidth=1.4,
+            capsize=4,
+            markersize=7,
+            label=lbl,
+        )
+    ax_b.axhline(0.0, color="#444444", linestyle="--", linewidth=1.0)
+    ax_b.set_xticks(x)
+    ax_b.set_xticklabels([target_disp[g] for g in targets])
+    ax_b.set_ylabel("Agilent log2 Ratio Difference (Smyth eBayes, 95% CI)")
+    ax_b.set_title("Panel B: MCL (GSE32018, Bulk Microarray)\n[Control-Stratified log2 Ratio Contrasts]", fontsize=10.5, fontweight="bold")
+    ax_b.grid(axis="y", linestyle="--", alpha=0.4)
+    ax_b.set_axisbelow(True)
+    ax_b.legend(loc="best", fontsize=7.6, frameon=True)
+
+    # Panel C: R/R B-ALL paired pseudobulk DESeq2 (n=7 paired patients)
+    sub_ball = ball_deseq2_df.set_index("gene_symbol").reindex(targets)
+    b_lfc = sub_ball["log2_fold_change"].to_numpy(dtype=float)
+    b_lo = b_lfc - sub_ball["ci_95_lower"].to_numpy(dtype=float)
+    b_hi = sub_ball["ci_95_upper"].to_numpy(dtype=float) - b_lfc
+    b_fdr = sub_ball["fdr_bh"].to_numpy(dtype=float)
+    bar_cols = ["#C44E52" if v < 0 else "#4EA8DE" for v in b_lfc]
+    ax_c.bar(x, b_lfc, width=0.52, color=bar_cols, edgecolor="black", linewidth=0.7, alpha=0.85, zorder=2)
+    ax_c.errorbar(
+        x,
+        b_lfc,
+        yerr=[np.maximum(0.0, b_lo), np.maximum(0.0, b_hi)],
+        fmt="none",
+        ecolor="#111111",
+        elinewidth=1.4,
+        capsize=4,
+        zorder=3,
+    )
+    for idx, (val, fdr_v) in enumerate(zip(b_lfc, b_fdr)):
+        y_pos = val + (b_hi[idx] + 0.08 if val >= 0 else -(b_lo[idx] + 0.14))
+        ax_c.text(idx, y_pos, f"LFC={val:+.2f}\nFDR={fdr_v:.2f}", ha="center", va="center", fontsize=8.0, fontweight="bold")
+    ax_c.axhline(0.0, color="#444444", linestyle="--", linewidth=1.0)
+    ax_c.set_xticks(x)
+    ax_c.set_xticklabels([target_disp[g] for g in targets])
+    ax_c.set_ylim(-1.45, 1.45)
+    ax_c.set_ylabel("Paired DESeq2 log2FC (Relapse vs. Diagnosis)")
+    ax_c.set_title("Panel C: R/R B-ALL (GSE130116, scRNA Pseudobulk)\n[~patient_id + timepoint, n=7 Paired Patients]", fontsize=10.5, fontweight="bold")
+    ax_c.grid(axis="y", linestyle="--", alpha=0.4)
+    ax_c.set_axisbelow(True)
+
+    fig.suptitle(
+        "Disease-Stratified Multi-Platform Target Profiles (CD19, MS4A1 [CD20], CD22 Only)",
+        fontsize=13,
+        fontweight="bold",
+        y=1.02,
+    )
+    fig.text(
+        0.5,
+        -0.04,
+        "Caveat: RNA detection/expression does not prove surface protein density; cross-platform scales (scRNA, microarray log2 ratios) are strictly non-comparable.",
+        ha="center",
+        va="top",
+        fontsize=8.3,
+        style="italic",
+        color="#555555",
+    )
+    plt.savefig(out_path, dpi=300, bbox_inches="tight")
+    plt.close(fig)
+    print(f"[OK] Figure generated: {out_path}")
+    return out_path
+
+
+def generate_phase8_figures(
+    *,
+    processed_dir: Path | str = Path("data/processed"),
+    tables_dir: Path | str = Path("results/tables"),
+    output_dir: Path | str = Path("results/figures"),
+) -> dict[str, Path]:
+    """Regenerate the complete Phase 8 validated 3-target figure suite from Phases 1-7 outputs."""
+    p_dir = Path(processed_dir)
+    t_dir = Path(tables_dir)
+    out_dir = Path(output_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    set_publication_style()
+
+    # Figures 01-03: Reference Sequence QC (3 approved targets only)
+    seq_df = pd.read_csv(p_dir / "genoqc_sequence_metrics.csv")
+    validate_metrics_dataframe(seq_df)
+    labels, mrna_df, cds_df = prepare_paired_data(seq_df)
+    fig01 = plot_length_comparison(labels, mrna_df, cds_df, output_path=out_dir / "phase8_01_sequence_length_comparison.png")
+    fig02 = plot_gc_comparison(labels, mrna_df, cds_df, output_path=out_dir / "phase8_02_gc_percentage_comparison.png")
+    fig03 = plot_nucleotide_composition(seq_df, output_path=out_dir / "phase8_03_nucleotide_composition_qc.png")
+
+    # Figure 04: Normal B-Cell Development (RNA & ADT strictly separated)
+    dev_df = pd.read_csv(t_dir / "phase6_bcell_development_rna_summary.csv")
+    fig04 = plot_bcell_development_atlas(
+        dev_df,
+        output_path=out_dir / "phase8_04_bcell_development_atlas.png",
+        title="Phase 8: Normal B-Cell Development Expression (Fetal BM vs. Pediatric/Adult Tonsil; RNA Only)",
+    )
+
+    # Figure 05: Multi-platform disease profiles (LBCL, MCL, R/R B-ALL separated)
+    fig05 = plot_phase8_disease_profiles(
+        lbcl_det_df=pd.read_csv(t_dir / "phase5_rna_detection_summary.csv"),
+        mcl_ebayes_df=pd.read_csv(t_dir / "phase4_mcl_microarray_ebayes.csv"),
+        ball_deseq2_df=pd.read_csv(t_dir / "phase4_rr_ball_paired_pseudobulk_stats.csv"),
+        output_path=out_dir / "phase8_05_disease_target_profiles.png",
+    )
+
+    # Figure 07: Single-cell RNA co-detection (primary threshold 0.0)
+    coexp_df = pd.read_csv(t_dir / "phase5_coexpression_summary.csv")
+    coexp_primary = coexp_df[coexp_df["detection_threshold"] == 0.0].copy()
+    fig07 = plot_target_coexpression(
+        coexp_primary,
+        output_path=out_dir / "phase8_07_target_coexpression_combinations.png",
+        title="Single-Cell RNA Co-Detection Across CD19, MS4A1 (CD20), CD22 (Raw Counts > 0)",
+    )
+
+    # Figure 08: Transcript Integrity & R/R B-ALL Treatment Shifts
+    tx_df = pd.read_csv(t_dir / "phase7_transcript_integrity_qc.csv").rename(
+        columns={"cds_length_bp": "sequence_length_bp", "transcript_accession": "transcript_id"}
+    )
+    tx_df["evidence_classification"] = "canonical_reference"
+    tx_df["frameshift_detected"] = False
+    tx_df["premature_stop_codon_detected"] = False
+    tx_df["delta_aa"] = 0
+    sh_df = pd.read_csv(t_dir / "phase4_antigen_escape_treatment_shifts.csv")
+    fig08 = plot_antigen_escape_profiles(
+        transcript_qc_df=tx_df,
+        treatment_shifts_df=sh_df,
+        output_path=out_dir / "phase8_08_antigen_escape_analysis.png",
+        title="Target Transcript MANE Select Integrity & R/R B-ALL Relapse Shifts (CD19, MS4A1, CD22)",
+    )
+
+    # Figure 09: Normal Tissue Safety (GTEx v10 RNA & HPA v26.0 IHC separated)
+    safety_df = pd.read_csv(t_dir / "phase6_safety_normal_tissue_profile.csv")
+    fig09 = plot_safety_and_tme_context(
+        safety_df=safety_df,
+        output_path=out_dir / "phase8_09_normal_tissue_safety.png",
+        title="Normal Tissue Off-Tumor Profile: GTEx v10 RNA vs. Live HPA v26.0 IHC (CD19, MS4A1, CD22)",
+    )
+
+    return {
+        "phase8_01": fig01,
+        "phase8_02": fig02,
+        "phase8_03": fig03,
+        "phase8_04": fig04,
+        "phase8_05": fig05,
+        "phase8_07": fig07,
+        "phase8_08": fig08,
+        "phase8_09": fig09,
+    }
+
+
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Generate CARTAtlas sequence QC plots (primary 3-target or all_surface 11-target panel)."
+        description="Generate CARTAtlas sequence QC plots (strictly 3-target panel: CD19, MS4A1/CD20, CD22)."
     )
     parser.add_argument(
         "--metrics-csv",
         default=None,
-        help="Optional sequence metrics CSV path (defaults to all-surface metrics if present, else primary 3-target metrics).",
+        help="Optional sequence metrics CSV path (defaults to primary 3-target metrics).",
     )
     return parser.parse_args(argv)
 
@@ -1752,8 +1969,6 @@ def main(argv: list[str] | None = None):
     args = parse_args(argv)
     if args.metrics_csv:
         metrics_path = Path(args.metrics_csv)
-    elif ALL_SURFACE_METRICS_PATH.exists():
-        metrics_path = ALL_SURFACE_METRICS_PATH
     else:
         metrics_path = PROCESSED_METRICS_PATH
 

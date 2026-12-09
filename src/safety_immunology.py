@@ -21,7 +21,6 @@ from src.disease_analysis import (  # noqa: E402
 from src.panels import (  # noqa: E402
     APPROVED_DISEASES,
     DEFAULT_CONFIG_DIR,
-    get_alternative_surface_candidates,
     get_primary_reference_targets,
     validate_cart_target_candidate,
 )
@@ -41,6 +40,7 @@ TISSUE_NOT_SAMPLED = "tissue_not_sampled"
 SAFETY_CAVEAT_FLAGS = (
     "rna_absence_does_not_prove_protein_absence",
     "low_normal_tissue_rna_does_not_guarantee_safety",
+    "missing_protein_evidence_never_implies_safety",
     "research_and_educational_use_only_not_for_clinical_decision_support",
 )
 
@@ -122,55 +122,27 @@ _UNIPROT_TOPOLOGY_AND_LIABILITIES: dict[str, dict[str, Any]] = {
         "non_bcell_off_tumor_liability": "Low expression reported on basophils/mast-cell or microglia subsets in select studies.",
         "non_bcell_liability_flag": False,
     },
-    "CD79B": {
-        "extracellular_topology": "Single-pass type I membrane protein; extracellular Ig-like V-type domain (aa 29-159)",
-        "b_lineage_depletion_liability": "Normal B-cell aplasia across Pre-BI through Memory B.",
-        "non_bcell_off_tumor_liability": "Restricted largely to B-lineage; minimal non-hematopoietic off-tumor RNA/protein reported.",
-        "non_bcell_liability_flag": False,
-    },
-    "CD37": {
-        "extracellular_topology": "Four-pass tetraspanin; small and large extracellular loops (EC2 aa 108-242)",
-        "b_lineage_depletion_liability": "Normal B-cell depletion (Immature B through Memory B).",
-        "non_bcell_off_tumor_liability": "Moderate expression on T cells, NK cells, monocytes, and dendritic cells poses potential leukocyte cytopenia/fratricide risk.",
-        "non_bcell_liability_flag": True,
-    },
-    "TNFRSF13C": {
-        "extracellular_topology": "Single-pass type III membrane protein; extracellular BAFF-binding domain (aa 1-78)",
-        "b_lineage_depletion_liability": "Mature B-cell depletion (Transitional B through Memory B; spares Pro-B and Plasma Cells).",
-        "non_bcell_off_tumor_liability": "Low/absent in most non-B tissues; minor activated T-cell subset expression reported.",
-        "non_bcell_liability_flag": False,
-    },
-    "CD72": {
-        "extracellular_topology": "Single-pass type II membrane protein; extracellular C-type lectin domain (aa 117-359)",
-        "b_lineage_depletion_liability": "Normal B-cell aplasia (Immature B through Memory B).",
-        "non_bcell_off_tumor_liability": "Subset expression on tissue macrophages, dendritic cells, and NK subsets requires normal-tissue protein validation.",
-        "non_bcell_liability_flag": True,
-    },
-    "ROR1": {
-        "extracellular_topology": "Single-pass type I receptor tyrosine kinase; Ig-like, Frizzled, and Kringle extracellular domains (aa 30-406)",
-        "b_lineage_depletion_liability": "Minimal normal mature B-cell depletion (primarily restricted to early Pre-BII hematogones).",
-        "non_bcell_off_tumor_liability": "Expression reported in fetal tissues and selected adult normal tissues (pancreas, parathyroid, adipose, GI/lung epithelium).",
-        "non_bcell_liability_flag": True,
-    },
-    "CD40": {
-        "extracellular_topology": "Single-pass type I TNF receptor; 4 extracellular TNFR-Cys domains (aa 21-193)",
-        "b_lineage_depletion_liability": "Normal mature and germinal-center B-cell depletion.",
-        "non_bcell_off_tumor_liability": "Broad expression on dendritic cells, monocytes/macrophages, vascular endothelium, platelets, and epithelial cells.",
-        "non_bcell_liability_flag": True,
-    },
-    "CD38": {
-        "extracellular_topology": "Single-pass type II ectoenzyme; extracellular catalytic ectodomain (aa 45-300)",
-        "b_lineage_depletion_liability": "Depletes Transitional B, Germinal Center B, Plasmablasts, and normal Plasma Cells.",
-        "non_bcell_off_tumor_liability": "Broad expression on activated T/NK cells (fratricide risk), myeloid cells, erythrocytes, and hematopoietic progenitors.",
-        "non_bcell_liability_flag": True,
-    },
-    "CD24": {
-        "extracellular_topology": "GPI-anchored sialoglycoprotein; mature extracellular peptide (aa 27-59)",
-        "b_lineage_depletion_liability": "Depletes Pre-B, Immature B, Transitional B, and subset Mature B cells.",
-        "non_bcell_off_tumor_liability": "High expression on granulocytes/neutrophils and broad normal epithelial tissues across GI, renal, and pulmonary organs.",
-        "non_bcell_liability_flag": True,
-    },
 }
+
+_HPA_TISSUE_ALIAS_MAP: dict[str, str] = {
+    "cerebral_cortex": "brain_cortex",
+    "heart_muscle": "heart_left_ventricle",
+    "kidney": "kidney_cortex",
+    "colon": "colon_transverse",
+}
+
+_PROTEIN_LEVEL_RANK: dict[str, int] = {
+    "high": 4,
+    "medium": 3,
+    "low": 2,
+    "ascending": 1,
+    "not detected": 1,
+}
+
+
+def normalize_hpa_tissue_key(tissue: Any) -> str:
+    norm = normalize_tissue_name(tissue)
+    return _HPA_TISSUE_ALIAS_MAP.get(norm, norm)
 
 
 def _read_tabular_input(path_or_df: Path | str | pd.DataFrame) -> pd.DataFrame:
@@ -195,12 +167,22 @@ def load_tissue_expression_table(path_or_df: Path | str | pd.DataFrame) -> pd.Da
 
     cols_lower = {c.lower(): c for c in df.columns}
     if "tissue" in cols_lower and (
-        "tpm" in cols_lower or "rna_expression" in cols_lower or "expression" in cols_lower
+        "tpm" in cols_lower
+        or "gtex_rna_tpm" in cols_lower
+        or "median_tpm" in cols_lower
+        or "rna_expression" in cols_lower
+        or "expression" in cols_lower
     ):
         gene_col = cols_lower.get("gene_symbol", cols_lower.get("gene"))
         if gene_col is None:
             raise ValueError("Long-format tissue table requires 'gene_symbol' (or 'gene') column.")
-        val_col = cols_lower.get("tpm") or cols_lower.get("rna_expression") or cols_lower.get("expression")
+        val_col = (
+            cols_lower.get("tpm")
+            or cols_lower.get("gtex_rna_tpm")
+            or cols_lower.get("median_tpm")
+            or cols_lower.get("rna_expression")
+            or cols_lower.get("expression")
+        )
         tissue_col = cols_lower["tissue"]
         out = df[[gene_col, tissue_col, val_col]].copy()
         out.columns = ["gene_symbol", "tissue", "gtex_rna_tpm"]
@@ -222,10 +204,14 @@ def load_tissue_expression_table(path_or_df: Path | str | pd.DataFrame) -> pd.Da
     return long_df
 
 
-def load_hpa_protein_table(path_or_df: Path | str | pd.DataFrame) -> pd.DataFrame:
+def load_hpa_protein_table(
+    path_or_df: Path | str | pd.DataFrame,
+    *,
+    default_source_release: str = "unspecified_hpa_release",
+) -> pd.DataFrame:
     """
-    Load a standardized HPA protein/IHC table from CSV/TSV or DataFrame
-    with columns gene_symbol, tissue, protein_level, and optional reliability_score.
+    Load a standardized HPA protein/IHC table preserving tissue, cell_type,
+    protein_evidence level, antibody reliability, source_release, and missing_data_status.
     """
     df = _read_tabular_input(path_or_df)
     if df.empty:
@@ -234,22 +220,60 @@ def load_hpa_protein_table(path_or_df: Path | str | pd.DataFrame) -> pd.DataFram
     cols_lower = {c.lower(): c for c in df.columns}
     gene_col = cols_lower.get("gene_symbol", cols_lower.get("gene"))
     tissue_col = cols_lower.get("tissue")
-    level_col = cols_lower.get("protein_level", cols_lower.get("level"))
+    level_col = cols_lower.get(
+        "protein_level",
+        cols_lower.get("hpa_protein_level", cols_lower.get("level")),
+    )
     if not (gene_col and tissue_col and level_col):
         raise ValueError(
             "HPA protein table must include 'gene_symbol', 'tissue', and 'protein_level' columns."
         )
 
-    rel_col = cols_lower.get("reliability_score", cols_lower.get("reliability"))
+    rel_col = cols_lower.get(
+        "reliability_score",
+        cols_lower.get("reliability", cols_lower.get("hpa_reliability")),
+    )
+    cell_col = cols_lower.get("cell_type")
+    src_rel_col = cols_lower.get("source_release", cols_lower.get("hpa_source_release"))
+    miss_col = cols_lower.get("missing_data_status")
+    hpa_orig_col = cols_lower.get("hpa_tissue_name")
+    summary_lvl_col = cols_lower.get("tissue_summary_level")
+
+    lvl_series = df[level_col].fillna(MISSING_PROTEIN_EVIDENCE).astype(str).str.strip()
     out = pd.DataFrame(
         {
             "gene_symbol": df[gene_col].astype(str).str.strip(),
-            "tissue": df[tissue_col].map(normalize_tissue_name),
-            "hpa_protein_level": df[level_col].fillna(MISSING_PROTEIN_EVIDENCE).astype(str).str.strip(),
+            "tissue": df[tissue_col].map(normalize_hpa_tissue_key),
+            "hpa_tissue_name": (
+                df[hpa_orig_col].fillna("").astype(str).str.strip()
+                if hpa_orig_col
+                else df[tissue_col].astype(str).str.strip()
+            ),
+            "cell_type": (
+                df[cell_col].fillna("tissue_summary_unspecified_cell_type").astype(str).str.strip()
+                if cell_col
+                else "tissue_summary_unspecified_cell_type"
+            ),
+            "hpa_protein_level": lvl_series,
+            "tissue_summary_level": (
+                df[summary_lvl_col].fillna(lvl_series).astype(str).str.strip()
+                if summary_lvl_col
+                else lvl_series
+            ),
             "hpa_reliability": (
                 df[rel_col].fillna(MISSING_PROTEIN_EVIDENCE).astype(str).str.strip()
                 if rel_col
                 else MISSING_PROTEIN_EVIDENCE
+            ),
+            "hpa_source_release": (
+                df[src_rel_col].fillna(default_source_release).astype(str).str.strip()
+                if src_rel_col
+                else str(default_source_release)
+            ),
+            "missing_data_status": (
+                df[miss_col].fillna("measured").astype(str).str.strip()
+                if miss_col
+                else np.where(lvl_series == MISSING_PROTEIN_EVIDENCE, MISSING_PROTEIN_EVIDENCE, "measured")
             ),
         }
     )
@@ -264,13 +288,16 @@ def profile_normal_tissue_safety(
     gtex_path: Path | str | None = None,
     hpa_df: pd.DataFrame | None = None,
     hpa_path: Path | str | None = None,
+    hpa_source_release: str | None = None,
+    rna_source_database: str = "GTEx_v10",
     uniprot_topology: dict[str, str] | None = None,
     tissues: Sequence[str] | None = None,
     config_dir: Path | str | None = None,
 ) -> dict[str, Any]:
     """
-    Profile normal-tissue on-target/off-tumor liabilities across validated CAR-T surface targets.
-    Separates B-lineage depletion from non-B-cell liabilities and reports missing protein/tissues explicitly.
+    Profile normal-tissue on-target/off-tumor liabilities across CD19, MS4A1, and CD22.
+    Separates RNA evidence (GTEx) from HPA IHC protein/cell-type evidence, records explicit
+    HPA source_release and missing_data_status, and never infers safety from missing protein data.
     """
     if disease is not None:
         validate_approved_disease(disease, config_dir=config_dir)
@@ -281,12 +308,10 @@ def profile_normal_tissue_safety(
             for sym in targets
         ]
     else:
-        primary = [
+        validated_targets = [
             validate_cart_target_candidate(item["gene_symbol"], disease=disease, config_dir=config_dir)
             for item in get_primary_reference_targets(config_dir=config_dir)
         ]
-        alts = get_alternative_surface_candidates(disease=disease, config_dir=config_dir)
-        validated_targets = primary + alts
 
     gtex_long: pd.DataFrame | None = None
     if gtex_df is not None:
@@ -294,15 +319,20 @@ def profile_normal_tissue_safety(
     elif gtex_path is not None:
         gtex_long = load_tissue_expression_table(gtex_path)
 
+    hpa_default_rel = hpa_source_release or "unspecified_hpa_release"
     hpa_long: pd.DataFrame | None = None
     if hpa_df is not None:
-        hpa_long = load_hpa_protein_table(hpa_df)
+        hpa_long = load_hpa_protein_table(hpa_df, default_source_release=hpa_default_rel)
     elif hpa_path is not None:
-        hpa_long = load_hpa_protein_table(hpa_path)
+        hpa_long = load_hpa_protein_table(hpa_path, default_source_release=hpa_default_rel)
+
+    approved_set = {t["gene_symbol"] for t in validated_targets}
+    if hpa_long is not None:
+        hpa_long = hpa_long[hpa_long["gene_symbol"].isin(approved_set)].copy()
 
     tissue_list: list[str] = [normalize_tissue_name(t) for t in (tissues or CRITICAL_NORMAL_TISSUES)]
     if gtex_long is not None:
-        for t in gtex_long["tissue"].unique().tolist():
+        for t in gtex_long[gtex_long["gene_symbol"].isin(approved_set)]["tissue"].unique().tolist():
             if t not in tissue_list:
                 tissue_list.append(t)
     if hpa_long is not None:
@@ -316,15 +346,26 @@ def profile_normal_tissue_safety(
             if pd.notna(r["gtex_rna_tpm"]):
                 gtex_lookup[(r["gene_symbol"], r["tissue"])] = float(r["gtex_rna_tpm"])
 
-    hpa_lookup: dict[tuple[str, str], tuple[str, str]] = {}
+    hpa_records_by_key: dict[tuple[str, str], list[dict[str, str]]] = {}
     if hpa_long is not None:
         for _, r in hpa_long.iterrows():
-            lvl = r["hpa_protein_level"]
-            if lvl and lvl != MISSING_PROTEIN_EVIDENCE:
-                hpa_lookup[(r["gene_symbol"], r["tissue"])] = (lvl, r["hpa_reliability"])
+            key = (str(r["gene_symbol"]), str(r["tissue"]))
+            hpa_records_by_key.setdefault(key, []).append(
+                {
+                    "hpa_tissue_name": str(r["hpa_tissue_name"]),
+                    "cell_type": str(r["cell_type"]),
+                    "hpa_protein_level": str(r["hpa_protein_level"]),
+                    "tissue_summary_level": str(r["tissue_summary_level"]),
+                    "hpa_reliability": str(r["hpa_reliability"]),
+                    "hpa_source_release": str(r["hpa_source_release"]),
+                    "missing_data_status": str(r["missing_data_status"]),
+                }
+            )
 
     caveats_joined = ";".join(SAFETY_CAVEAT_FLAGS)
     topo_overrides = uniprot_topology or {}
+    rna_rows: list[dict[str, Any]] = []
+    protein_cell_rows: list[dict[str, Any]] = []
     rows: list[dict[str, Any]] = []
 
     for t_entry in validated_targets:
@@ -353,13 +394,91 @@ def profile_normal_tissue_safety(
                 gtex_status = TISSUE_NOT_SAMPLED
                 gtex_tpm = np.nan
 
-            if key in hpa_lookup:
+            rna_rows.append(
+                {
+                    "target_symbol": sym,
+                    "target_antigen": t_entry["target_antigen"],
+                    "uniprot_id": t_entry["uniprot_id"],
+                    "tissue": tissue,
+                    "rna_source_database": rna_source_database,
+                    "gtex_rna_status": gtex_status,
+                    "gtex_rna_tpm": gtex_tpm,
+                    "missing_data_status": gtex_status,
+                    "rna_absence_proves_protein_absence": False,
+                    "clinical_safety_guaranteed": False,
+                    "caveat_flags": caveats_joined,
+                }
+            )
+
+            recs = hpa_records_by_key.get(key, [])
+            measured_recs = [
+                r for r in recs
+                if r["hpa_protein_level"] and r["hpa_protein_level"] != MISSING_PROTEIN_EVIDENCE
+            ]
+            if measured_recs:
+                for mr in measured_recs:
+                    protein_cell_rows.append(
+                        {
+                            "target_symbol": sym,
+                            "target_antigen": t_entry["target_antigen"],
+                            "uniprot_id": t_entry["uniprot_id"],
+                            "tissue": tissue,
+                            "hpa_tissue_name": mr["hpa_tissue_name"],
+                            "cell_type": mr["cell_type"],
+                            "hpa_protein_status": "measured",
+                            "hpa_protein_level": mr["hpa_protein_level"],
+                            "hpa_reliability": mr["hpa_reliability"],
+                            "hpa_source_release": mr["hpa_source_release"],
+                            "missing_data_status": mr["missing_data_status"],
+                            "safety_inferred_from_missing_protein": False,
+                            "clinical_safety_guaranteed": False,
+                            "caveat_flags": caveats_joined,
+                        }
+                    )
+                # Tissue-level summary selects tissue_summary_level if uniform/present, else highest ranked cell-type level
+                best_rec = max(
+                    measured_recs,
+                    key=lambda r: _PROTEIN_LEVEL_RANK.get(r["hpa_protein_level"].lower(), 0),
+                )
                 hpa_status = "measured"
-                hpa_level, hpa_rel = hpa_lookup[key]
+                hpa_level = (
+                    measured_recs[0]["tissue_summary_level"]
+                    if measured_recs[0]["tissue_summary_level"] not in {"", MISSING_PROTEIN_EVIDENCE}
+                    else best_rec["hpa_protein_level"]
+                )
+                hpa_rel = best_rec["hpa_reliability"]
+                src_rel = best_rec["hpa_source_release"]
+                miss_prot_status = "measured"
+                ct_summary = "; ".join(f"{r['cell_type']}:{r['hpa_protein_level']}" for r in measured_recs)
             else:
                 hpa_status = MISSING_PROTEIN_EVIDENCE
                 hpa_level = MISSING_PROTEIN_EVIDENCE
                 hpa_rel = MISSING_PROTEIN_EVIDENCE
+                src_rel = hpa_source_release or (
+                    hpa_long["hpa_source_release"].iloc[0]
+                    if (hpa_long is not None and not hpa_long.empty)
+                    else hpa_default_rel
+                )
+                miss_prot_status = MISSING_PROTEIN_EVIDENCE
+                ct_summary = MISSING_PROTEIN_EVIDENCE
+                protein_cell_rows.append(
+                    {
+                        "target_symbol": sym,
+                        "target_antigen": t_entry["target_antigen"],
+                        "uniprot_id": t_entry["uniprot_id"],
+                        "tissue": tissue,
+                        "hpa_tissue_name": tissue,
+                        "cell_type": MISSING_PROTEIN_EVIDENCE,
+                        "hpa_protein_status": MISSING_PROTEIN_EVIDENCE,
+                        "hpa_protein_level": MISSING_PROTEIN_EVIDENCE,
+                        "hpa_reliability": MISSING_PROTEIN_EVIDENCE,
+                        "hpa_source_release": src_rel,
+                        "missing_data_status": MISSING_PROTEIN_EVIDENCE,
+                        "safety_inferred_from_missing_protein": False,
+                        "clinical_safety_guaranteed": False,
+                        "caveat_flags": caveats_joined,
+                    }
+                )
 
             rows.append(
                 {
@@ -374,17 +493,23 @@ def profile_normal_tissue_safety(
                     "hpa_protein_status": hpa_status,
                     "hpa_protein_level": hpa_level,
                     "hpa_reliability": hpa_rel,
+                    "hpa_source_release": src_rel,
+                    "cell_types_evaluated": ct_summary,
+                    "missing_data_status": miss_prot_status,
                     "b_lineage_depletion_liability": b_liab,
                     "non_bcell_off_tumor_liability": non_b_liab,
                     "non_bcell_liability_flag": non_b_flag,
                     "safety_flag": t_entry.get("safety_flag", ""),
                     "rna_absence_proves_protein_absence": False,
+                    "safety_inferred_from_missing_protein": False,
                     "clinical_safety_guaranteed": False,
                     "caveat_flags": caveats_joined,
                 }
             )
 
     safety_df = pd.DataFrame(rows)
+    rna_safety_df = pd.DataFrame(rna_rows)
+    protein_safety_df = pd.DataFrame(protein_cell_rows)
 
     summary_rows = []
     for sym, grp in safety_df.groupby("target_symbol", sort=False):
@@ -394,6 +519,7 @@ def profile_normal_tissue_safety(
             {
                 "target_symbol": sym,
                 "uniprot_id": grp["uniprot_id"].iloc[0],
+                "hpa_source_release": grp["hpa_source_release"].iloc[0],
                 "tissues_evaluated": int(len(grp)),
                 "gtex_tissues_sampled": int(len(measured_rna)),
                 "gtex_tissues_not_sampled": int((grp["gtex_rna_status"] == TISSUE_NOT_SAMPLED).sum()),
@@ -404,12 +530,15 @@ def profile_normal_tissue_safety(
                 ),
                 "non_bcell_liability_flag": bool(grp["non_bcell_liability_flag"].iloc[0]),
                 "rna_absence_proves_protein_absence": False,
+                "safety_inferred_from_missing_protein": False,
                 "clinical_safety_guaranteed": False,
             }
         )
 
     return {
         "safety_df": safety_df,
+        "rna_safety_df": rna_safety_df,
+        "protein_safety_df": protein_safety_df,
         "target_summary_df": pd.DataFrame(summary_rows),
         "tissues_evaluated": tissue_list,
         "caveat_flags": list(SAFETY_CAVEAT_FLAGS),
@@ -669,31 +798,31 @@ def build_cart_engineering_context(
         {
             "strategy_name": "dual_target_tandem_or_bicistronic",
             "applicable_diseases": ";".join(diseases),
-            "example_targets": "CD19+CD22; CD19+MS4A1; CD19+CD79B",
+            "example_targets": "CD19+CD22; CD19+MS4A1",
             "evidence_tier": "clinical_evidence",
             "rationale_summary": (
                 "Phase 1/2 clinical trials have evaluated CD19/CD22 and CD19/CD20 tandem/bicistronic "
-                "CAR-Ts in R/R B-ALL and LBCL to mitigate single-antigen loss."
+                "CAR-Ts in R/R B-ALL and LBCL to explore single-antigen loss mitigation."
             ),
         },
         {
             "strategy_name": "multi_target_sequential_or_pooled",
             "applicable_diseases": ";".join(diseases),
-            "example_targets": "CD19+CD22+CD72; CD19+ROR1+CD79B",
+            "example_targets": "CD19+MS4A1+CD22",
             "evidence_tier": "computational_observation",
             "rationale_summary": (
-                "Single-cell RNA union-coverage profiling suggests expanded theoretical tumor coverage, "
-                "though serial vs. tandem vs. pooled CAR kinetics remain unvalidated by RNA alone."
+                "Single-cell RNA co-detection profiling describes overlapping transcript detection across CD19, "
+                "MS4A1, and CD22, though serial vs. tandem vs. pooled CAR kinetics remain unvalidated by RNA alone."
             ),
         },
         {
             "strategy_name": "logic_gated_and_or_not_car",
             "applicable_diseases": ";".join(diseases),
-            "example_targets": "CD19 OR CD22; ROR1/CD24 with normal-tissue NOT-gate",
+            "example_targets": "CD19 OR CD22; CD19/MS4A1 logic-gating",
             "evidence_tier": "preclinical_evidence",
             "rationale_summary": (
-                "Preclinical synNotch / iCAR logic-gating frameworks aim to restrict activation to "
-                "malignant antigen combinations and spare off-tumor normal tissues (e.g., CD24/ROR1)."
+                "Preclinical OR/AND/iCAR logic-gating frameworks investigate combinatorial target engagement "
+                "using CD19, CD20, and CD22 while monitoring normal B-cell aplasia liabilities."
             ),
         },
         {
@@ -848,6 +977,60 @@ def save_safety_immunology_outputs(
         "provenance_path": prov_out,
         "provenance_record": prov_record,
         "figure_path": rendered_figure,
+    }
+
+
+def generate_phase6_safety_outputs(
+    *,
+    reference_dir: Path | None = None,
+    output_dir: Path | None = None,
+    generate_figure: bool = True,
+) -> dict[str, Any]:
+    """Generate validated Phase 6 normal-tissue RNA & HPA v26.0 safety outputs strictly for CD19/MS4A1/CD22."""
+    ref_dir = reference_dir or (PROJECT_ROOT / "data" / "raw" / "reference")
+    out_dir = output_dir or DEFAULT_TABLES_DIR
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    gtex_path = ref_dir / "gtex_normal_tissue_tpm.csv"
+    hpa_v26_path = ref_dir / "hpa_v26_three_targets_protein.csv"
+    hpa_fallback = ref_dir / "hpa_normal_tissue_protein.csv"
+    resolved_hpa = hpa_v26_path if hpa_v26_path.exists() else hpa_fallback
+    expected_release = "HPA_v26" if hpa_v26_path.exists() else "HPA_v24_archived"
+
+    safety_res = profile_normal_tissue_safety(
+        targets=["CD19", "MS4A1", "CD22"],
+        gtex_path=gtex_path,
+        hpa_path=resolved_hpa,
+        hpa_source_release=expected_release,
+        rna_source_database="GTEx_v10",
+    )
+
+    rna_path = out_dir / "phase6_safety_normal_tissue_rna.csv"
+    prot_path = out_dir / "phase6_safety_normal_tissue_protein_hpa_v26.csv"
+    prof_path = out_dir / "phase6_safety_normal_tissue_profile.csv"
+    safety_res["rna_safety_df"].to_csv(rna_path, index=False)
+    safety_res["protein_safety_df"].to_csv(prot_path, index=False)
+    safety_res["safety_df"].to_csv(prof_path, index=False)
+
+    fig_path: Path | None = None
+    if generate_figure:
+        from src.visualize import plot_safety_and_tme_context
+
+        fig_out = DEFAULT_FIGURES_DIR / "phase6_09_normal_tissue_safety.png"
+        fig_path = plot_safety_and_tme_context(
+            safety_df=safety_res["safety_df"],
+            tme_summary_df=None,
+            output_path=fig_out,
+        )
+
+    return {
+        "rna_safety_path": rna_path,
+        "protein_safety_path": prot_path,
+        "safety_profile_path": prof_path,
+        "figure_path": fig_path,
+        "safety_result": safety_res,
+        "hpa_source_path": resolved_hpa,
+        "gtex_source_path": gtex_path,
     }
 
 

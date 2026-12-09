@@ -1,0 +1,15 @@
+sample_id,patient_id,timepoint,cell_population,sorting_fraction,sorting_fraction_source,n_cells,library_size,raw_count_CD19,raw_count_MS4A1,raw_count_CD22
+ETV001__diagnosis__unspecified_b_cell__1:5_CD19+_to_CD19-CD45+,ETV001,diagnosis,unspecified_b_cell,1:5_CD19+_to_CD19-CD45+,gse130116_protocol_default,4803,29186044,6061,1582,2262
+ETV001__relapse__unspecified_b_cell__1:5_CD19+_to_CD19-CD45+,ETV001,relapse,unspecified_b_cell,1:5_CD19+_to_CD19-CD45+,gse130116_protocol_default,2587,14616499,2068,411,1143
+ETV002__diagnosis__unspecified_b_cell__1:5_CD19+_to_CD19-CD45+,ETV002,diagnosis,unspecified_b_cell,1:5_CD19+_to_CD19-CD45+,gse130116_protocol_default,1010,3732895,396,154,241
+ETV002__relapse__unspecified_b_cell__1:5_CD19+_to_CD19-CD45+,ETV002,relapse,unspecified_b_cell,1:5_CD19+_to_CD19-CD45+,gse130116_protocol_default,913,4258975,684,643,490
+ETV003__diagnosis__unspecified_b_cell__1:5_CD19+_to_CD19-CD45+,ETV003,diagnosis,unspecified_b_cell,1:5_CD19+_to_CD19-CD45+,gse130116_protocol_default,1597,7993744,866,2166,701
+ETV003__relapse__unspecified_b_cell__1:5_CD19+_to_CD19-CD45+,ETV003,relapse,unspecified_b_cell,1:5_CD19+_to_CD19-CD45+,gse130116_protocol_default,1174,4741806,553,1652,544
+ETV004__diagnosis__unspecified_b_cell__1:5_CD19+_to_CD19-CD45+,ETV004,diagnosis,unspecified_b_cell,1:5_CD19+_to_CD19-CD45+,gse130116_protocol_default,910,3841681,504,464,345
+ETV004__relapse__unspecified_b_cell__1:5_CD19+_to_CD19-CD45+,ETV004,relapse,unspecified_b_cell,1:5_CD19+_to_CD19-CD45+,gse130116_protocol_default,303,1108895,32,33,53
+ETV005__diagnosis__unspecified_b_cell__1:5_CD19+_to_CD19-CD45+,ETV005,diagnosis,unspecified_b_cell,1:5_CD19+_to_CD19-CD45+,gse130116_protocol_default,922,4338448,290,64,219
+ETV005__relapse__unspecified_b_cell__1:5_CD19+_to_CD19-CD45+,ETV005,relapse,unspecified_b_cell,1:5_CD19+_to_CD19-CD45+,gse130116_protocol_default,583,3902822,216,57,331
+PH001__diagnosis__unspecified_b_cell__1:5_CD19+_to_CD19-CD45+,PH001,diagnosis,unspecified_b_cell,1:5_CD19+_to_CD19-CD45+,gse130116_protocol_default,665,4111917,609,258,345
+PH001__relapse__unspecified_b_cell__1:5_CD19+_to_CD19-CD45+,PH001,relapse,unspecified_b_cell,1:5_CD19+_to_CD19-CD45+,gse130116_protocol_default,1177,9414615,938,1284,595
+PH002__diagnosis__unspecified_b_cell__1:5_CD19+_to_CD19-CD45+,PH002,diagnosis,unspecified_b_cell,1:5_CD19+_to_CD19-CD45+,gse130116_protocol_default,1113,12579458,1433,1152,478
+PH002__relapse__unspecified_b_cell__1:5_CD19+_to_CD19-CD45+,PH002,relapse,unspecified_b_cell,1:5_CD19+_to_CD19-CD45+,gse130116_protocol_default,1124,7749930,574,2402,539

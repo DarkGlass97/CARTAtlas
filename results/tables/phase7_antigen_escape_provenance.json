@@ -1,0 +1,161 @@
+{
+  "pipeline_name": "CARTAtlas",
+  "repository_url": "https://github.com/DarkGlass97/CARTAtlas",
+  "analysis_name": "phase7_target_transcript_integrity_and_variant_evidence",
+  "timestamp_utc": "2026-12-08T19:43:45.929376+00:00",
+  "organism": "Homo sapiens",
+  "tax_id": 9606,
+  "research_mode": "100% dry-lab computational research",
+  "python_version": "3.11.18",
+  "input_files": [
+    {
+      "path": "data/raw/ncbi_metadata.csv",
+      "exists": true,
+      "size_bytes": 1510,
+      "sha256": "d88f9408adb2729c4753915251d9ea0d78ed32493dbb997e0e2d269ba5ab5164"
+    },
+    {
+      "path": "data/raw/CD19_mrna_raw.fasta",
+      "exists": true,
+      "size_bytes": 2022,
+      "sha256": "c0173f829107a84257a1bbeed1e8895ea1c639ac3f16551fad745077c5b6bc7c"
+    },
+    {
+      "path": "data/raw/CD19_cds_raw.fasta",
+      "exists": true,
+      "size_bytes": 1812,
+      "sha256": "30dbab0bddd79d036ebb7f1ebd9556c23918b2bf191e059e23f912ae16c6e7c9"
+    },
+    {
+      "path": "data/raw/MS4A1_mrna_raw.fasta",
+      "exists": true,
+      "size_bytes": 3689,
+      "sha256": "e7d9252b358dc546df14f3948b1763cecd6511c05e6babe808ab6804dfd0d2b9"
+    },
+    {
+      "path": "data/raw/MS4A1_cds_raw.fasta",
+      "exists": true,
+      "size_bytes": 1023,
+      "sha256": "ad5c22ff12c73987b2f46b32bd5b800e29442bdb019dd2a8cb61411b622d2294"
+    },
+    {
+      "path": "data/raw/CD22_mrna_raw.fasta",
+      "exists": true,
+      "size_bytes": 3401,
+      "sha256": "4315d3b1e1505a7584bd3d8b977777bd711b95c835f3d74ad857e628ccf90ab9"
+    },
+    {
+      "path": "data/raw/CD22_cds_raw.fasta",
+      "exists": true,
+      "size_bytes": 2700,
+      "sha256": "9d79a55b6bf4045a647354dfbcddc9df3853d85ec779a1e75dffd7e72c5ebe28"
+    },
+    {
+      "path": "data/raw/reference/alphamissense_surface_targets.csv",
+      "exists": true,
+      "size_bytes": 4182,
+      "sha256": "c251c151cea2adeecba172dcbf1892602fbb5a7d46df36987e6a297723b43793"
+    },
+    {
+      "path": "data/raw/reference/phase7_alphamissense_three_targets_variants.csv.gz",
+      "exists": true,
+      "size_bytes": 355589,
+      "sha256": "6aa29f5821e7bf8aab1cdd22be0802b94b6a71d498f93df05e0b327df71bf656"
+    },
+    {
+      "path": "data/raw/reference/phase7_alphagenome_input_variants.csv.gz",
+      "exists": true,
+      "size_bytes": 60842,
+      "sha256": "85a53e1fe240606e0f3069341ad510258369ff7d36b5e60d83ac2a611f5c663c"
+    },
+    {
+      "path": "data/raw/reference/phase7_alphagenome_avi_variant_scores.csv.gz",
+      "exists": true,
+      "size_bytes": 591046,
+      "sha256": "fab745600292217ba5e04b29fb9c0fa9eb64065da4ab9356b0825f852ced54bc"
+    }
+  ],
+  "config_versions": [
+    {
+      "path": "config/target_panels.yaml",
+      "exists": true,
+      "size_bytes": 1072,
+      "sha256": "5601b9fdf4668c4c19a46b71e5ed50afc17d763d7df358bf179013a71952a7c4",
+      "schema_version": "1.0"
+    },
+    {
+      "path": "config/disease_panels.yaml",
+      "exists": true,
+      "size_bytes": 2003,
+      "sha256": "68bf5ee4b7abf563526bafcc1c898383eb525a04c702fffc40c5bfe2fc50dd6b",
+      "schema_version": "1.0"
+    },
+    {
+      "path": "config/dataset_manifest.yaml",
+      "exists": true,
+      "size_bytes": 23202,
+      "sha256": "e8bc93e36bcabc8f96f64f57036878830898475a4a17511483e1fe5ef49d40c0",
+      "schema_version": "2.0"
+    }
+  ],
+  "parameters": {
+    "approved_targets": [
+      "CD19",
+      "MS4A1",
+      "CD22"
+    ],
+    "pinned_alphagenome_sdk_version": "2.1.0",
+    "alphagenome_model_version": "AlphaGenome 1 (AG1 / v1)",
+    "alphagenome_atlas_release": "AlphaGenome Atlas (GENCODE v46 / GRCh38)",
+    "avi_prediction_type": "AlphaGenome Variant Impact (AVI) Phred-scaled composite & modality scores",
+    "alphamissense_model_version": "AlphaMissense_v1_AFDB_v4",
+    "evidence_categories": [
+      "observed_transcript_variation",
+      "predicted_structural_or_regulatory_impact",
+      "experimentally_demonstrated_antigen_escape"
+    ]
+  },
+  "datasets": [
+    "NCBI_RefSeq_MANE_Select",
+    "AlphaMissense_EBI_AFDB",
+    "AlphaGenome_Atlas_AVI"
+  ],
+  "evidence_gap_disclaimers": [
+    "RNA expression does not prove surface protein density or CAR recognition",
+    "rna_isoform_detection_does_not_prove_surface_epitope_loss",
+    "predicted_orf_truncation_requires_protein_level_evidence",
+    "in_silico_missense_or_avi_prediction_does_not_prove_car_epitope_loss",
+    "canonical_mane_select_does_not_infer_tumor_variation",
+    "theoretically_enumerated_variants_distinguished_from_observed_human_or_tumor_variants"
+  ],
+  "extra_metadata": {
+    "phase7_transcript_integrity_qc_csv": "results/tables/phase7_transcript_integrity_qc.csv",
+    "phase7_alphamissense_total_audit_csv": "results/tables/phase7_alphamissense_total_audit.csv",
+    "phase7_variant_impact_summary_csv": "results/tables/phase7_variant_impact_summary.csv",
+    "phase7_figure_png": "results/figures/phase7_08_antigen_escape_analysis.png"
+  },
+  "execution_date": "2026-12-08",
+  "git_commit": "ed37702ba37fc7f00904662152135a324680b0b7",
+  "git_branch": "main",
+  "git_dirty": true,
+  "software_versions": {
+    "python": "3.11.18",
+    "platform": "macOS-26.7.3-arm64-arm-64bit",
+    "r_limma_environment": "not_installed_python_smyth_ebayes_used",
+    "packages": {
+      "biopython": "1.88",
+      "pandas": "2.3.3",
+      "numpy": "2.4.6",
+      "scipy": "1.17.1",
+      "matplotlib": "3.11.2",
+      "anndata": "0.12.19",
+      "scanpy": "1.11.5",
+      "statsmodels": "0.15.0",
+      "pydeseq2": "0.5.4",
+      "pyyaml": "6.0.3",
+      "python-dotenv": "1.2.4",
+      "requests": "2.34.2",
+      "alphagenome": "2.1.0"
+    }
+  }
+}

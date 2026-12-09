@@ -15,18 +15,20 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from src.provenance import (  # noqa: E402
+    ALLOWED_INCLUSION_STATUSES,
     EVIDENCE_GAP_DISCLAIMER,
     REQUIRED_MANIFEST_FIELDS,
     load_dataset_manifest,
     record_analysis_provenance,
     validate_dataset_for_role,
+    verify_source_file_checksums,
 )
 
 
 class TestDatasetManifestAndProvenance(unittest.TestCase):
     """Validate dataset manifest schema enforcement, exclusion gates, and provenance writing."""
 
-    def test_load_dataset_manifest_validates_all_14_fields(self):
+    def test_load_dataset_manifest_validates_all_required_fields_and_statuses(self):
         manifest = load_dataset_manifest()
         datasets = manifest["datasets"]
         self.assertEqual(
@@ -36,6 +38,25 @@ class TestDatasetManifestAndProvenance(unittest.TestCase):
         for acc, entry in datasets.items():
             for field in REQUIRED_MANIFEST_FIELDS:
                 self.assertIn(field, entry, f"Missing {field} in {acc}")
+            self.assertIn(entry["inclusion_status"], ALLOWED_INCLUSION_STATUSES)
+
+        # GSE32018 / PMID 21937691 PIM2 citation audit
+        self.assertEqual(datasets["GSE32018"]["pmid"], "21937691")
+        self.assertIn("PIM2", datasets["GSE32018"]["publication"])
+
+        # GSE132509 must be pending_download and blocked from active analysis
+        self.assertEqual(datasets["GSE132509"]["inclusion_status"], "pending_download")
+        with self.assertRaises(ValueError):
+            validate_dataset_for_role("GSE132509", analytical_role="malignant_bcell_quantification")
+
+        # Reference atlases: HPA v26.0 audit & AlphaGenome version separation
+        refs = manifest["reference_atlases"]
+        self.assertIn("v26.0", refs["HPA_NORMAL_TISSUE_IHC"]["current_upstream_release"])
+        ag = refs["ALPHAGENOME_AVI_SURFACE_TARGETS"]
+        self.assertEqual(ag["package_version"], "2.1.0")
+        self.assertNotEqual(ag["package_version"], ag["minimum_dependency_constraint"])
+        self.assertIn("AG1", ag["model_version"])
+        self.assertIn("10.1038/s41586-025-10014-0", ag["citation"])
 
     def test_missing_required_manifest_field_fails_fast(self):
         manifest = load_dataset_manifest()
@@ -59,8 +80,12 @@ class TestDatasetManifestAndProvenance(unittest.TestCase):
             with self.subTest(role=role):
                 with self.assertRaises(ValueError) as ctx:
                     validate_dataset_for_role("GSE184031", analytical_role=role)
-                self.assertIn("excluded_from_malignant_bcell_quantification", str(ctx.exception))
+                self.assertIn("excluded", str(ctx.exception))
                 self.assertIn("CD19+ depletion", str(ctx.exception))
+
+        # microenvironment_only is permitted for GSE184031
+        tme_entry = validate_dataset_for_role("GSE184031", analytical_role="microenvironment_only")
+        self.assertEqual(tme_entry["accession_id"], "GSE184031")
 
         # Included datasets pass role validation
         lbcl_entry = validate_dataset_for_role("GSE182434", analytical_role="malignant_bcell_quantification")
@@ -113,6 +138,54 @@ class TestDatasetManifestAndProvenance(unittest.TestCase):
             self.assertEqual(rows[0]["analysis_name"], "phase1_dry_run_csv")
             disclaimers = json.loads(rows[0]["evidence_gap_disclaimers_json"])
             self.assertIn(EVIDENCE_GAP_DISCLAIMER, disclaimers)
+
+    def test_sha256_verification_and_portable_path_enforcement(self):
+        # Verify SHA-256 on all locally available source files (without failing CI when gitignored archives are absent)
+        res_partial = verify_source_file_checksums(strict=False)
+        self.assertEqual(res_partial["mismatches"], [])
+        if not res_partial["missing_files"]:
+            res = verify_source_file_checksums(strict=True)
+            self.assertEqual(res["verified_count"], 25)
+
+        # Deterministic synthetic strict=True pass in a TemporaryDirectory (always executes in offline CI)
+        manifest = load_dataset_manifest()
+        with tempfile.TemporaryDirectory() as tmpdir:
+            import hashlib
+            tmp_root = Path(tmpdir)
+            raw_file = tmp_root / "data" / "raw" / "ci_checksum_fixture.txt"
+            raw_file.parent.mkdir(parents=True, exist_ok=True)
+            raw_file.write_bytes(b"CARTAtlas_SHA256_Fixture")
+            syn_manifest = copy.deepcopy(manifest)
+            for k in list(syn_manifest["datasets"].keys()):
+                syn_manifest["datasets"][k]["inclusion_status"] = "pending_download"
+                syn_manifest["datasets"][k]["source_files"] = []
+            syn_manifest["datasets"]["GSE182434"]["inclusion_status"] = "included"
+            syn_manifest["datasets"]["GSE182434"]["source_files"] = [
+                {
+                    "path": "data/raw/ci_checksum_fixture.txt",
+                    "sha256": hashlib.sha256(b"CARTAtlas_SHA256_Fixture").hexdigest(),
+                }
+            ]
+            syn_manifest["reference_atlases"] = {}
+            syn_res = verify_source_file_checksums(manifest=syn_manifest, project_root=tmp_root, strict=True)
+            self.assertEqual(syn_res["verified_count"], 1)
+
+        # Hardcoded user-specific absolute path must fail fast
+        bad_path_manifest = copy.deepcopy(manifest)
+        bad_path_manifest["datasets"]["GSE182434"]["source_files"][0]["path"] = "/Users/someone/data/file.gz"
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp_manifest = Path(tmpdir) / "dataset_manifest.yaml"
+            tmp_manifest.write_text(yaml.safe_dump(bad_path_manifest), encoding="utf-8")
+            with self.assertRaises(ValueError) as ctx:
+                load_dataset_manifest(manifest_path=tmp_manifest)
+            self.assertIn("portable", str(ctx.exception))
+
+        # Tampered SHA-256 must fail fast
+        bad_sha_manifest = copy.deepcopy(manifest)
+        bad_sha_manifest["datasets"]["GSE182434"]["source_files"][0]["sha256"] = "0" * 64
+        with self.assertRaises(ValueError) as ctx:
+            verify_source_file_checksums(manifest=bad_sha_manifest, strict=True)
+        self.assertIn("SHA-256 verification failed", str(ctx.exception))
 
 
 if __name__ == "__main__":

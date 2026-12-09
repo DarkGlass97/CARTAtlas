@@ -20,7 +20,6 @@ from src.panels import (  # noqa: E402
     DEFAULT_CONFIG_DIR,
     EXPECTED_ORGANISM,
     EXPECTED_TAX_ID,
-    get_alternative_surface_candidates,
     get_primary_reference_targets,
     load_bcell_atlas,
     load_target_panels,
@@ -235,37 +234,17 @@ def get_evaluable_targets_for_disease(
     config_dir: Path | str | None = None,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """
-    Return (evaluable_surface_targets, excluded_surface_targets) for an approved disease.
-    Strictly enforces disease restrictions (e.g., CD24 restricted to R/R B-ALL).
+    Return (evaluable_surface_targets, excluded_surface_targets) for an approved disease
+    under the strict three-target scope (CD19, MS4A1, CD22).
     """
     validate_approved_disease(disease, config_dir=config_dir)
-    target_panels = load_target_panels(config_dir=config_dir)
+    load_target_panels(config_dir=config_dir)
 
-    primary_list = [
+    evaluable = [
         validate_cart_target_candidate(item["gene_symbol"], disease=disease, config_dir=config_dir)
         for item in get_primary_reference_targets(config_dir=config_dir)
     ]
-    alt_list = get_alternative_surface_candidates(disease=disease, config_dir=config_dir)
-    evaluable = primary_list + alt_list
-    evaluable_syms = {entry["gene_symbol"] for entry in evaluable}
-
-    excluded: list[dict[str, Any]] = []
-    for sym, raw_entry in target_panels["alternative_surface_candidates"].items():
-        if sym not in evaluable_syms:
-            excluded.append(
-                {
-                    "gene_symbol": sym,
-                    "disease": disease,
-                    "disease_restriction": raw_entry.get("disease_restriction"),
-                    "safety_flag": raw_entry.get("safety_flag", ""),
-                    "exclusion_reason": (
-                        f"Excluded from {disease} evaluation due to disease restriction "
-                        f"('{raw_entry.get('disease_restriction', 'disease_panel_exclusion')}')."
-                    ),
-                }
-            )
-
-    return evaluable, excluded
+    return evaluable, []
 
 
 def _build_dim01_disease_rna(

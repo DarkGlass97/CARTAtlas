@@ -29,7 +29,7 @@ class TestBCellDevelopmentAtlas(unittest.TestCase):
     """Offline tests for 12-stage validation, donor weighting, tissue stratification, and outputs."""
 
     def test_all_12_stages_validation_and_unknown_stage_rejection(self):
-        genes = ["CD19", "MS4A1", "CD22", "PAX5", "PRDM1"]
+        genes = ["CD19", "MS4A1", "CD22"]
         obs_rows = []
         expr_rows = []
         for idx, stage in enumerate(CANONICAL_BCELL_STAGES):
@@ -42,7 +42,7 @@ class TestBCellDevelopmentAtlas(unittest.TestCase):
                         "tissue_origin": tissue,
                     }
                 )
-                expr_rows.append([float(idx + 1), float(d_idx + 1), 2.0, 1.5, 0.5])
+                expr_rows.append([float(idx + 1), float(d_idx + 1), 2.0])
 
         obs_df = pd.DataFrame(
             obs_rows,
@@ -97,8 +97,8 @@ class TestBCellDevelopmentAtlas(unittest.TestCase):
         )
 
     def test_unsampled_stages_and_missing_genes_not_zero(self):
-        # Bone-marrow-only dataset covering 3 early stages; ROR1 missing from matrix, CD24 measured at 0.0
-        genes = ["CD19", "CD24"]
+        # Bone-marrow-only dataset covering 3 early stages; CD22 missing from matrix, MS4A1 measured at 0.0
+        genes = ["CD19", "MS4A1"]
         expr_df = pd.DataFrame(
             [
                 [3.0, 0.0],
@@ -120,7 +120,7 @@ class TestBCellDevelopmentAtlas(unittest.TestCase):
         res = profile_bcell_development(
             expression_df=expr_df,
             metadata_df=meta_df,
-            genes=["CD19", "CD24", "ROR1"],
+            genes=["CD19", "MS4A1", "CD22"],
         )
         self.assertIn("Germinal Center B", res["unsampled_stages"])
         self.assertEqual(len(res["unsampled_stages"]), 9)
@@ -134,16 +134,16 @@ class TestBCellDevelopmentAtlas(unittest.TestCase):
         self.assertTrue((gc_rows["cell_count"] == 0).all())
         self.assertTrue(gc_rows["rna_mean_expression"].isna().all())
 
-        # Compare measured zero (CD24) vs missing gene (ROR1) in sampled Pro-B
-        prob_cd24 = summary[(summary["stage"] == "Pro-B") & (summary["gene_symbol"] == "CD24")].iloc[0]
-        self.assertEqual(prob_cd24["gene_presence_status"], "measured")
-        self.assertEqual(prob_cd24["rna_mean_expression"], 0.0)
-        self.assertEqual(prob_cd24["rna_pct_expressing"], 0.0)
+        # Compare measured zero (MS4A1) vs missing gene (CD22) in sampled Pro-B
+        prob_ms4a1 = summary[(summary["stage"] == "Pro-B") & (summary["gene_symbol"] == "MS4A1")].iloc[0]
+        self.assertEqual(prob_ms4a1["gene_presence_status"], "measured")
+        self.assertEqual(prob_ms4a1["rna_mean_expression"], 0.0)
+        self.assertEqual(prob_ms4a1["rna_pct_expressing"], 0.0)
 
-        prob_ror1 = summary[(summary["stage"] == "Pro-B") & (summary["gene_symbol"] == "ROR1")].iloc[0]
-        self.assertEqual(prob_ror1["gene_presence_status"], "missing_in_dataset")
-        self.assertTrue(pd.isna(prob_ror1["rna_mean_expression"]))
-        self.assertTrue(pd.isna(prob_ror1["rna_pct_expressing"]))
+        prob_cd22 = summary[(summary["stage"] == "Pro-B") & (summary["gene_symbol"] == "CD22")].iloc[0]
+        self.assertEqual(prob_cd22["gene_presence_status"], "missing_in_dataset")
+        self.assertTrue(pd.isna(prob_cd22["rna_mean_expression"]))
+        self.assertTrue(pd.isna(prob_cd22["rna_pct_expressing"]))
 
     def test_donor_aware_aggregation_weights_donors_equally(self):
         # Donor A: 100 cells with CD19=10.0; Donor B: 10 cells with CD19=0.0
@@ -241,7 +241,7 @@ class TestBCellDevelopmentAtlas(unittest.TestCase):
         self.assertEqual(cd22_row["surface_protein_abundance"], UNAVAILABLE_SURFACE_PROTEIN)
 
     def test_end_to_end_h5ad_csv_provenance_and_figure_in_tempdir(self):
-        genes = ["CD19", "MS4A1", "CD22", "CD79B", "ROR1", "PAX5", "BCL6", "SDC1"]
+        genes = ["CD19", "MS4A1", "CD22"]
         obs_rows = []
         expr_rows = []
         stage_subset = ["Pro-B", "Pre-BI", "Immature B", "Mature Naive B", "Germinal Center B", "Plasma Cell"]

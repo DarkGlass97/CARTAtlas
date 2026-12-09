@@ -1,0 +1,14 @@
+audit_level,target_symbol,in_approved_three_target_scope,protein_length_aa,expected_enumerated_19x_len,table_total_scored_variants,per_variant_record_count,matches_19x_rule,variant_origin_class,audit_note
+per_target,CD19,True,556,10564,10564,10564.0,True,theoretically_enumerated_aa_substitution,Active Phase 7 approved target
+per_target,MS4A1,True,297,5643,5643,5643.0,True,theoretically_enumerated_aa_substitution,Active Phase 7 approved target
+per_target,CD22,True,847,16093,16093,16093.0,True,theoretically_enumerated_aa_substitution,Active Phase 7 approved target
+per_target,CD79B,False,229,4351,4351,,True,theoretically_enumerated_aa_substitution,Legacy retired alternative target (excluded from active analysis)
+per_target,CD37,False,281,5339,5339,,True,theoretically_enumerated_aa_substitution,Legacy retired alternative target (excluded from active analysis)
+per_target,TNFRSF13C,False,184,3496,3496,,True,theoretically_enumerated_aa_substitution,Legacy retired alternative target (excluded from active analysis)
+per_target,CD72,False,359,6821,6821,,True,theoretically_enumerated_aa_substitution,Legacy retired alternative target (excluded from active analysis)
+per_target,ROR1,False,937,17803,17803,,True,theoretically_enumerated_aa_substitution,Legacy retired alternative target (excluded from active analysis)
+per_target,CD40,False,277,5263,5263,,True,theoretically_enumerated_aa_substitution,Legacy retired alternative target (excluded from active analysis)
+per_target,CD38,False,300,5700,5700,,True,theoretically_enumerated_aa_substitution,Legacy retired alternative target (excluded from active analysis)
+per_target,CD24,False,80,1520,1520,,True,theoretically_enumerated_aa_substitution,Legacy retired alternative target (excluded from active analysis)
+cohort_sum,LEGACY_11_TARGET_TOTAL,False,4347,82593,82593,,True,theoretically_enumerated_aa_substitution,Legacy 11-target sum is 82593 (README previously cited 77593; discrepancy = +5000).
+cohort_sum,ACTIVE_3_TARGET_TOTAL,True,1700,32300,32300,32300.0,True,theoretically_enumerated_aa_substitution,"Strict 3-target (CD19, MS4A1, CD22) enumerated substitutions sum = 32300."

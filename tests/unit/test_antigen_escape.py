@@ -153,9 +153,9 @@ class TestAntigenEscapeAndTranscriptIntegrity(unittest.TestCase):
                 experimental_citation="",
             )
 
-    def test_detects_coordinated_cd19_pax5_ebf1_downregulation_at_relapse(self):
-        # Unequal cells per donor in pre_treatment vs relapse; coordinated CD19 + PAX5 + EBF1 + TCF3 loss
-        genes = ["CD19", "MS4A1", "CD22", "CD72", "CD24", "PAX5", "EBF1", "TCF3", "IKZF1"]
+    def test_tracks_three_approved_targets_at_relapse_and_excludes_non_targets(self):
+        # Unequal cells per donor in pre_treatment vs relapse; strictly CD19, MS4A1, CD22 tracked
+        genes = ["CD19", "MS4A1", "CD22"]
         rows = []
         cids = []
         donors = []
@@ -167,15 +167,15 @@ class TestAntigenEscapeAndTranscriptIntegrity(unittest.TestCase):
                 cids.append(f"{d_id}_pre_{i}")
                 donors.append(d_id)
                 treats.append("diagnosis")
-                rows.append([8.0, 0.2, 7.0, 6.5, 7.5, 8.5, 8.0, 7.5, 7.0])
+                rows.append([8.0, 0.2, 7.0])
 
-        # Relapse: P1 (2 cells), P2 (10 cells) -> CD19, PAX5, EBF1, TCF3 drop sharply; CD22 & CD72 preserved
+        # Relapse: P1 (2 cells), P2 (10 cells) -> CD19 drops sharply; MS4A1 & CD22 preserved
         for d_id, n_cells in (("P1", 2), ("P2", 10)):
             for i in range(n_cells):
                 cids.append(f"{d_id}_rel_{i}")
                 donors.append(d_id)
                 treats.append("relapse")
-                rows.append([1.0, 0.1, 7.2, 6.8, 7.2, 1.5, 1.8, 2.0, 6.8])
+                rows.append([1.0, 0.1, 7.2])
 
         expr_df = pd.DataFrame(rows, index=cids, columns=genes)
         meta_df = pd.DataFrame({"donor_id": donors, "treatment_status": treats}, index=cids)
@@ -187,34 +187,15 @@ class TestAntigenEscapeAndTranscriptIntegrity(unittest.TestCase):
             dataset_accession="GSE130116",
             require_manifest=True,
         )
-        plast = res["lineage_plasticity_summary"]
-        self.assertEqual(plast["lineage_plasticity_flag"], "suspected_lineage_plasticity_signature")
-        self.assertTrue(plast["orthogonal_confirmation_required"])
-        self.assertIn("CD19", plast["downregulated_primary_targets"])
-        self.assertEqual(set(plast["downregulated_identity_regulators"]), {"PAX5", "EBF1", "TCF3"})
-
         shifts = res["shifts_df"]
+        self.assertEqual(set(shifts["gene_symbol"]), {"CD19", "MS4A1", "CD22"})
         cd19_row = shifts[shifts["gene_symbol"] == "CD19"].iloc[0]
         cd22_row = shifts[shifts["gene_symbol"] == "CD22"].iloc[0]
         self.assertAlmostEqual(cd19_row["delta_mean"], -7.0)
         self.assertEqual(cd19_row["shift_direction"], "downregulated_at_relapse")
         self.assertEqual(cd22_row["shift_direction"], "stable_or_minimal_change")
-
-        # Negative control: CD19 drops alone without PAX5/EBF1/TCF3/IKZF1 downregulation
-        isolated_expr = expr_df.copy()
-        for idx, cid in enumerate(cids):
-            if "rel" in cid:
-                isolated_expr.loc[cid, ["PAX5", "EBF1", "TCF3"]] = [8.5, 8.0, 7.5]
-        neg_res = analyze_treatment_escape_shifts(
-            "R/R B-ALL",
-            expression_df=isolated_expr,
-            metadata_df=meta_df,
-            dataset_accession="GSE130116",
-        )
-        self.assertEqual(
-            neg_res["lineage_plasticity_summary"]["lineage_plasticity_flag"],
-            "not_detected",
-        )
+        self.assertEqual(res["lineage_plasticity_summary"]["lineage_plasticity_flag"], "not_detected")
+        self.assertEqual(res["lineage_plasticity_summary"]["downregulated_identity_regulators"], [])
 
     def test_end_to_end_csv_provenance_and_two_panel_figure_in_tempdir(self):
         canon_rec = SeqRecord(Seq("ATGGCCGCCTTTGGCGGCAAGAACCTGCTGGACTAA"), id="NM_001770.6_CDS")

@@ -16,16 +16,21 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from src.panels import (  # noqa: E402
     APPROVED_DISEASES,
+    APPROVED_TARGET_GENES,
     CANONICAL_BCELL_STAGES,
+    FORMER_ALTERNATIVE_TARGETS,
     load_bcell_atlas,
     load_disease_panels,
     load_target_panels,
 )
 from src.provenance import (  # noqa: E402
     EVIDENCE_GAP_DISCLAIMER,
+    get_git_commit_info,
+    get_software_versions,
     load_dataset_manifest,
     record_analysis_provenance,
 )
+from src.validation import validate_csv_table, validate_markdown_tables  # noqa: E402
 
 
 METADATA_PATH = Path("data/raw/ncbi_metadata.csv")
@@ -35,7 +40,9 @@ REPORT_PATH = Path("results/reports/qc_report.md")
 EXPECTED_TARGETS = {"CD19": 930, "MS4A1": 931, "CD22": 933}
 
 INTEGRATED_REPORT_PATH = Path("results/reports/genoqc_cart_research_report.md")
+THREE_TARGET_REPORT_PATH = Path("results/reports/cartatlas_three_target_scientific_report.md")
 ARTIFACT_NOT_YET_GENERATED = "artifact_not_yet_generated"
+PENDING_THREE_TARGET_REANALYSIS = "pending_three_target_reanalysis"
 CLINICAL_NON_DECISION_DISCLAIMER = (
     "CARTAtlas is strictly for dry-lab research and educational use only and is not a "
     "clinical decision-support system."
@@ -44,9 +51,7 @@ CLINICAL_NON_DECISION_DISCLAIMER = (
 INTEGRATED_REQUIRED_TABLES: dict[str, str] = {
     "atlas_summary": "bcell_development_atlas_summary.csv",
     "disease_summary": "disease_expression_summary.csv",
-    "target_discovery_csv": "target_discovery_evidence_matrix.csv",
-    "target_discovery_json": "target_discovery_evidence_matrix.json",
-    "coexpression_summary": "coexpression_summary.csv",
+    "coexpression_summary": "phase5_coexpression_summary.csv",
     "antigen_escape_transcript_qc": "antigen_escape_transcript_qc.csv",
     "antigen_escape_treatment_shifts": "antigen_escape_treatment_shifts.csv",
     "safety_normal_tissue": "safety_normal_tissue_profile.csv",
@@ -60,11 +65,18 @@ INTEGRATED_OPTIONAL_TABLES: dict[str, str] = {
 INTEGRATED_EXPECTED_FIGURES: dict[str, str] = {
     "fig04_atlas": "04_bcell_development_atlas.png",
     "fig05_disease": "05_disease_target_profiles.png",
-    "fig06_target_matrix": "06_target_discovery_matrix.png",
     "fig07_coexpression": "07_target_coexpression_combinations.png",
     "fig08_antigen_escape": "08_antigen_escape_analysis.png",
     "fig09_safety_tme": "09_safety_and_tme_context.png",
 }
+
+LEGACY_ELEVEN_TARGET_ARTIFACTS: tuple[str, ...] = (
+    "genoqc_all_surface_summary_statistics.csv",
+    "target_discovery_evidence_matrix.csv",
+    "target_discovery_evidence_matrix.json",
+    "target_discovery_provenance.json",
+    "06_target_discovery_matrix.png",
+)
 
 FORBIDDEN_COMPOSITE_COLUMNS = {
     "composite_score",
@@ -86,10 +98,18 @@ def dataframe_to_markdown(df: pd.DataFrame) -> str:
 
     rows = []
     for _, row in df.iterrows():
-        formatted_vals = [
-            "—" if pd.isna(val) else (str(int(val)) if isinstance(val, float) and val.is_integer() and col.endswith("_bp") else str(val))
-            for col, val in zip(df.columns, row.tolist())
-        ]
+        formatted_vals = []
+        for col, val in zip(df.columns, row.tolist()):
+            if pd.isna(val):
+                cell = "—"
+            elif isinstance(val, float) and val.is_integer() and col.endswith("_bp"):
+                cell = str(int(val))
+            elif isinstance(val, float):
+                cell = f"{val:.4g}"
+            else:
+                cell = str(val)
+            cell = cell.replace("|", "/").replace("\n", " ").strip()
+            formatted_vals.append(cell)
         rows.append("| " + " | ".join(formatted_vals) + " |")
 
     return "\n".join([header_line, separator_line] + rows)
@@ -338,12 +358,33 @@ def _format_df_for_markdown(df: pd.DataFrame, max_rows: int = 25) -> str:
     return md
 
 
+def _detect_out_of_scope_genes(df: pd.DataFrame) -> list[str]:
+    """Return sorted out-of-scope gene symbols if a table contains genes outside CD19/MS4A1/CD22."""
+    allowed = set(APPROVED_TARGET_GENES)
+    found: set[str] = set()
+    for col in ("gene_symbol", "target_symbol", "target_a", "target_b"):
+        if col in df.columns:
+            vals = df[col].dropna().astype(str).str.strip().tolist()
+            found.update(v for v in vals if v and v not in allowed)
+    if "targets_json" in df.columns:
+        for raw in df["targets_json"].dropna().astype(str).tolist():
+            try:
+                parsed = json.loads(raw)
+                if isinstance(parsed, list):
+                    found.update(str(v).strip() for v in parsed if str(v).strip() not in allowed)
+            except json.JSONDecodeError:
+                pass
+    return sorted(found)
+
+
 def _load_integrated_artifacts(
     tables_dir: Path,
     figures_dir: Path,
     strict: bool,
 ) -> dict[str, Any]:
     missing_artifacts: list[str] = []
+    legacy_excluded: dict[str, dict[str, Any]] = {}
+    validated_tables: list[str] = []
     loaded: dict[str, Any] = {}
 
     for key, filename in INTEGRATED_REQUIRED_TABLES.items():
@@ -354,29 +395,59 @@ def _load_integrated_artifacts(
             continue
         if path.suffix.lower() == ".json":
             loaded[key] = json.loads(path.read_text(encoding="utf-8"))
+            validated_tables.append(filename)
         else:
             df = pd.read_csv(path)
-            if key == "target_discovery_csv":
-                bad_cols = sorted(FORBIDDEN_COMPOSITE_COLUMNS.intersection(set(df.columns)))
-                if bad_cols:
-                    raise ValueError(
-                        f"Forbidden composite score columns detected in {path}: {bad_cols}."
-                    )
-            loaded[key] = df
+            out_of_scope = _detect_out_of_scope_genes(df)
+            if out_of_scope:
+                legacy_excluded[filename] = {
+                    "key": key,
+                    "reason": f"contains_out_of_scope_genes: {out_of_scope}",
+                }
+                missing_artifacts.append(f"{filename} ({PENDING_THREE_TARGET_REANALYSIS})")
+                loaded[key] = None
+            else:
+                loaded[key] = df
+                validated_tables.append(filename)
+
+    for legacy_name in LEGACY_ELEVEN_TARGET_ARTIFACTS:
+        if (tables_dir / legacy_name).exists() or (figures_dir / legacy_name).exists():
+            legacy_excluded.setdefault(
+                legacy_name,
+                {
+                    "key": "retired_legacy_artifact",
+                    "reason": "former_11_target_or_alternative_discovery_output",
+                },
+            )
 
     if strict and missing_artifacts:
         raise FileNotFoundError(
-            "Cannot generate integrated report in strict=True mode; missing required phase artifacts "
-            f"in '{tables_dir}': {missing_artifacts}."
+            "Cannot generate integrated report in strict=True mode; missing or legacy-excluded "
+            f"3-target phase artifacts in '{tables_dir}': {missing_artifacts}."
         )
 
     for opt_key, opt_filename in INTEGRATED_OPTIONAL_TABLES.items():
         opt_path = tables_dir / opt_filename
-        loaded[opt_key] = pd.read_csv(opt_path) if opt_path.exists() else None
+        if not opt_path.exists():
+            loaded[opt_key] = None
+            continue
+        opt_df = pd.read_csv(opt_path)
+        out_of_scope = _detect_out_of_scope_genes(opt_df)
+        if out_of_scope:
+            legacy_excluded[opt_filename] = {
+                "key": opt_key,
+                "reason": f"contains_out_of_scope_genes: {out_of_scope}",
+            }
+            loaded[opt_key] = None
+        else:
+            loaded[opt_key] = opt_df
+            validated_tables.append(opt_filename)
 
     provenance_records: dict[str, dict[str, Any]] = {}
     if tables_dir.exists():
         for prov_file in sorted(tables_dir.glob("*_provenance.json")):
+            if prov_file.name == "target_discovery_provenance.json":
+                continue
             try:
                 provenance_records[prov_file.name] = json.loads(
                     prov_file.read_text(encoding="utf-8")
@@ -387,11 +458,18 @@ def _load_integrated_artifacts(
     figures_status: dict[str, str | None] = {}
     for fig_key, fig_name in INTEGRATED_EXPECTED_FIGURES.items():
         fig_path = figures_dir / fig_name
-        figures_status[fig_key] = str(fig_path) if fig_path.exists() else None
+        # If the corresponding table was excluded as legacy 11-target, do not attach the legacy figure
+        table_excluded = any(
+            info.get("key", "").startswith(fig_key.split("_", 1)[1][:4])
+            for info in legacy_excluded.values()
+        )
+        figures_status[fig_key] = str(fig_path) if (fig_path.exists() and not table_excluded) else None
 
     return {
         "tables": loaded,
         "missing_artifacts": missing_artifacts,
+        "validated_tables": validated_tables,
+        "legacy_excluded_artifacts": legacy_excluded,
         "provenance_records": provenance_records,
         "figures": figures_status,
         "tables_dir": str(tables_dir),
@@ -480,26 +558,50 @@ def build_integrated_report_content(
             (sampled_atlas["surface_protein_source"] == "unavailable_in_dataset").sum()
         )
         surf_sub = sampled_atlas[sampled_atlas["is_cart_surface_target"].astype(bool)]
-        atlas_display = surf_sub[
-            [
+        rna_cols_2 = [
+            c
+            for c in (
+                "source_dataset",
                 "anatomical_compartment",
                 "tissue_origin",
+                "age_group",
                 "stage",
                 "gene_symbol",
                 "donor_count",
+                "statistical_estimate_scope",
                 "cell_count",
                 "rna_mean_expression",
                 "rna_pct_expressing",
+            )
+            if c in surf_sub.columns
+        ]
+        prot_cols_2 = [
+            c
+            for c in (
+                "source_dataset",
+                "tissue_origin",
+                "age_group",
+                "stage",
+                "gene_symbol",
+                "donor_count",
+                "measured_protein_available",
                 "surface_protein_abundance",
                 "surface_protein_source",
-            ]
+                "curated_literature_note",
+            )
+            if c in surf_sub.columns
         ]
+        atlas_rna_display = surf_sub[rna_cols_2]
+        atlas_prot_display = surf_sub[prot_cols_2]
         sec2_body = (
             f"- **Sampled Stages:** {sampled_atlas['stage'].nunique()} of {len(CANONICAL_BCELL_STAGES)} canonical stages; "
             f"**Compartments:** {', '.join(compartments) or '—'}.\n"
             f"- **Unsampled Stages (`not_sampled_in_dataset`):** {', '.join(unsampled_atlas_stages) if unsampled_atlas_stages else 'None'}.\n"
             f"- **Surface Protein Rows Marked `unavailable_in_dataset`:** {atlas_missing_protein_count}.\n\n"
-            f"{_format_df_for_markdown(atlas_display, max_rows=18)}\n\n"
+            "**2.1 Developmental RNA Expression Trajectory (Stratified by Dataset, Tissue, Age Group, Donor):**\n"
+            f"{_format_df_for_markdown(atlas_rna_display, max_rows=18)}\n\n"
+            "**2.2 Measured Surface Protein Evidence (CITE-seq ADT Only; Strictly Separate from RNA):**\n"
+            f"{_format_df_for_markdown(atlas_prot_display, max_rows=18)}\n\n"
             f"{_figure_line(figures.get('fig04_atlas'), 'Figure 4', INTEGRATED_EXPECTED_FIGURES['fig04_atlas'])}"
         )
 
@@ -538,39 +640,16 @@ def build_integrated_report_content(
             f"{_figure_line(figures.get('fig05_disease'), 'Figure 5', INTEGRATED_EXPECTED_FIGURES['fig05_disease'])}"
         )
 
-    # Section 4: Alternative CAR-T Target Evidence Profiles (10 Dimensions, No Composite Score)
-    td_df = tables.get("target_discovery_csv")
-    td_json = tables.get("target_discovery_json")
-    if td_df is None or td_json is None:
-        sec4_body = (
-            f"Status: `{ARTIFACT_NOT_YET_GENERATED}` (`{INTEGRATED_REQUIRED_TABLES['target_discovery_csv']}`).\n\n"
-            f"{_figure_line(figures.get('fig06_target_matrix'), 'Figure 6', INTEGRATED_EXPECTED_FIGURES['fig06_target_matrix'])}"
-        )
-        td_missing_protein_rows = 0
-    else:
-        td_missing_protein_rows = int((td_df["dim05_protein_status"] == "missing_protein_evidence").sum())
-        td_display = td_df[
-            [
-                "disease",
-                "target_symbol",
-                "target_role",
-                "dim01_mean_expression",
-                "dim01_pct_expressing",
-                "dim04_inter_donor_cv",
-                "dim05_protein_status",
-                "dim06_tissue_audit_status",
-                "dim08_evidence_tier",
-            ]
-        ]
-        sec4_body = (
-            f"- **Composite Scoring Disabled:** `{td_json.get('composite_scoring_disabled', True)}` | "
-            f"**RNA Proves Surface Density:** `{td_json.get('rna_proves_surface_density', False)}` | "
-            f"**Clinical Recommendation:** `{td_json.get('clinical_recommendation', False)}`.\n"
-            f"- **Entries with `missing_protein_evidence`:** {td_missing_protein_rows} of {len(td_df)} target-disease pairs.\n"
-            "- **Disease Restriction Enforced:** `CD24` is evaluated exclusively in `R/R B-ALL` and excluded from `LBCL` and `MCL`.\n\n"
-            f"{_format_df_for_markdown(td_display, max_rows=22)}\n\n"
-            f"{_figure_line(figures.get('fig06_target_matrix'), 'Figure 6', INTEGRATED_EXPECTED_FIGURES['fig06_target_matrix'])}"
-        )
+    # Section 4: Artifact Status Classification (Current Validated vs. Legacy Excluded vs. Pending)
+    validated_list = artifacts.get("validated_tables", [])
+    legacy_excluded = artifacts.get("legacy_excluded_artifacts", {})
+    sec4_lines = [
+        f"- **Strict Three-Target Scope:** `{', '.join(APPROVED_TARGET_GENES)}` (alternative-target discovery outputs retired).",
+        f"- **Current Validated Outputs (Tables):** {validated_list if validated_list else 'None in active tables directory (see `results/tables/genoqc_summary_statistics.csv` for primary 3-target QC)'}.",
+        f"- **Legacy Outputs (Preserved Historically, Excluded from Report):** {sorted(legacy_excluded.keys()) if legacy_excluded else 'None detected'}.",
+        f"- **Pending Analyses (Awaiting 3-Target Re-Execution):** {missing_artifacts if missing_artifacts else 'None'}.",
+    ]
+    sec4_body = "\n".join(sec4_lines)
 
     # Section 5: Single-Cell Co-Expression & Combination Analysis
     coexp_df = tables.get("coexpression_summary")
@@ -580,23 +659,26 @@ def build_integrated_report_content(
             f"{_figure_line(figures.get('fig07_coexpression'), 'Figure 7', INTEGRATED_EXPECTED_FIGURES['fig07_coexpression'])}"
         )
     else:
-        coexp_display = coexp_df[
-            [
-                "disease",
-                "stratum_label",
-                "combination_label",
-                "expr_threshold",
-                "donor_count",
-                "all_positive_pct_mean",
-                "all_negative_pct_mean",
-                "union_coverage_pct_mean",
-                "residual_coverage_if_cd19_lost_pct_mean",
-            ]
+        wanted_coexp_cols = [
+            "disease",
+            "stratum_label",
+            "sorting_fraction",
+            "selection_bias_status",
+            "combination_label",
+            "detection_basis",
+            "detection_threshold",
+            "donor_count",
+            "fraction_cells_all_targets_rna_detected_mean",
+            "fraction_cells_no_target_rna_detected_mean",
+            "fraction_cells_any_target_rna_detected_mean",
         ]
+        avail_coexp_cols = [c for c in wanted_coexp_cols if c in coexp_df.columns]
+        coexp_display = coexp_df[avail_coexp_cols] if avail_coexp_cols else coexp_df
         sec5_body = (
-            "Single-cell co-expression quantifies donor-level RNA combination fractions (`A+B+`, `A+B-`, `A-B+`, "
-            "`A-B-`, union coverage, and simulated single-antigen loss). RNA co-expression does not prove surface "
-            "protein co-expression or dual-target CAR superiority.\n\n"
+            "Single-cell co-expression quantifies donor-level RNA detection combinations across `CD19`, `MS4A1`, and `CD22` "
+            "(all targets detected, single-target only, no target detected, and any target detected) while keeping sorting fractions separate. "
+            "RNA detection does not prove surface antigen positivity, RNA non-detection does not prove antigen loss, "
+            "and dual-target CAR superiority cannot be inferred from RNA alone.\n\n"
             f"{_format_df_for_markdown(coexp_display, max_rows=18)}\n\n"
             f"{_figure_line(figures.get('fig07_coexpression'), 'Figure 7', INTEGRATED_EXPECTED_FIGURES['fig07_coexpression'])}"
         )
@@ -667,12 +749,17 @@ def build_integrated_report_content(
                     "extracellular_frac_likely_pathogenic",
                     "genomic_interval_hg38",
                     "avi_status",
+                    "alphagenome_model_version",
+                    "alphagenome_atlas_release",
+                    "alphagenome_sdk_version",
                     "avi_variants_scored",
                     "avi_splice_max_phred",
                     "avi_regulatory_max_phred",
                     "avi_top_modality",
                     "avi_top_variant",
+                    "variant_origin_class",
                     "evidence_classification",
+                    "evidence_category",
                 )
                 if c in esc_var_df.columns
             ]
@@ -698,8 +785,10 @@ def build_integrated_report_content(
             )
             parts_6.append(
                 "**6.3 Predicted In Silico Variant Impact (AlphaMissense & AlphaGenome AVI):**\n"
-                "All scores below are classified strictly as `predicted_in_silico_variant_impact` "
-                "(separate from `experimentally_demonstrated_escape`). "
+                "Separated strictly across three evidence categories: (1) `observed_transcript_variation`, "
+                "(2) `predicted_structural_or_regulatory_impact` (`predicted_in_silico_variant_impact`), and "
+                "(3) `experimentally_demonstrated_antigen_escape` (citation-gated). All AlphaMissense/AVI entries are "
+                "theoretically enumerated variants (not observed human/tumour variants) under `alphagenome==2.1.0`. "
                 "Mandatory caveat: `in_silico_missense_or_avi_prediction_does_not_prove_car_epitope_loss`.\n\n"
                 + _format_df_for_markdown(var_disp, max_rows=15)
                 + link_line
@@ -734,21 +823,38 @@ def build_integrated_report_content(
             safety_missing_protein_count = int(
                 (safety_df["hpa_protein_status"] == "missing_protein_evidence").sum()
             )
-            s_disp = safety_df[
-                [
+            rna_s_cols = [
+                c
+                for c in (
                     "target_symbol",
                     "tissue",
                     "gtex_rna_status",
                     "gtex_rna_tpm",
+                    "non_bcell_liability_flag",
+                )
+                if c in safety_df.columns
+            ]
+            prot_s_cols = [
+                c
+                for c in (
+                    "target_symbol",
+                    "tissue",
+                    "cell_types_evaluated",
                     "hpa_protein_status",
                     "hpa_protein_level",
-                    "non_bcell_liability_flag",
-                ]
+                    "hpa_reliability",
+                    "hpa_source_release",
+                    "missing_data_status",
+                )
+                if c in safety_df.columns
             ]
             parts_7.append(
-                f"**7.1 Normal Tissue Safety Profile (`tissue_not_sampled` tissues: {len(unsampled_normal_tissues)}; "
-                f"`missing_protein_evidence` rows: {safety_missing_protein_count}):**\n"
-                + _format_df_for_markdown(s_disp, max_rows=18)
+                f"**7.1 Normal Tissue RNA Expression (`tissue_not_sampled` tissues: {len(unsampled_normal_tissues)}):**\n"
+                + _format_df_for_markdown(safety_df[rna_s_cols], max_rows=18)
+            )
+            parts_7.append(
+                f"**7.2 Normal Tissue Protein IHC Profile (`missing_protein_evidence` rows: {safety_missing_protein_count}):**\n"
+                + _format_df_for_markdown(safety_df[prot_s_cols], max_rows=18)
             )
         else:
             parts_7.append(f"**7.1 Normal Tissue Safety Profile:** `{ARTIFACT_NOT_YET_GENERATED}`")
@@ -797,10 +903,10 @@ def build_integrated_report_content(
 
     # Section 8: Consolidated Evidence Gaps & Reproducibility Appendix
     gap_lines = [
-        f"- **Report Generation Mode:** `strict={strict}` | **Missing Required Artifacts:** {missing_artifacts if missing_artifacts else 'None'}",
+        f"- **Report Generation Mode:** `strict={strict}` | **Pending / Missing 3-Target Artifacts:** {missing_artifacts if missing_artifacts else 'None'}",
+        f"- **Legacy 11-Target Artifacts Excluded:** {sorted(legacy_excluded.keys()) if legacy_excluded else 'None'}",
         f"- **Atlas Unsampled Stages (`not_sampled_in_dataset`):** {unsampled_atlas_stages if unsampled_atlas_stages else 'None reported or atlas not loaded'}",
         f"- **Atlas Rows Missing Surface Protein:** {atlas_missing_protein_count}",
-        f"- **Target Discovery Rows Missing Protein Evidence:** {td_missing_protein_rows}",
         f"- **Safety Rows Missing HPA Protein Evidence:** {safety_missing_protein_count} | **Unsampled Normal Tissues:** {unsampled_normal_tissues if unsampled_normal_tissues else 'None reported or safety table not loaded'}",
         f"- **Runtime Python:** `{platform.python_version()}` | **Tables Directory:** `{artifacts['tables_dir']}` | **Figures Directory:** `{artifacts['figures_dir']}`",
     ]
@@ -809,27 +915,24 @@ def build_integrated_report_content(
 # Run deterministic offline test suite across Phases 1-8
 conda run -n bioinfo python -m unittest discover -s tests -v
 
-# Phase 1: Reference sequence acquisition (NCBI RefSeq MANE Select: primary=3 or all_surface=11)
-conda run -n bioinfo python src/fetch_ncbi_data.py --panel all_surface
-conda run -n bioinfo python src/genoqc.py --panel all_surface
-conda run -n bioinfo python src/visualize.py --panel all_surface
+# Phase 1: Reference sequence acquisition (NCBI RefSeq MANE Select: strictly 3 approved targets)
+conda run -n bioinfo python src/fetch_ncbi_data.py --panel primary
+conda run -n bioinfo python src/genoqc.py --panel primary
+conda run -n bioinfo python src/visualize.py
 
-# Phase 2: Normal human B-cell development reference atlas
+# Phase 2: Normal human B-cell development reference atlas (CD19, MS4A1, CD22)
 conda run -n bioinfo python src/development_atlas.py --h5ad <atlas.h5ad> --generate-figure
 
-# Phase 3: Disease-stratified analyses (LBCL, MCL, R/R B-ALL)
+# Phase 3: Disease-stratified analyses (LBCL, MCL, R/R B-ALL; CD19, MS4A1, CD22)
 conda run -n bioinfo python src/disease_analysis.py --disease LBCL --h5ad <lbcl.h5ad> --dataset-accession GSE182434 --generate-figure
 
-# Phase 4: 10-dimension non-composite CAR-T target discovery matrix
-conda run -n bioinfo python src/target_discovery.py --generate-figure
-
-# Phase 5: Single-cell co-expression & combination profiling
+# Phase 5: Single-cell co-expression & combination profiling (CD19, MS4A1, CD22)
 conda run -n bioinfo python src/coexpression.py --disease LBCL --h5ad <lbcl.h5ad> --dataset-accession GSE182434 --generate-figure
 
-# Phase 6: Antigen escape, transcript integrity, AlphaMissense & AlphaGenome AVI, and relapse shifts
+# Phase 6: Antigen escape, transcript integrity, AlphaMissense & AlphaGenome AVI (CD19, MS4A1, CD22)
 conda run -n bioinfo python src/antigen_escape.py --transcript-qc-csv results/tables/antigen_escape_transcript_qc.csv --disease "R/R B-ALL" --h5ad <ball.h5ad> --dataset-accession GSE130116 --alphamissense-csv data/raw/reference/alphamissense_surface_targets.csv --alphagenome-avi-csv data/raw/reference/alphagenome_avi_surface_targets.csv --generate-figure
 
-# Phase 7: Normal tissue safety & TME / CAR-T context
+# Phase 7: Normal tissue safety & TME / CAR-T context (CD19, MS4A1, CD22)
 conda run -n bioinfo python src/safety_immunology.py --disease MCL --h5ad <mcl_tme.h5ad> --dataset-accession GSE184031 --tme-only --generate-figure
 
 # Phase 8: Integrated multi-phase scientific report
@@ -873,7 +976,7 @@ conda run -n bioinfo python src/generate_report.py --mode integrated
 
 ---
 
-## 4. Alternative CAR-T Target Evidence Profiles
+## 4. Artifact Status Classification (Current Validated vs. Legacy vs. Pending)
 {sec4_body}
 
 ---
@@ -939,10 +1042,7 @@ def generate_integrated_research_report(
         )
         existing_inputs = [
             t_dir / fname
-            for fname in (
-                list(INTEGRATED_REQUIRED_TABLES.values())
-                + list(INTEGRATED_OPTIONAL_TABLES.values())
-            )
+            for fname in artifacts.get("validated_tables", [])
             if (t_dir / fname).exists()
         ]
         cfg_root = Path(config_dir) if config_dir is not None else PROJECT_ROOT / "config"
@@ -970,19 +1070,485 @@ def generate_integrated_research_report(
         "report_path": out_path,
         "provenance_path": prov_written,
         "missing_artifacts": artifacts["missing_artifacts"],
+        "validated_tables": artifacts.get("validated_tables", []),
+        "legacy_excluded_artifacts": artifacts.get("legacy_excluded_artifacts", {}),
         "strict": strict,
         "report_content": report_content,
     }
 
 
+def generate_three_target_scientific_report(
+    *,
+    output_path: Path | str | None = None,
+    processed_dir: Path | str = PROJECT_ROOT / "data" / "processed",
+    tables_dir: Path | str = PROJECT_ROOT / "results" / "tables",
+    figures_dir: Path | str = PROJECT_ROOT / "results" / "figures",
+    config_dir: Path | str | None = None,
+) -> dict[str, Any]:
+    """
+    Generate the revised 12-section Phase 8 scientific report strictly from validated
+    3-target outputs (CD19, MS4A1 [CD20], CD22) and Phase 8 figures.
+    """
+    out_path = Path(output_path) if output_path is not None else THREE_TARGET_REPORT_PATH
+    p_dir = Path(processed_dir)
+    t_dir = Path(tables_dir)
+    f_dir = Path(figures_dir)
+    cfg_dir = Path(config_dir) if config_dir is not None else PROJECT_ROOT / "config"
+
+    table_paths = {
+        "seq_qc": p_dir / "genoqc_sequence_metrics.csv",
+        "lbcl_desc": t_dir / "phase4_lbcl_descriptive_summary.csv",
+        "mcl_ebayes": t_dir / "phase4_mcl_microarray_ebayes.csv",
+        "ball_deseq2": t_dir / "phase4_rr_ball_paired_pseudobulk_stats.csv",
+        "ball_pb_counts": t_dir / "phase4_rr_ball_pseudobulk_counts.csv",
+        "ball_shifts": t_dir / "phase4_antigen_escape_treatment_shifts.csv",
+        "rna_det": t_dir / "phase5_rna_detection_summary.csv",
+        "coexp": t_dir / "phase5_coexpression_summary.csv",
+        "sensitivity": t_dir / "phase5_depth_and_threshold_sensitivity.csv",
+        "dev_rna": t_dir / "phase6_bcell_development_rna_summary.csv",
+        "dev_prot": t_dir / "phase6_bcell_development_protein_summary.csv",
+        "gse132509_eval": t_dir / "phase6_gse132509_pediatric_evaluation.csv",
+        "safety_profile": t_dir / "phase6_safety_normal_tissue_profile.csv",
+        "safety_prot": t_dir / "phase6_safety_normal_tissue_protein_hpa_v26.csv",
+        "tx_qc": t_dir / "phase7_transcript_integrity_qc.csv",
+        "am_audit": t_dir / "phase7_alphamissense_total_audit.csv",
+        "var_summary": t_dir / "phase7_variant_impact_summary.csv",
+    }
+
+    loaded: dict[str, pd.DataFrame] = {}
+    for key, tpath in table_paths.items():
+        validate_csv_table(tpath, allow_legacy_audit=(key == "am_audit"))
+        loaded[key] = pd.read_csv(tpath)
+
+    manifest_cfg = load_dataset_manifest(cfg_root := cfg_dir / "dataset_manifest.yaml")
+    git_info = get_git_commit_info()
+    sw_info = get_software_versions()
+    report_date = datetime.now().strftime("%Y-%m-%d")
+
+    seq_disp = loaded["seq_qc"][
+        [
+            "gene_symbol",
+            "target_antigen",
+            "accession_version",
+            "sequence_type",
+            "transcript_status",
+            "protein_accession_version",
+            "protein_comparison_status",
+            "sequence_length_bp",
+            "GC_percentage",
+            "valid_nucleotide_percentage",
+            "cds_valid_orf",
+            "translated_protein_length_aa",
+        ]
+    ]
+
+    ds_rows = []
+    for acc_id, ds in manifest_cfg["datasets"].items():
+        ds_rows.append(
+            {
+                "accession_id": acc_id,
+                "disease": ds["disease_annotation"],
+                "inclusion_status": ds["inclusion_status"],
+                "sample_count": ds["sample_count"],
+                "cell_count": ds["cell_count"],
+                "sorting_enrichment_protocol": ds["sorting_enrichment_protocol"],
+                "processing_method": ds["processing_method"],
+            }
+        )
+    ds_df = pd.DataFrame(ds_rows)
+
+    dev_sampled = loaded["dev_rna"][loaded["dev_rna"]["sampling_status"] == "sampled"][
+        [
+            "source_dataset",
+            "tissue_origin",
+            "age_group",
+            "stage",
+            "gene_symbol",
+            "donor_count",
+            "statistical_estimate_scope",
+            "population_level_estimate_permitted",
+            "total_cells",
+            "donor_level_detection_fraction_mean",
+            "rna_mean_expression",
+        ]
+    ]
+    dev_unsampled = sorted(
+        set(CANONICAL_BCELL_STAGES)
+        - set(loaded["dev_rna"][loaded["dev_rna"]["sampling_status"] == "sampled"]["stage"].unique())
+    )
+
+    lbcl_det_main = loaded["rna_det"][
+        (loaded["rna_det"]["disease"] == "LBCL") & (loaded["rna_det"]["detection_threshold"] == 0.0)
+    ][
+        [
+            "subtype",
+            "sorting_fraction",
+            "selection_bias_status",
+            "gene_symbol",
+            "donor_count",
+            "total_cells",
+            "detected_cells_total",
+            "donor_level_detection_fraction_mean",
+            "mean_normalized_expression_mean",
+        ]
+    ]
+
+    mcl_disp = loaded["mcl_ebayes"][
+        [
+            "testing_family",
+            "group_a",
+            "group_b",
+            "gene_symbol",
+            "n_biological_a",
+            "n_biological_b",
+            "group_a_mean",
+            "group_b_mean",
+            "log2_fold_change",
+            "effect_size",
+            "p_value",
+            "fdr_bh",
+            "statistical_method",
+        ]
+    ]
+
+    ball_disp = loaded["ball_deseq2"][
+        [
+            "gene_symbol",
+            "n_biological_a",
+            "paired_sample_size",
+            "group_a_mean",
+            "group_b_mean",
+            "log2_fold_change",
+            "ci_95_lower",
+            "ci_95_upper",
+            "p_value",
+            "fdr_bh",
+            "statistical_method",
+        ]
+    ]
+    ball_det = loaded["rna_det"][
+        (loaded["rna_det"]["disease"] == "R/R B-ALL") & (loaded["rna_det"]["detection_threshold"] == 0.0)
+    ][
+        [
+            "subtype",
+            "treatment_status",
+            "sorting_fraction",
+            "gene_symbol",
+            "donor_count",
+            "total_cells",
+            "donor_level_detection_fraction_mean",
+            "mean_normalized_expression_mean",
+        ]
+    ]
+
+    coexp_main = loaded["coexp"][loaded["coexp"]["detection_threshold"] == 0.0][
+        [
+            "disease",
+            "subtype",
+            "treatment_status",
+            "sorting_fraction",
+            "selection_bias_status",
+            "combination_label",
+            "donor_count",
+            "total_cells",
+            "fraction_cells_all_targets_rna_detected_mean",
+            "fraction_cells_target_a_only_rna_detected_mean",
+            "fraction_cells_target_b_only_rna_detected_mean",
+            "fraction_cells_no_target_rna_detected_mean",
+            "fraction_cells_any_target_rna_detected_mean",
+        ]
+    ]
+
+    tx_disp = loaded["tx_qc"][
+        [
+            "target_symbol",
+            "transcript_accession",
+            "protein_accession",
+            "mrna_length_bp",
+            "cds_length_bp",
+            "utr5_length_bp",
+            "utr3_length_bp",
+            "cds_valid_orf",
+            "translated_protein_length_aa",
+            "tumor_specific_variation_inferred",
+            "evidence_category",
+        ]
+    ]
+    var_disp = loaded["var_summary"][
+        [
+            "target_symbol",
+            "total_scored_variants",
+            "frac_likely_pathogenic",
+            "median_am_score",
+            "p90_am_score",
+            "alphagenome_model_version",
+            "alphagenome_sdk_version",
+            "avi_variants_scored",
+            "avi_max_phred",
+            "avi_top_variant",
+            "avi_top_modality",
+            "is_observed_human_or_tumor_variant",
+            "evidence_category",
+        ]
+    ]
+    am_audit_sum = loaded["am_audit"][loaded["am_audit"]["audit_level"] == "cohort_sum"][
+        [
+            "target_symbol",
+            "in_approved_three_target_scope",
+            "protein_length_aa",
+            "table_total_scored_variants",
+            "per_variant_record_count",
+            "matches_19x_rule",
+            "audit_note",
+        ]
+    ]
+
+    safety_core_tissues = [
+        "brain_cortex",
+        "heart_left_ventricle",
+        "lung",
+        "liver",
+        "kidney_cortex",
+        "colon_transverse",
+        "bone_marrow",
+        "spleen",
+        "lymph_node",
+        "whole_blood",
+        "ovary",
+        "testis",
+    ]
+    safety_sub = loaded["safety_profile"][
+        loaded["safety_profile"]["tissue"].isin(safety_core_tissues)
+    ]
+    safety_rna_disp = safety_sub[
+        [
+            "target_symbol",
+            "tissue",
+            "gtex_rna_status",
+            "gtex_rna_tpm",
+            "non_bcell_liability_flag",
+        ]
+    ]
+    safety_prot_disp = safety_sub[
+        [
+            "target_symbol",
+            "tissue",
+            "hpa_protein_status",
+            "hpa_protein_level",
+            "hpa_reliability",
+            "hpa_source_release",
+            "cell_types_evaluated",
+            "safety_inferred_from_missing_protein",
+        ]
+    ]
+    n_missing_hpa = int((loaded["safety_profile"]["hpa_protein_status"] == "missing_protein_evidence").sum())
+
+    report_text = f"""# CARTAtlas — Validated Three-Target Scientific Report (`CD19`, `MS4A1` [CD20], `CD22`)
+
+**Project:** CARTAtlas  
+**Repository:** https://github.com/DarkGlass97/CARTAtlas  
+**Report Date:** {report_date}  
+**Git Commit:** `{git_info['git_commit']}` | **Python:** `{sw_info['python']}` | **R/limma Environment:** `{sw_info['r_limma_environment']}`
+
+> **Mandatory Scientific & Epistemic Disclaimers:**  
+> 1. {CLINICAL_NON_DECISION_DISCLAIMER}  
+> 2. {EVIDENCE_GAP_DISCLAIMER}.  
+> 3. Single-cell RNA co-detection does **not** prove surface protein co-expression or clinical superiority of dual-target CAR-T constructs.  
+> 4. Computational variant predictions (`AlphaMissense`, `AlphaGenome AVI`) reflect theoretically enumerated substitutions/SNVs (`predicted_structural_or_regulatory_impact`), **not** observed patient tumour variants or experimentally demonstrated antigen escape.
+
+---
+
+## 1. Research scope and governance
+
+- **Strict Organism & Genome Scope:** *Homo sapiens* (`tax_id: 9606`), reference genome build `GRCh38`.
+- **Strict Analytical Target Panel:** `CD19` (Gene ID `930`, UniProt `P15391`), `MS4A1` / CD20 (Gene ID `931`, UniProt `P11836`), and `CD22` (Gene ID `933`, UniProt `P20273`) **only**. All former alternative targets and intracellular/lineage-marker panels were retired in Phase 1 and are blocked by fail-fast validation (`src/panels.py`, `src/validation.py`).
+- **Approved B-Cell Malignancy Scope:** Large B-Cell Lymphoma (`LBCL`), Mantle Cell Lymphoma (`MCL`), and Relapsed/Refractory B-Cell Precursor Acute Lymphoblastic Leukemia (`R/R B-ALL`).
+- **Evidence Governance:** RNA transcript detection (`counts > 0`), measured CITE-seq surface protein (absent in current developmental cohorts), HPA v26.0 protein IHC, observed transcript variation, *in silico* variant predictions, and experimentally demonstrated escape (requires verifiable citation) are strictly separated in code, tables, figures, and this report.
+
+---
+
+## 2. Reference sequence QC
+
+Curated NCBI RefSeq **MANE Select** mRNA and CDS records for `CD19`, `MS4A1`, and `CD22` pass 100.0% valid `A/T/G/C` nucleotide completeness, canonical `ATG` start codons, multiples-of-3 CDS frame, terminal stop codons, zero internal stop codons, and 100% (`EXACT_MATCH`) amino acid identity vs. RefSeq `NP_` sequences (`src/genoqc.py`, `src/antigen_escape.py`).
+
+{dataframe_to_markdown(seq_disp)}
+
+- ![Figure 1: Sequence Length Comparison](../figures/phase8_01_sequence_length_comparison.png)
+- ![Figure 2: GC Percentage Comparison](../figures/phase8_02_gc_percentage_comparison.png)
+- ![Figure 3: Nucleotide Base Composition QC](../figures/phase8_03_nucleotide_composition_qc.png)
+
+---
+
+## 3. Source dataset and preprocessing methodology
+
+Every primary cohort and normal developmental/safety reference is registered in `config/dataset_manifest.yaml` with accession verification, sorting/enrichment metadata, inclusion status, and SHA-256 verification (`25` verified raw/reference files locally). Accession-specific preprocessing adapters (`src/preprocessing.py`) preserve unmodified raw count matrices separately from normalized layers, preserve GEO log2 ratios for Agilent microarrays, and enforce `GSE184031` exclusion from malignant B-cell quantification (`CD19`-depleted TME-only cohort). `GSE132509` remains `pending_download` and excluded from active runs.
+
+{dataframe_to_markdown(ds_df)}
+
+---
+
+## 4. B-cell developmental expression
+
+Normal human B-cell expression is strictly stratified by `(source_dataset, tissue_origin, age_group, stage, donor_id)` without pooling fetal bone marrow (`Jardine_2021_Fetal_BM`) with pediatric tonsil (`King_2021_Tonsil`) or single-donor adult FACS tonsil control (`GSE182434_Tonsil_T2`, `n=20` Plasma Cells). Four canonical stages (`{', '.join(dev_unsampled)}`) remain `not_sampled_in_dataset`. Single-donor and pooled-donor strata (`Jardine_2021_Fetal_BM`, `King_2021` 5-year and 9-year strata, `GSE182434_Tonsil_T2`) are explicitly labeled `single_donor_or_pooled_descriptive_only` (`population_level_estimate_permitted = False`). Measured CITE-seq ADT protein channels are **unavailable** (`0` ADT features in both `.h5ad` files; `measured_protein_available = False` across all 153 rows in `phase6_bcell_development_protein_summary.csv`).
+
+{dataframe_to_markdown(dev_sampled)}
+
+**`GSE132509` Pediatric Reference Evaluation (`phase6_gse132509_pediatric_evaluation.csv`):**
+
+{dataframe_to_markdown(loaded['gse132509_eval'][['dataset_accession', 'cohort_fraction', 'n_samples', 'inclusion_status', 'eligible_for_active_trajectory', 'paired_relapse_validation_cohort']])}
+
+- ![Figure 4: Normal B-Cell Developmental Expression & Surface Protein Gap](../figures/phase8_04_bcell_development_atlas.png)
+
+---
+
+## 5. LBCL results
+
+In `GSE182434` (`10x` scRNA-seq; `3` ABC donors `2,498` B-enriched cells; `1` GCB donor `825` B-enriched cells), tumour B cells were purified by **CD19+/CD20+ FACS sorting**. Accordingly, target RNA detection fractions are explicitly flagged as `selection_biased_cd19_cd20_enrichment` and cannot be interpreted as unbiased population-wide antigen positivity across unsorted LBCL cells.
+
+{dataframe_to_markdown(lbcl_det_main)}
+
+---
+
+## 6. MCL results
+
+In `GSE32018` (`GPL6480` Agilent 4x44K bulk microarray; `24` MCL tumours vs. `13` normal B-cell controls comprising `7` reactive lymph nodes and `6` reactive tonsils), the original values are normalized Agilent `log2` ratios (`log2_ratio_normalized`, group medians `3.81–6.53`). Contrasts are computed cleanly as `mean(log2_ratio_MCL) - mean(log2_ratio_Control)` using Smyth empirical Bayes moderated *t*-tests (`d0 = 2.45`, `s0^2 = 0.0715` across `19,528` genes), without clipping or cross-platform pooling against scRNA-seq. Sensitivity contrasts vs. lymph node (`n=7`) vs. tonsil (`n=6`) demonstrate control-site dependence: `CD19` is nominally lower vs. tonsil (`log2FC = -1.07`, `FDR = 0.044`) and all controls (`log2FC = -0.81`, `FDR = 0.062`) than vs. lymph node (`log2FC = -0.58`, `FDR = 0.436`); `MS4A1` and `CD22` show modest non-significant differences vs. combined controls (`FDR = 0.258`).
+
+{dataframe_to_markdown(mcl_disp)}
+
+---
+
+## 7. R/R B-ALL longitudinal results
+
+Metadata verification of `GSE130116` (`10x` scRNA-seq) identified **`n = 7` matched longitudinal patient pairs** (`ETV001–ETV005` `ETV6-RUNX1` and `PH001–PH002` `Ph+`) with paired `diagnosis` and `relapse` B-lineage raw count pseudobulks (sorted as a `1:5 CD19+ / CD19-CD45+` mixture, not `CD19`-only FACS). Paired `pydeseq2` Wald modeling (`~ patient_id + timepoint`) shows moderate directional `CD19` RNA reduction at relapse (`log2FC = -0.5262`, 95% CI `[-1.0617, 0.0093]`, raw `p = 0.0541`, BH `FDR = 0.1624`), while `MS4A1` (`log2FC = +0.2935`, `FDR = 0.4601`) and `CD22` (`log2FC = +0.1774`, `FDR = 0.4601`) show non-significant directional increases.
+
+{dataframe_to_markdown(ball_disp)}
+
+Donor-level RNA detection (`raw_counts > 0`) across `R/R B-ALL` subtypes and timepoints (`phase5_rna_detection_summary.csv`):
+
+{dataframe_to_markdown(ball_det)}
+
+- ![Figure 5: Disease-Stratified Multi-Platform Target Profiles](../figures/phase8_05_disease_target_profiles.png)
+
+---
+
+## 8. Single-cell RNA co-detection
+
+Same-cell RNA co-detection metrics across `CD19 + MS4A1`, `CD19 + CD22`, `MS4A1 + CD22`, and `CD19 + MS4A1 + CD22` (`raw_counts > 0`) are aggregated with equal weight per donor (`surface_protein_coexpression_inferred = False`, `dual_target_superiority_proven = False`). In `R/R B-ALL` (`GSE130116`), detection depends strongly on sequencing depth and UMI threshold (`phase5_depth_and_threshold_sensitivity.csv`; Spearman `r` up to `0.56` between UMI depth and `MS4A1`/`CD22` detection), confirming that zero scRNA counts represent technical dropout sensitivity rather than proven antigen loss.
+
+{dataframe_to_markdown(coexp_main)}
+
+- ![Figure 7: Single-Cell RNA Co-Detection Across Approved Targets](../figures/phase8_07_target_coexpression_combinations.png)
+
+---
+
+## 9. Antigen escape and variant evidence
+
+Transcript integrity, AlphaMissense (`AlphaMissense_v1_AFDB_v4`), and AlphaGenome (`AlphaGenome 1 (AG1 / v1)`, Atlas `GENCODE v46 / GRCh38`, pinned SDK `alphagenome==2.1.0`) outputs are organized under three strict evidence categories:
+1. `observed_transcript_variation` (none observed directly from canonical MANE Select FASTA alone; `tumor_specific_variation_inferred = False`).
+2. `predicted_structural_or_regulatory_impact` (`32,300` theoretically enumerated single amino acid substitutions from EBI AlphaFold DB across `CD19`=`10,564`, `MS4A1`=`5,643`, `CD22`=`16,093`, plus `9,000` theoretically enumerated genomic SNVs scored via AlphaGenome Atlas AVI across promoter and ectodomain-junction windows).
+3. `experimentally_demonstrated_antigen_escape` (reserved strictly for citation-validated experimental loss evidence; `0` variant-matrix entries qualify).
+
+**9.1 Canonical MANE Select Boundary & ORF Verification (`phase7_transcript_integrity_qc.csv`):**
+
+{dataframe_to_markdown(tx_disp)}
+
+**9.2 AlphaMissense Variant Count Audit (`phase7_alphamissense_total_audit.csv`):**  
+The legacy 11-target table totals **`82,593`** (`4,347` aa × `19`), resolving the `+5,000` discrepancy against the historical `77,593` figure; the active 3-target panel totals **`32,300`** (`1,700` aa × `19`).
+
+{dataframe_to_markdown(am_audit_sum)}
+
+**9.3 Per-Variant AlphaMissense & AlphaGenome AVI Summary (`phase7_variant_impact_summary.csv`):**
+
+{dataframe_to_markdown(var_disp)}
+
+- ![Figure 8: Transcript Integrity & Longitudinal Treatment Shifts](../figures/phase8_08_antigen_escape_analysis.png)
+
+---
+
+## 10. Normal-tissue safety and limitations
+
+Normal-tissue off-tumor risk separates **GTEx v10** median RNA expression (TPM) from live **Human Protein Atlas v26.0** cell-type-level IHC staining (`{n_missing_hpa}` compartment rows lack HPA protein IHC and carry `safety_inferred_from_missing_protein = False`). In `HPA_v26`, non-B parenchyma in `brain_cortex`, `heart_left_ventricle`, `lung`, `liver`, and `kidney_cortex` stain `not detected` across all 3 targets (including `brain_cortex` `CD22` despite `9.331` TPM in bulk GTEx RNA), whereas `colon_transverse` (`Mucosal lymphoid cells:medium` for `CD19`/`MS4A1`), `appendix` (`Enterocytes - Microvilli:low` for `CD19`), `ovary` (`Follicle cells:medium` for `CD22`), and `testis` (`Sertoli cells:medium` for `CD22`) show focal cell-type staining. Normal B-lineage depletion (Pro-B/Mature B aplasia and hypogammaglobulinemia) remains an expected on-target liability.
+
+**10.1 Normal Tissue RNA (GTEx v10 Selected Compartments):**
+
+{dataframe_to_markdown(safety_rna_disp)}
+
+**10.2 Normal Tissue Protein IHC (Live HPA v26.0 Selected Compartments):**
+
+{dataframe_to_markdown(safety_prot_disp)}
+
+- ![Figure 9: Separated Normal Tissue RNA vs. HPA v26.0 IHC Profile](../figures/phase8_09_normal_tissue_safety.png)
+
+---
+
+## 11. Statistical limitations
+
+1. **RNA ≠ Surface Protein:** None of the active malignant (`GSE182434`, `GSE32018`, `GSE130116`) or normal developmental (`Jardine_2021`, `King_2021`) cohorts provide matched surface-protein CITE-seq ADT or flow-cytometric MFI; RNA drop-out and low detection do not prove epitope loss.
+2. **Sample Size & Paired Power:** `GSE182434` GCB (`n=1` donor), `King_2021` ages 5/9 (`n=1` each), and `Jardine_2021` (`pooled`) cannot support population-level variance estimation. `GSE130116` paired DESeq2 (`n=7` patient pairs) has limited statistical power (`CD19` raw `p = 0.0541`, BH `FDR = 0.1624`) and must not be overinterpreted as null evidence against clinical relapse escape.
+3. **Sorting & Platform Heterogeneity:** `GSE182434` is FACS-enriched for `CD19+CD20+` B cells; `GSE130116` mixes `CD19+` and `CD19-CD45+` blasts (`1:5`); `GSE32018` (`log2` ratio microarray) cannot be placed on the same numeric scale as scRNA-seq; and `Rscript`/`limma` is replaced by its Python Smyth empirical Bayes equivalent due to R not being installed in this runtime (`{sw_info['r_limma_environment']}`).
+4. **In Silico Saturation Limits:** All `32,300` AlphaMissense substitutions and `9,000` AlphaGenome SNVs are computationally enumerated (`is_observed_human_or_tumor_variant = False`) and do not establish tumour allele frequencies or CAR-T epitope escape.
+
+---
+
+## 12. Reproducibility and provenance
+
+- **Code Version:** Git `{git_info['git_commit']}` (`branch={git_info['git_branch']}`, `dirty={git_info['git_dirty']}`)
+- **Software Environment:** Python `{sw_info['python']}` | `biopython={sw_info['packages']['biopython']}` | `pandas={sw_info['packages']['pandas']}` | `scipy={sw_info['packages']['scipy']}` | `scanpy={sw_info['packages']['scanpy']}` | `anndata={sw_info['packages']['anndata']}` | `pydeseq2={sw_info['packages']['pydeseq2']}` | `alphagenome={sw_info['packages']['alphagenome']}` | `R/limma={sw_info['r_limma_environment']}`
+- **Provenance Logs:** Portable repository-relative paths and SHA-256 checksums are recorded in `results/tables/phase4_statistics_provenance.json`, `results/tables/phase5_rna_detection_coexpression_provenance.json`, `results/tables/phase6_development_safety_provenance.json`, `results/tables/phase7_antigen_escape_provenance.json`, and `results/reports/{out_path.stem}_provenance.json`.
+- **Offline Verification Command:** `MPLCONFIGDIR=/tmp/mpl python -m unittest discover -s tests -v`
+"""
+
+    leaked_legacy = [sym for sym in FORMER_ALTERNATIVE_TARGETS if sym in report_text]
+    if leaked_legacy:
+        raise ValueError(
+            f"Refusing to write three-target report: legacy retired symbols detected: {leaked_legacy}."
+        )
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(report_text, encoding="utf-8")
+    validate_markdown_tables(out_path)
+
+    prov_out = out_path.with_name(f"{out_path.stem}_provenance.json")
+    prov_rec = record_analysis_provenance(
+        analysis_name="phase8_three_target_scientific_report",
+        output_path=prov_out,
+        input_files=list(table_paths.values()),
+        config_files=[
+            cfg_dir / "target_panels.yaml",
+            cfg_dir / "disease_panels.yaml",
+            cfg_dir / "dataset_manifest.yaml",
+        ],
+        parameters={
+            "approved_targets": list(APPROVED_TARGET_GENES),
+            "sections_count": 12,
+            "clinical_decision_support": False,
+        },
+        datasets=["NCBI_RefSeq_MANE_Select", "Jardine_2021", "King_2021", "GSE182434", "GSE32018", "GSE130116", "GTEx_v10", "HPA_v26", "AlphaMissense_EBI_AFDB", "AlphaGenome_Atlas_AVI"],
+        disclaimers=[
+            CLINICAL_NON_DECISION_DISCLAIMER,
+            "rna_co_detection_does_not_prove_surface_protein_or_dual_car_superiority",
+            "in_silico_variant_impact_not_observed_tumor_variant_or_proven_escape",
+        ],
+        extra_metadata={"report_markdown": out_path},
+    )
+
+    return {
+        "report_path": out_path,
+        "provenance_path": prov_out,
+        "provenance_record": prov_rec,
+        "report_content": report_text,
+        "tables_loaded": list(table_paths.keys()),
+    }
+
+
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    """Parse CLI arguments supporting both legacy sequence QC and integrated multi-phase reporting."""
+    """Parse CLI arguments supporting sequence_qc, integrated, and three_target_v2 reporting."""
     parser = argparse.ArgumentParser(
-        description="Generate CARTAtlas scientific reports (sequence_qc or integrated multi-phase)."
+        description="Generate CARTAtlas scientific reports (sequence_qc, integrated, or three_target_v2)."
     )
     parser.add_argument(
         "--mode",
-        choices=["sequence_qc", "integrated"],
+        choices=["sequence_qc", "integrated", "three_target_v2"],
         default="sequence_qc",
         help="Report mode to generate (default: sequence_qc).",
     )
@@ -1018,6 +1584,13 @@ if __name__ == "__main__":
     cli_args = parse_args()
     if cli_args.mode == "sequence_qc":
         main()
+    elif cli_args.mode == "three_target_v2":
+        res = generate_three_target_scientific_report(
+            output_path=cli_args.output or THREE_TARGET_REPORT_PATH,
+            tables_dir=cli_args.tables_dir,
+            figures_dir=cli_args.figures_dir,
+        )
+        print(f"=== Phase 8 Three-Target Scientific Report Generated: {res['report_path']} ===")
     else:
         res = generate_integrated_research_report(
             output_path=cli_args.output or INTEGRATED_REPORT_PATH,

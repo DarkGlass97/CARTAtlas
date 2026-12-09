@@ -1,0 +1,191 @@
+{
+  "pipeline_name": "CARTAtlas",
+  "repository_url": "https://github.com/DarkGlass97/CARTAtlas",
+  "analysis_name": "phase8_three_target_scientific_report",
+  "execution_date": "2026-12-08",
+  "timestamp_utc": "2026-12-08T19:50:31.849784+00:00",
+  "organism": "Homo sapiens",
+  "tax_id": 9606,
+  "research_mode": "100% dry-lab computational research",
+  "git_commit": "ed37702ba37fc7f00904662152135a324680b0b7",
+  "git_branch": "main",
+  "git_dirty": true,
+  "python_version": "3.11.18",
+  "software_versions": {
+    "python": "3.11.18",
+    "platform": "macOS-26.7.3-arm64-arm-64bit",
+    "r_limma_environment": "not_installed_python_smyth_ebayes_used",
+    "packages": {
+      "biopython": "1.88",
+      "pandas": "2.3.3",
+      "numpy": "2.4.6",
+      "scipy": "1.17.1",
+      "matplotlib": "3.11.2",
+      "anndata": "0.12.19",
+      "scanpy": "1.11.5",
+      "statsmodels": "0.15.0",
+      "pydeseq2": "0.5.4",
+      "pyyaml": "6.0.3",
+      "python-dotenv": "1.2.4",
+      "requests": "2.34.2",
+      "alphagenome": "2.1.0"
+    }
+  },
+  "input_files": [
+    {
+      "path": "data/processed/genoqc_sequence_metrics.csv",
+      "exists": true,
+      "size_bytes": 1724,
+      "sha256": "b3d0d6662f942bc594c79ce44d367dba3bcc4ba6cee31aa182deb9d8863dac61"
+    },
+    {
+      "path": "results/tables/phase4_lbcl_descriptive_summary.csv",
+      "exists": true,
+      "size_bytes": 2176,
+      "sha256": "8b83304d51c6c2ebfd991fccc2b877326eb840eb3e97876a7b65b84b920f24dc"
+    },
+    {
+      "path": "results/tables/phase4_mcl_microarray_ebayes.csv",
+      "exists": true,
+      "size_bytes": 8979,
+      "sha256": "31b54e7cd25704fee132742dc3c4d8c5090b85cece2be62eb8dcccdb6e5589d5"
+    },
+    {
+      "path": "results/tables/phase4_rr_ball_paired_pseudobulk_stats.csv",
+      "exists": true,
+      "size_bytes": 2856,
+      "sha256": "b33ad0d64a47c672f1e2443d8f3e0507b83625ff0b47c8d66d3ec4624b3c4862"
+    },
+    {
+      "path": "results/tables/phase4_rr_ball_pseudobulk_counts.csv",
+      "exists": true,
+      "size_bytes": 2572,
+      "sha256": "0702f51d534a58ff46707ea73e5eb19eebe4cdc94d27d0145be871fba45543a6"
+    },
+    {
+      "path": "results/tables/phase4_antigen_escape_treatment_shifts.csv",
+      "exists": true,
+      "size_bytes": 2471,
+      "sha256": "bfb0d051c38849a83e67ff5456d3645896912510fff4847ec9d455104adfeb5d"
+    },
+    {
+      "path": "results/tables/phase5_rna_detection_summary.csv",
+      "exists": true,
+      "size_bytes": 130716,
+      "sha256": "e41bb9e316c9849a1a1cd72f4a60bc1071cfd4e8130d51c2e1baa5649d156615"
+    },
+    {
+      "path": "results/tables/phase5_coexpression_summary.csv",
+      "exists": true,
+      "size_bytes": 126275,
+      "sha256": "a438a01e5ffe3dee9aa48a1a482dbb24ace69591e80cfb97401aebac6bf4c65c"
+    },
+    {
+      "path": "results/tables/phase5_depth_and_threshold_sensitivity.csv",
+      "exists": true,
+      "size_bytes": 211496,
+      "sha256": "e69606b2a1d7317a736d539a023027dad84de4f1b097c25bb41903e8c4328f3a"
+    },
+    {
+      "path": "results/tables/phase6_bcell_development_rna_summary.csv",
+      "exists": true,
+      "size_bytes": 73817,
+      "sha256": "acd368d5c339def648695c14eac842ee3164979edeb5f2d884e945e9f6b94f1d"
+    },
+    {
+      "path": "results/tables/phase6_bcell_development_protein_summary.csv",
+      "exists": true,
+      "size_bytes": 65502,
+      "sha256": "3a275d1e1f9cb22c2f48aef5782499fd0a4db92e275b930c454cf321beec6dc6"
+    },
+    {
+      "path": "results/tables/phase6_gse132509_pediatric_evaluation.csv",
+      "exists": true,
+      "size_bytes": 869,
+      "sha256": "8c4af93c090102a3bfba946b2a078697d430963b3522c311654f3c1263c7bd19"
+    },
+    {
+      "path": "results/tables/phase6_safety_normal_tissue_profile.csv",
+      "exists": true,
+      "size_bytes": 104896,
+      "sha256": "1491fa6409e45674fc52941b2f19d8512d7c4607304c163b29ccab88b54f6ff2"
+    },
+    {
+      "path": "results/tables/phase6_safety_normal_tissue_protein_hpa_v26.csv",
+      "exists": true,
+      "size_bytes": 98922,
+      "sha256": "55962290cd0aa185af714fec2e16347fc96bacfbb39a03591797259e87143ab3"
+    },
+    {
+      "path": "results/tables/phase7_transcript_integrity_qc.csv",
+      "exists": true,
+      "size_bytes": 1876,
+      "sha256": "ba4a64a4964b7a7cc5e2a78cc8300a2d32948dbc077a3ccc63ab5e76a746a601"
+    },
+    {
+      "path": "results/tables/phase7_alphamissense_total_audit.csv",
+      "exists": true,
+      "size_bytes": 2141,
+      "sha256": "04d61ad1c5b4493cdb8b7a9a101c6e1517e7ff3014d027a5ad5daf7389973a2e"
+    },
+    {
+      "path": "results/tables/phase7_variant_impact_summary.csv",
+      "exists": true,
+      "size_bytes": 3318,
+      "sha256": "d33e22c2e7e4a7c1da7551e42f7a6fb1cb458261bbfb1775f15768bcbe5afc8b"
+    }
+  ],
+  "config_versions": [
+    {
+      "path": "config/target_panels.yaml",
+      "exists": true,
+      "size_bytes": 1072,
+      "sha256": "5601b9fdf4668c4c19a46b71e5ed50afc17d763d7df358bf179013a71952a7c4",
+      "schema_version": "1.0"
+    },
+    {
+      "path": "config/disease_panels.yaml",
+      "exists": true,
+      "size_bytes": 2003,
+      "sha256": "68bf5ee4b7abf563526bafcc1c898383eb525a04c702fffc40c5bfe2fc50dd6b",
+      "schema_version": "1.0"
+    },
+    {
+      "path": "config/dataset_manifest.yaml",
+      "exists": true,
+      "size_bytes": 23202,
+      "sha256": "e8bc93e36bcabc8f96f64f57036878830898475a4a17511483e1fe5ef49d40c0",
+      "schema_version": "2.0"
+    }
+  ],
+  "parameters": {
+    "approved_targets": [
+      "CD19",
+      "MS4A1",
+      "CD22"
+    ],
+    "sections_count": 12,
+    "clinical_decision_support": false
+  },
+  "datasets": [
+    "NCBI_RefSeq_MANE_Select",
+    "Jardine_2021",
+    "King_2021",
+    "GSE182434",
+    "GSE32018",
+    "GSE130116",
+    "GTEx_v10",
+    "HPA_v26",
+    "AlphaMissense_EBI_AFDB",
+    "AlphaGenome_Atlas_AVI"
+  ],
+  "evidence_gap_disclaimers": [
+    "RNA expression does not prove surface protein density or CAR recognition",
+    "CARTAtlas is strictly for dry-lab research and educational use only and is not a clinical decision-support system.",
+    "rna_co_detection_does_not_prove_surface_protein_or_dual_car_superiority",
+    "in_silico_variant_impact_not_observed_tumor_variant_or_proven_escape"
+  ],
+  "extra_metadata": {
+    "report_markdown": "results/reports/cartatlas_three_target_scientific_report.md"
+  }
+}

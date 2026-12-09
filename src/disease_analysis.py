@@ -15,9 +15,11 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from src.development_atlas import normalize_input_data  # noqa: E402
 from src.panels import (  # noqa: E402
+    APPROVED_TARGET_GENES,
     DEFAULT_CONFIG_DIR,
     get_disease_panel,
     load_target_panels,
+    validate_cart_target_candidate,
 )
 from src.provenance import (  # noqa: E402
     load_dataset_manifest,
@@ -38,44 +40,6 @@ DISEASE_CATEGORIES = {
     "LBCL": "B-cell lymphoma",
     "MCL": "B-cell lymphoma",
     "R/R B-ALL": "B-cell precursor acute lymphoblastic leukemia",
-}
-
-_DISEASE_BIOLOGY_MARKERS = {
-    "LBCL": [
-        ("IRF4", "coo_and_identity_marker"),
-        ("BCL6", "coo_and_identity_marker"),
-        ("BCL2", "coo_and_identity_marker"),
-        ("MYC", "coo_and_identity_marker"),
-        ("PAX5", "coo_and_identity_marker"),
-        ("MME", "coo_and_identity_marker"),
-        ("PRDM1", "coo_and_identity_marker"),
-        ("CD79A", "bcr_signaling_marker"),
-        ("SYK", "bcr_signaling_marker"),
-        ("BTK", "bcr_signaling_marker"),
-        ("BLNK", "bcr_signaling_marker"),
-        ("CARD11", "bcr_signaling_marker"),
-    ],
-    "MCL": [
-        ("CCND1", "mcl_biology_diagnostic_marker"),
-        ("SOX11", "mcl_biology_diagnostic_marker"),
-        ("CD5", "mcl_biology_diagnostic_marker"),
-        ("PAX5", "mcl_biology_diagnostic_marker"),
-        ("CD79A", "bcr_signaling_marker"),
-        ("BTK", "bcr_signaling_marker"),
-    ],
-    "R/R B-ALL": [
-        ("DNTT", "early_bcell_and_plasticity_marker"),
-        ("MME", "early_bcell_and_plasticity_marker"),
-        ("PAX5", "early_bcell_and_plasticity_marker"),
-        ("EBF1", "early_bcell_and_plasticity_marker"),
-        ("CD34", "early_bcell_and_plasticity_marker"),
-        ("VPREB1", "early_bcell_and_plasticity_marker"),
-        ("IGLL1", "early_bcell_and_plasticity_marker"),
-        ("TCF3", "early_bcell_and_plasticity_marker"),
-        ("IKZF1", "early_bcell_and_plasticity_marker"),
-        ("RAG1", "early_bcell_and_plasticity_marker"),
-        ("RAG2", "early_bcell_and_plasticity_marker"),
-    ],
 }
 
 _BALL_TREATMENT_SYNONYMS = {
@@ -148,77 +112,22 @@ def build_disease_gene_panel(
     config_dir: Path | str | None = None,
 ) -> list[dict[str, Any]]:
     """
-    Build the disease-specific gene panel separating CAR-T surface targets from
-    intracellular, signaling, plasticity, and diagnostic biology markers.
+    Build the disease-specific gene panel strictly scoped to CD19, MS4A1, and CD22.
+    Rejects former alternative targets and intracellular/non-target marker panels.
     """
     disease_panel, _ = validate_approved_disease(disease, config_dir=config_dir)
     target_panels = load_target_panels(config_dir=config_dir)
-
     primary_entries = target_panels["primary_reference_targets"]
-    alt_entries = target_panels["alternative_surface_candidates"]
-    non_target_entries = target_panels["non_target_markers"]
-
     primary_syms = list(disease_panel["primary_reference_targets"])
-    alt_syms = list(disease_panel["disease_relevant_candidates"])
-    excluded_syms = set(disease_panel.get("excluded_candidates", []))
-
-    biology_pairs = _DISEASE_BIOLOGY_MARKERS[disease]
-    biology_map = dict(biology_pairs)
 
     def _classify(symbol: str) -> dict[str, Any]:
-        if symbol in primary_syms and symbol in primary_entries:
-            return {
-                "gene_symbol": symbol,
-                "target_tier": "primary_reference",
-                "marker_subgroup": "primary_surface_reference",
-                "is_cart_surface_target": True,
-                "safety_flag": primary_entries[symbol].get("safety_flag", ""),
-            }
-        if symbol in alt_syms and symbol in alt_entries and symbol not in excluded_syms:
-            return {
-                "gene_symbol": symbol,
-                "target_tier": "alternative_surface_candidate",
-                "marker_subgroup": "alternative_surface_candidate",
-                "is_cart_surface_target": True,
-                "safety_flag": alt_entries[symbol].get("safety_flag", ""),
-            }
-        if symbol in biology_map:
-            return {
-                "gene_symbol": symbol,
-                "target_tier": "intracellular_or_diagnostic",
-                "marker_subgroup": biology_map[symbol],
-                "is_cart_surface_target": False,
-                "safety_flag": "",
-            }
-        if symbol in non_target_entries:
-            return {
-                "gene_symbol": symbol,
-                "target_tier": "intracellular_or_diagnostic",
-                "marker_subgroup": non_target_entries[symbol].get(
-                    "marker_category", "non_target_marker"
-                ),
-                "is_cart_surface_target": False,
-                "safety_flag": "",
-            }
-        if symbol in excluded_syms or symbol in alt_entries:
-            restriction = alt_entries.get(symbol, {}).get("disease_restriction", "")
-            return {
-                "gene_symbol": symbol,
-                "target_tier": "intracellular_or_diagnostic",
-                "marker_subgroup": (
-                    f"restricted_outside_{disease}"
-                    if restriction
-                    else "excluded_surface_candidate"
-                ),
-                "is_cart_surface_target": False,
-                "safety_flag": alt_entries.get(symbol, {}).get("safety_flag", ""),
-            }
+        validate_cart_target_candidate(symbol, disease=disease, config_dir=config_dir)
         return {
             "gene_symbol": symbol,
-            "target_tier": "intracellular_or_diagnostic",
-            "marker_subgroup": "custom_biology_marker",
-            "is_cart_surface_target": False,
-            "safety_flag": "",
+            "target_tier": "primary_reference",
+            "marker_subgroup": "primary_surface_reference",
+            "is_cart_surface_target": True,
+            "safety_flag": primary_entries[symbol].get("safety_flag", ""),
         }
 
     if genes is not None:
@@ -228,6 +137,7 @@ def build_disease_gene_panel(
             cleaned = str(gene).strip()
             if not cleaned:
                 raise ValueError("Gene panel cannot contain empty gene symbols.")
+            validate_cart_target_candidate(cleaned, disease=disease, config_dir=config_dir)
             if cleaned not in seen:
                 ordered.append(cleaned)
                 seen.add(cleaned)
@@ -235,14 +145,7 @@ def build_disease_gene_panel(
             raise ValueError("Requested gene list is empty.")
         return [_classify(sym) for sym in ordered]
 
-    default_order = primary_syms + alt_syms + [sym for sym, _ in biology_pairs]
-    deduped: list[str] = []
-    seen_default: set[str] = set()
-    for sym in default_order:
-        if sym not in seen_default:
-            deduped.append(sym)
-            seen_default.add(sym)
-    return [_classify(sym) for sym in deduped]
+    return [_classify(sym) for sym in primary_syms if sym in APPROVED_TARGET_GENES]
 
 
 def benjamini_hochberg_fdr(p_values: Sequence[float]) -> np.ndarray:
@@ -279,13 +182,28 @@ def compute_group_differential_stats(
     dataset_accession: str,
     platform_type: str,
     test_method: str = "welch_t",
+    value_scale: str | None = None,
+    testing_family: str | None = None,
+    allow_paired_override: bool = False,
 ) -> pd.DataFrame:
     """
-    Compare donor-level RNA summaries between group_a and group_b with Benjamini-Hochberg FDR.
-    Never treats single cells from the same donor as independent replicates.
+    Compare donor-level RNA summaries between group_a and group_b with Phase 4 scale-aware
+    contrasts, paired-donor detection, constant-data handling, and family-scoped BH-FDR.
     """
-    if test_method not in {"welch_t", "mann_whitney"}:
-        raise ValueError(f"Unsupported test_method '{test_method}'; expected 'welch_t' or 'mann_whitney'.")
+    from src.statistics import run_unpaired_two_group_contrast
+
+    if test_method not in {"welch_t", "mann_whitney", "mannwhitney"}:
+        raise ValueError(
+            f"Unsupported test_method '{test_method}'; expected 'welch_t' or 'mann_whitney'."
+        )
+
+    resolved_scale = value_scale
+    if not resolved_scale:
+        resolved_scale = (
+            "log2_ratio_normalized"
+            if "microarray" in str(platform_type).lower()
+            else "log1p_cpm_normalized"
+        )
 
     sub = donor_metrics_df[
         (donor_metrics_df[group_col].isin([group_a, group_b]))
@@ -294,7 +212,6 @@ def compute_group_differential_stats(
     if sub.empty:
         return pd.DataFrame()
 
-    # Collapse per donor within each comparison group if a donor spans multiple sub-strata
     per_donor = (
         sub.groupby(
             ["gene_symbol", "target_tier", "is_cart_surface_target", group_col, "donor_id"],
@@ -303,69 +220,22 @@ def compute_group_differential_stats(
         .mean()
     )
 
-    rows: list[dict[str, Any]] = []
-    for (gene, target_tier, is_surface), gene_df in per_donor.groupby(
-        ["gene_symbol", "target_tier", "is_cart_surface_target"], sort=False
-    ):
-        vals_a = (
-            gene_df[gene_df[group_col] == group_a]["rna_mean_expression"]
-            .dropna()
-            .to_numpy(dtype=float)
-        )
-        vals_b = (
-            gene_df[gene_df[group_col] == group_b]["rna_mean_expression"]
-            .dropna()
-            .to_numpy(dtype=float)
-        )
-        if len(vals_a) < 2 or len(vals_b) < 2:
-            continue
-
-        mean_a = float(np.mean(vals_a))
-        mean_b = float(np.mean(vals_b))
-        median_a = float(np.median(vals_a))
-        median_b = float(np.median(vals_b))
-        diff_mean = mean_a - mean_b
-        log2_fc = float(np.log2((max(mean_a, 0.0) + 1e-6) / (max(mean_b, 0.0) + 1e-6)))
-
-        if np.allclose(vals_a, vals_a[0]) and np.allclose(vals_b, vals_b[0]):
-            p_val = 1.0 if np.isclose(vals_a[0], vals_b[0]) else 0.0
-        elif test_method == "welch_t":
-            _, p_val = stats.ttest_ind(vals_a, vals_b, equal_var=False)
-            p_val = float(p_val)
-        else:
-            _, p_val = stats.mannwhitneyu(vals_a, vals_b, alternative="two-sided")
-            p_val = float(p_val)
-
-        rows.append(
-            {
-                "disease": disease,
-                "disease_category": disease_category,
-                "dataset_accession": dataset_accession,
-                "platform_type": platform_type,
-                "comparison_column": group_col,
-                "group_a": group_a,
-                "group_b": group_b,
-                "gene_symbol": gene,
-                "target_tier": target_tier,
-                "is_cart_surface_target": bool(is_surface),
-                "n_donors_a": int(len(vals_a)),
-                "n_donors_b": int(len(vals_b)),
-                "mean_a": mean_a,
-                "mean_b": mean_b,
-                "median_a": median_a,
-                "median_b": median_b,
-                "diff_mean": diff_mean,
-                "log2_fold_change": log2_fc,
-                "test_method": test_method,
-                "p_value": p_val,
-            }
-        )
-
-    diff_df = pd.DataFrame(rows)
-    if diff_df.empty:
-        return diff_df
-    diff_df["fdr_bh"] = benjamini_hochberg_fdr(diff_df["p_value"].to_numpy(dtype=float))
-    return diff_df.sort_values(["fdr_bh", "p_value", "gene_symbol"], kind="mergesort").reset_index(drop=True)
+    return run_unpaired_two_group_contrast(
+        per_donor,
+        donor_col="donor_id",
+        group_col=group_col,
+        group_a=group_a,
+        group_b=group_b,
+        value_col="rna_mean_expression",
+        value_scale=resolved_scale,
+        disease=disease,
+        disease_category=disease_category,
+        dataset_accession=dataset_accession,
+        platform_type=platform_type,
+        test_method=test_method,
+        testing_family=testing_family,
+        allow_paired_override=allow_paired_override,
+    )
 
 
 def _check_single_cohort_integrity(
@@ -457,10 +327,19 @@ def _quantify_cohort_strata(
                     )
                 gene_status = "measured"
                 rna_mean = float(np.mean(vals))
-                rna_pct = float(np.mean(vals > expr_threshold) * 100.0) if platform_type == "scrna_seq" else np.nan
+                if platform_type == "scrna_seq":
+                    detected_cells: Any = int(np.sum(vals > expr_threshold))
+                    det_frac = float(detected_cells / n_obs) if n_obs > 0 else np.nan
+                    rna_pct = float(det_frac * 100.0) if np.isfinite(det_frac) else np.nan
+                else:
+                    detected_cells = np.nan
+                    det_frac = np.nan
+                    rna_pct = np.nan
             else:
                 gene_status = "not_measured"
                 rna_mean = np.nan
+                detected_cells = np.nan
+                det_frac = np.nan
                 rna_pct = np.nan
 
             donor_rows.append(
@@ -482,6 +361,10 @@ def _quantify_cohort_strata(
                     "safety_flag": gene_meta["safety_flag"],
                     "gene_presence_status": gene_status,
                     "cell_count": n_obs if platform_type == "scrna_seq" else 0,
+                    "total_cells": n_obs if platform_type == "scrna_seq" else 0,
+                    "detected_cells": detected_cells,
+                    "fraction_cells_with_detected_transcript": det_frac,
+                    "donor_level_detection_fraction": det_frac,
                     "sample_count": n_obs if platform_type == "bulk" else 1,
                     "rna_mean_expression": rna_mean,
                     "rna_pct_expressing": rna_pct,
@@ -537,14 +420,23 @@ def _quantify_cohort_strata(
             if plat == "scrna_seq":
                 mean_pct = float(grp["rna_pct_expressing"].mean())
                 median_pct = float(grp["rna_pct_expressing"].median())
+                det_frac_mean = float(grp["donor_level_detection_fraction"].mean())
+                det_frac_median = float(grp["donor_level_detection_fraction"].median())
+                det_total: Any = int(pd.to_numeric(grp["detected_cells"], errors="coerce").sum())
             else:
                 mean_pct = np.nan
                 median_pct = np.nan
+                det_frac_mean = np.nan
+                det_frac_median = np.nan
+                det_total = np.nan
         else:
             mean_expr = np.nan
             median_expr = np.nan
             mean_pct = np.nan
             median_pct = np.nan
+            det_frac_mean = np.nan
+            det_frac_median = np.nan
+            det_total = np.nan
 
         summary_rows.append(
             {
@@ -565,6 +457,10 @@ def _quantify_cohort_strata(
                 "gene_presence_status": gene_status,
                 "donor_count": int(grp["donor_id"].nunique()),
                 "cell_count": int(grp["cell_count"].sum()),
+                "total_cells": int(grp["total_cells"].sum()),
+                "detected_cells_total": det_total,
+                "donor_level_detection_fraction_mean": det_frac_mean,
+                "donor_level_detection_fraction_median": det_frac_median,
                 "rna_mean_expression": mean_expr,
                 "rna_median_expression": median_expr,
                 "rna_pct_expressing": mean_pct,
@@ -636,6 +532,8 @@ def analyze_lbcl(
     genes: Sequence[str] | None = None,
     expr_threshold: float = 0.0,
     test_method: str = "welch_t",
+    min_donors_per_group: int = 3,
+    value_scale: str | None = None,
     config_dir: Path | str | None = None,
     manifest_path: Path | str | None = None,
     require_manifest: bool = False,
@@ -708,20 +606,37 @@ def analyze_lbcl(
         expr_threshold=expr_threshold,
     )
 
+    from src.statistics import summarize_lbcl_descriptive_only
+
+    resolved_scale = value_scale or (
+        str(adata_obj.uns["value_scale"])
+        if adata_obj is not None and "value_scale" in adata_obj.uns
+        else "log1p_cpm_normalized"
+    )
+    lbcl_desc = summarize_lbcl_descriptive_only(donor_metrics_df, dataset_accession=dataset_accession)
+    subtype_counts = lbcl_desc["subtype_donor_counts"]
+
     diff_df = pd.DataFrame()
     subtypes_present = set(donor_metrics_df["subtype"].unique())
+    inferential_status = lbcl_desc["inferential_status"]
     if {"GCB", "ABC"}.issubset(subtypes_present):
-        diff_df = compute_group_differential_stats(
-            donor_metrics_df,
-            group_col="subtype",
-            group_a="GCB",
-            group_b="ABC",
-            disease=disease,
-            disease_category=disease_category,
-            dataset_accession=dataset_accession,
-            platform_type=platform_type,
-            test_method=test_method,
-        )
+        n_gcb = subtype_counts.get("GCB", 0)
+        n_abc = subtype_counts.get("ABC", 0)
+        if n_gcb >= min_donors_per_group and n_abc >= min_donors_per_group:
+            inferential_status = "estimated"
+            diff_df = compute_group_differential_stats(
+                donor_metrics_df,
+                group_col="subtype",
+                group_a="GCB",
+                group_b="ABC",
+                disease=disease,
+                disease_category=disease_category,
+                dataset_accession=dataset_accession,
+                platform_type=platform_type,
+                test_method=test_method,
+                value_scale=resolved_scale,
+                testing_family="lbcl_gcb_vs_abc",
+            )
 
     return {
         "disease": disease,
@@ -732,6 +647,8 @@ def analyze_lbcl(
         "summary_df": summary_df,
         "donor_metrics_df": donor_metrics_df,
         "differential_df": diff_df,
+        "inferential_status": inferential_status,
+        "lbcl_descriptive_summary": lbcl_desc,
         "subtypes_observed": sorted(subtypes_present),
         "lineage_plasticity_df": pd.DataFrame(),
     }
@@ -756,6 +673,7 @@ def analyze_mcl(
     genes: Sequence[str] | None = None,
     expr_threshold: float = 0.0,
     test_method: str = "welch_t",
+    value_scale: str | None = None,
     config_dir: Path | str | None = None,
     manifest_path: Path | str | None = None,
     require_manifest: bool = False,
@@ -827,9 +745,43 @@ def analyze_mcl(
         expr_threshold=expr_threshold,
     )
 
+    from src.statistics import run_mcl_control_sensitivity_suite, run_mcl_microarray_ebayes
+
+    resolved_scale = value_scale or (
+        str(adata_obj.uns["value_scale"])
+        if adata_obj is not None and "value_scale" in adata_obj.uns
+        else (
+            "log2_ratio_normalized"
+            if "microarray" in str(platform_type).lower()
+            else "log1p_cpm_normalized"
+        )
+    )
+
     diff_df = pd.DataFrame()
+    sensitivity_df = pd.DataFrame()
     conds_present = set(donor_metrics_df["condition"].unique())
-    if {malignant_label, control_label}.issubset(conds_present):
+    if (
+        adata_obj is not None
+        and adata_obj.n_vars >= 10
+        and resolved_scale in {"log2_ratio_normalized", "log2_normalized"}
+        and {malignant_label, control_label}.issubset(conds_present)
+    ):
+        if "value_scale" not in adata_obj.uns:
+            adata_obj = adata_obj.copy()
+            adata_obj.uns["value_scale"] = resolved_scale
+        diff_df = run_mcl_microarray_ebayes(
+            adata_obj,
+            group_col=condition_col if condition_col in adata_obj.obs.columns else "condition",
+            group_a=malignant_label,
+            group_b=control_label,
+            testing_family="mcl_vs_all_normal_controls",
+            disease=disease,
+            disease_category=disease_category,
+            dataset_accession=dataset_accession,
+            platform_type=platform_type,
+        )
+        sensitivity_df = run_mcl_control_sensitivity_suite(adata_obj)
+    elif {malignant_label, control_label}.issubset(conds_present):
         diff_df = compute_group_differential_stats(
             donor_metrics_df,
             group_col="condition",
@@ -840,6 +792,8 @@ def analyze_mcl(
             dataset_accession=dataset_accession,
             platform_type=platform_type,
             test_method=test_method,
+            value_scale=resolved_scale,
+            testing_family="mcl_vs_all_normal_controls",
         )
 
     return {
@@ -851,6 +805,7 @@ def analyze_mcl(
         "summary_df": summary_df,
         "donor_metrics_df": donor_metrics_df,
         "differential_df": diff_df,
+        "sensitivity_stats_df": sensitivity_df,
         "subtypes_observed": sorted(donor_metrics_df["subtype"].unique().tolist()),
         "lineage_plasticity_df": pd.DataFrame(),
     }
@@ -932,6 +887,7 @@ def analyze_rr_ball(
     genes: Sequence[str] | None = None,
     expr_threshold: float = 0.0,
     test_method: str = "welch_t",
+    value_scale: str | None = None,
     config_dir: Path | str | None = None,
     manifest_path: Path | str | None = None,
     require_manifest: bool = False,
@@ -1001,6 +957,12 @@ def analyze_rr_ball(
         expr_threshold=expr_threshold,
     )
 
+    resolved_scale = value_scale or (
+        str(adata_obj.uns["value_scale"])
+        if adata_obj is not None and "value_scale" in adata_obj.uns
+        else "log1p_cpm_normalized"
+    )
+
     diff_df = pd.DataFrame()
     treats_present = set(donor_metrics_df["treatment_status"].unique())
     if {"relapse", "pre_treatment"}.issubset(treats_present):
@@ -1014,6 +976,8 @@ def analyze_rr_ball(
             dataset_accession=dataset_accession,
             platform_type=platform_type,
             test_method=test_method,
+            value_scale=resolved_scale,
+            testing_family="rr_ball_exploratory_paired_log_expression",
         )
 
     plasticity_df = _compute_ball_lineage_plasticity_summary(

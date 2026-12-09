@@ -1,0 +1,14 @@
+dataset_id,donor_id,age_group,sorting_fraction,source_sorting_label,n_cells,n_original_stages
+King_2021_Tonsil,BCP2,6-year-old stage,Total,*_Total,1353,12
+King_2021_Tonsil,BCP3,6-year-old stage,MBC_enriched,*_MBC,157,9
+King_2021_Tonsil,BCP3,6-year-old stage,Total,*_Total,1376,12
+King_2021_Tonsil,BCP4,6-year-old stage,MBC_enriched,*_MBC,258,7
+King_2021_Tonsil,BCP4,6-year-old stage,Total,*_Total,523,12
+King_2021_Tonsil,BCP5,3-year-old stage,MBC_enriched,*_MBC,659,9
+King_2021_Tonsil,BCP5,3-year-old stage,Total,*_Total,12069,12
+King_2021_Tonsil,BCP6,5-year-old stage,MBC_enriched,*_MBC,345,9
+King_2021_Tonsil,BCP6,5-year-old stage,Total,*_Total,2983,12
+King_2021_Tonsil,BCP8,3-year-old stage,MBC_enriched,*_MBC,196,8
+King_2021_Tonsil,BCP8,3-year-old stage,Total,*_Total,2517,12
+King_2021_Tonsil,BCP9,9-year-old stage,MBC_enriched,*_MBC,317,8
+King_2021_Tonsil,BCP9,9-year-old stage,Total,*_Total,2975,12

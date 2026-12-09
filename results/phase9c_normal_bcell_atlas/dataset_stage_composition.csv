@@ -1,0 +1,28 @@
+dataset_id,tissue_origin,sorting_fraction,original_stage,canonical_stage,stage_order,mapping_status,mapping_confidence,n_cells,n_donors
+Jardine_2021_Fetal_BM,bone_marrow,not_applicable,pre pro B progenitor,Pre-Pro-B,1,dataset_specific,high,248,1
+Jardine_2021_Fetal_BM,bone_marrow,not_applicable,pro B progenitor,Pro-B,2,canonical_mapped,high,366,1
+Jardine_2021_Fetal_BM,bone_marrow,not_applicable,pre B progenitor,Pre-B (unsplit),3,dataset_specific_unsplit,medium,2241,1
+Jardine_2021_Fetal_BM,bone_marrow,not_applicable,immature B cell,Immature B,4,canonical_mapped,high,403,1
+Jardine_2021_Fetal_BM,bone_marrow,not_applicable,naive B cell,Mature Naive B,5,canonical_mapped_cross_tissue,medium,249,1
+King_2021_Tonsil,tonsil,MBC_enriched,Naive,Mature Naive B,1,canonical_mapped,high,1617,6
+King_2021_Tonsil,tonsil,MBC_enriched,Activated,Activated B,2,canonical_mapped,high,35,6
+King_2021_Tonsil,tonsil,MBC_enriched,preGC,Pre-GC,3,dataset_specific,high,8,5
+King_2021_Tonsil,tonsil,MBC_enriched,Cycling,Germinal Center B,4,canonical_mapped_grouped,high,11,6
+King_2021_Tonsil,tonsil,MBC_enriched,DZ GC,Germinal Center B,4,canonical_mapped_grouped,high,51,6
+King_2021_Tonsil,tonsil,MBC_enriched,GC,Germinal Center B,4,canonical_mapped_grouped,high,112,6
+King_2021_Tonsil,tonsil,MBC_enriched,LZ GC,Germinal Center B,4,canonical_mapped_grouped,high,1,1
+King_2021_Tonsil,tonsil,MBC_enriched,MBC,Memory B,5,canonical_mapped_grouped,high,12,6
+King_2021_Tonsil,tonsil,MBC_enriched,prePB,Pre-PB,6,dataset_specific,high,6,2
+King_2021_Tonsil,tonsil,MBC_enriched,Plasmablast,Plasmablast,7,canonical_mapped,high,79,6
+King_2021_Tonsil,tonsil,Total,Naive,Mature Naive B,1,canonical_mapped,high,4780,7
+King_2021_Tonsil,tonsil,Total,Activated,Activated B,2,canonical_mapped,high,1108,7
+King_2021_Tonsil,tonsil,Total,preGC,Pre-GC,3,dataset_specific,high,591,7
+King_2021_Tonsil,tonsil,Total,Cycling,Germinal Center B,4,canonical_mapped_grouped,high,6287,7
+King_2021_Tonsil,tonsil,Total,DZ GC,Germinal Center B,4,canonical_mapped_grouped,high,1806,7
+King_2021_Tonsil,tonsil,Total,FCRL2/3high GC,Germinal Center B,4,canonical_mapped_grouped,high,110,7
+King_2021_Tonsil,tonsil,Total,GC,Germinal Center B,4,canonical_mapped_grouped,high,3608,7
+King_2021_Tonsil,tonsil,Total,LZ GC,Germinal Center B,4,canonical_mapped_grouped,high,598,7
+King_2021_Tonsil,tonsil,Total,MBC,Memory B,5,canonical_mapped_grouped,high,2096,7
+King_2021_Tonsil,tonsil,Total,MBC FCRL4+,Memory B,5,canonical_mapped_grouped,high,1124,7
+King_2021_Tonsil,tonsil,Total,prePB,Pre-PB,6,dataset_specific,high,183,7
+King_2021_Tonsil,tonsil,Total,Plasmablast,Plasmablast,7,canonical_mapped,high,1505,7

@@ -19,16 +19,16 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from src.panels import (  # noqa: E402
+    APPROVED_TARGET_GENES,
     EXPECTED_ORGANISM,
     EXPECTED_TAX_ID,
-    get_alternative_surface_candidates,
     get_primary_reference_targets,
     validate_protein_accession,
     validate_transcript_accession,
 )
 
 
-# Default primary reference panel (CD19, MS4A1/CD20, CD22); use --panel all_surface for all 11 targets.
+# Strictly scoped primary reference panel (CD19, MS4A1/CD20, CD22).
 TARGETS = get_primary_reference_targets()
 
 RAW_DATA_DIR = Path("data/raw")
@@ -40,22 +40,11 @@ VALID_STOP_CODONS = {"TAA", "TAG", "TGA"}
 
 
 def get_targets_for_panel(panel: str = "primary", disease: str | None = None) -> list[dict]:
-    """Resolve target metadata list from declarative YAML panels."""
+    """Resolve target metadata list from declarative YAML panels (strictly 3-target scope)."""
     if panel == "primary":
         return get_primary_reference_targets()
-    if panel == "alternative":
-        return get_alternative_surface_candidates(disease=disease)
-    if panel == "all_surface":
-        primary = get_primary_reference_targets()
-        seen = {item["gene_symbol"] for item in primary}
-        combined = list(primary)
-        for cand in get_alternative_surface_candidates(disease=disease):
-            if cand["gene_symbol"] not in seen:
-                combined.append(cand)
-                seen.add(cand["gene_symbol"])
-        return combined
     raise ValueError(
-        f"Invalid panel '{panel}'; expected one of 'primary', 'alternative', 'all_surface'."
+        f"Invalid panel '{panel}'; CARTAtlas is strictly scoped to 'primary' ({APPROVED_TARGET_GENES})."
     )
 
 
@@ -484,9 +473,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--panel",
-        choices=["primary", "alternative", "all_surface"],
+        choices=["primary"],
         default="primary",
-        help="Target panel from config/target_panels.yaml to retrieve (default: primary).",
+        help="Target panel from config/target_panels.yaml to retrieve (strictly primary: CD19, MS4A1, CD22).",
     )
     parser.add_argument(
         "--disease",

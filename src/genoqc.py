@@ -12,7 +12,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from src.panels import get_alternative_surface_candidates, get_primary_reference_targets  # noqa: E402
+from src.panels import APPROVED_TARGET_GENES  # noqa: E402
 
 
 # Standard alphabet definitions (DNA and RNA are not automatically interconverted)
@@ -231,34 +231,29 @@ def validate_pipeline_dataset(
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Run CARTAtlas sequence quality control (src/genoqc.py) across primary (3) or all_surface (11) human RefSeq targets."
+        description=f"Run CARTAtlas sequence quality control (src/genoqc.py) across the three approved targets {APPROVED_TARGET_GENES}."
     )
     parser.add_argument(
         "--panel",
-        choices=["primary", "all_surface"],
+        choices=["primary"],
         default="primary",
-        help="Target panel to validate and score (default: primary 3 targets).",
+        help="Target panel to validate and score (strictly primary 3 targets: CD19, MS4A1, CD22).",
     )
     return parser.parse_args(argv)
 
 
 def main(argv: list[str] | None = None):
     args = parse_args(argv)
-    if args.panel == "all_surface":
-        mrna_fasta = RAW_DIR / "all_surface_targets_mrna_raw.fasta"
-        cds_fasta = RAW_DIR / "all_surface_targets_cds_raw.fasta"
-        metadata_csv = RAW_DIR / "ncbi_metadata_all_surface.csv"
-        qc_output_path = PROCESSED_DIR / "genoqc_all_surface_sequence_metrics.csv"
-        summary_output_path = TABLES_DIR / "genoqc_all_surface_summary_statistics.csv"
-        panel_entries = get_primary_reference_targets() + get_alternative_surface_candidates()
-        expected_targets = {e["gene_symbol"]: int(e["ncbi_gene_id"]) for e in panel_entries}
-    else:
-        mrna_fasta = RAW_DIR / "all_targets_mrna_raw.fasta"
-        cds_fasta = RAW_DIR / "all_targets_cds_raw.fasta"
-        metadata_csv = RAW_DIR / "ncbi_metadata.csv"
-        qc_output_path = PROCESSED_DIR / "genoqc_sequence_metrics.csv"
-        summary_output_path = TABLES_DIR / "genoqc_summary_statistics.csv"
-        expected_targets = EXPECTED_TARGETS
+    if args.panel != "primary":
+        raise ValueError(
+            f"Unsupported panel '{args.panel}'; only 'primary' ({APPROVED_TARGET_GENES}) is permitted."
+        )
+    mrna_fasta = RAW_DIR / "all_targets_mrna_raw.fasta"
+    cds_fasta = RAW_DIR / "all_targets_cds_raw.fasta"
+    metadata_csv = RAW_DIR / "ncbi_metadata.csv"
+    qc_output_path = PROCESSED_DIR / "genoqc_sequence_metrics.csv"
+    summary_output_path = TABLES_DIR / "genoqc_summary_statistics.csv"
+    expected_targets = EXPECTED_TARGETS
 
     if not mrna_fasta.exists() or not cds_fasta.exists() or not metadata_csv.exists():
         raise FileNotFoundError(

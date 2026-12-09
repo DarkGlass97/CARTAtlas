@@ -177,7 +177,7 @@ class TestIntegratedScientificReporting(unittest.TestCase):
             self.assertIn(ARTIFACT_NOT_YET_GENERATED, text)
             self.assertIn(EVIDENCE_GAP_DISCLAIMER, text)
             self.assertIn(CLINICAL_NON_DECISION_DISCLAIMER, text)
-            self.assertEqual(len(res["missing_artifacts"]), 9)
+            self.assertEqual(len(res["missing_artifacts"]), 7)
 
     def test_end_to_end_integrated_report_from_synthetic_phase1_to_7_outputs(self):
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -186,13 +186,12 @@ class TestIntegratedScientificReporting(unittest.TestCase):
             figures_dir = tmp_path / "figures"
             report_path = tmp_path / "reports" / "genoqc_cart_research_report.md"
 
-            # Phase 2 synthetic atlas
+            # Phase 2 synthetic atlas (strict 3-target scope)
             atlas_expr = pd.DataFrame(
                 {
                     "CD19": [8.0, 9.0, 1.0],
                     "MS4A1": [0.2, 8.5, 0.1],
                     "CD22": [6.0, 8.0, 0.5],
-                    "PAX5": [8.5, 8.2, 0.5],
                 },
                 index=["a1", "a2", "a3"],
             )
@@ -207,17 +206,17 @@ class TestIntegratedScientificReporting(unittest.TestCase):
             atlas_res = run_bcell_development_atlas(
                 expression_df=atlas_expr,
                 metadata_df=atlas_meta,
-                genes=["CD19", "MS4A1", "CD22", "PAX5"],
+                genes=["CD19", "MS4A1", "CD22"],
                 output_tables_dir=tables_dir,
                 dataset_accessions=["SYNTHETIC_ATLAS"],
                 generate_figure=True,
                 figure_path=figures_dir / "04_bcell_development_atlas.png",
             )
 
-            # Phase 3 synthetic disease analyses
+            # Phase 3 synthetic disease analyses (strict 3-target scope)
             lbcl = analyze_lbcl(
                 expression_df=pd.DataFrame(
-                    {"CD19": [8.0, 6.0], "CD79B": [5.0, 9.0], "BCL6": [8.5, 1.5]},
+                    {"CD19": [8.0, 6.0], "MS4A1": [5.0, 9.0], "CD22": [7.5, 5.5]},
                     index=["l1", "l2"],
                 ),
                 metadata_df=pd.DataFrame(
@@ -225,12 +224,12 @@ class TestIntegratedScientificReporting(unittest.TestCase):
                     index=["l1", "l2"],
                 ),
                 dataset_accession="GSE182434",
-                genes=["CD19", "CD79B", "BCL6"],
+                genes=["CD19", "MS4A1", "CD22"],
                 require_manifest=True,
             )
             mcl = analyze_mcl(
                 expression_df=pd.DataFrame(
-                    {"CD19": [8.2, 8.4], "ROR1": [9.0, 8.8], "CCND1": [10.5, 10.2], "SOX11": [8.5, 8.0], "CD5": [7.0, 7.2]},
+                    {"CD19": [8.2, 8.4], "MS4A1": [9.0, 8.8], "CD22": [7.0, 7.2]},
                     index=["m1", "m2"],
                 ),
                 metadata_df=pd.DataFrame(
@@ -239,12 +238,12 @@ class TestIntegratedScientificReporting(unittest.TestCase):
                 ),
                 dataset_accession="GSE32018",
                 platform_type="bulk",
-                genes=["CD19", "ROR1", "CCND1", "SOX11", "CD5"],
+                genes=["CD19", "MS4A1", "CD22"],
                 require_manifest=True,
             )
             ball = analyze_rr_ball(
                 expression_df=pd.DataFrame(
-                    {"CD19": [9.0, 1.5], "CD22": [7.5, 7.0], "CD24": [8.0, 7.5], "PAX5": [8.5, 2.0]},
+                    {"CD19": [9.0, 1.5], "MS4A1": [0.5, 0.4], "CD22": [7.5, 7.0]},
                     index=["b1", "b2"],
                 ),
                 metadata_df=pd.DataFrame(
@@ -252,7 +251,7 @@ class TestIntegratedScientificReporting(unittest.TestCase):
                     index=["b1", "b2"],
                 ),
                 dataset_accession="GSE130116",
-                genes=["CD19", "CD22", "CD24", "PAX5"],
+                genes=["CD19", "MS4A1", "CD22"],
                 require_manifest=True,
             )
             dis_saved = save_disease_analysis_outputs(
@@ -262,25 +261,11 @@ class TestIntegratedScientificReporting(unittest.TestCase):
                 figure_path=figures_dir / "05_disease_target_profiles.png",
             )
 
-            # Phase 4 target discovery
-            td_res = evaluate_all_diseases(
-                disease_summary_df=dis_saved["summary_df"],
-                disease_donor_metrics_df=dis_saved["donor_metrics_df"],
-                atlas_summary_df=atlas_res["summary_df"],
-            )
-            export_target_evidence_matrix(
-                td_res,
-                output_tables_dir=tables_dir,
-                dataset_accessions=["GSE182434", "GSE32018", "GSE130116"],
-                generate_figure=True,
-                figure_path=figures_dir / "06_target_discovery_matrix.png",
-            )
-
             # Phase 5 co-expression
             coexp_res = analyze_target_coexpression(
                 "LBCL",
-                combinations=[("CD19", "CD79B")],
-                expression_df=pd.DataFrame({"CD19": [4.0, 4.0, 0.0], "CD79B": [4.0, 0.0, 4.0]}, index=["c1", "c2", "c3"]),
+                combinations=[("CD19", "MS4A1")],
+                expression_df=pd.DataFrame({"CD19": [4.0, 4.0, 0.0], "MS4A1": [4.0, 0.0, 4.0]}, index=["c1", "c2", "c3"]),
                 metadata_df=pd.DataFrame({"donor_id": ["D1", "D1", "D2"], "subtype": ["ABC", "ABC", "GCB"]}, index=["c1", "c2", "c3"]),
                 dataset_accession="GSE182434",
                 require_manifest=True,
@@ -306,9 +291,8 @@ class TestIntegratedScientificReporting(unittest.TestCase):
                 expression_df=pd.DataFrame(
                     {
                         "CD19": [8.0, 8.2, 1.0, 1.2],
+                        "MS4A1": [0.5, 0.6, 0.4, 0.5],
                         "CD22": [7.0, 7.1, 7.2, 7.0],
-                        "PAX5": [8.5, 8.6, 1.8, 2.0],
-                        "EBF1": [8.0, 8.1, 1.9, 2.1],
                     },
                     index=["s1", "s2", "s3", "s4"],
                 ),
@@ -329,7 +313,7 @@ class TestIntegratedScientificReporting(unittest.TestCase):
 
             # Phase 7 safety & TME
             safety_res = profile_normal_tissue_safety(
-                targets=["CD19", "ROR1", "CD24"],
+                targets=["CD19", "MS4A1", "CD22"],
                 disease="R/R B-ALL",
                 gtex_df=pd.DataFrame([{"gene_symbol": "CD19", "tissue": "spleen", "tpm": 40.0}]),
                 hpa_df=pd.DataFrame([{"gene_symbol": "CD19", "tissue": "spleen", "protein_level": "High"}]),
@@ -386,6 +370,68 @@ class TestIntegratedScientificReporting(unittest.TestCase):
             prov_loaded = json.loads(rep["provenance_path"].read_text(encoding="utf-8"))
             self.assertIn(EVIDENCE_GAP_DISCLAIMER, prov_loaded["evidence_gap_disclaimers"])
             self.assertIn(CLINICAL_NON_DECISION_DISCLAIMER, prov_loaded["evidence_gap_disclaimers"])
+
+    def test_legacy_eleven_target_outputs_excluded_from_revised_report(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp_path = Path(tmpdir)
+            tables_dir = tmp_path / "tables"
+            tables_dir.mkdir(parents=True, exist_ok=True)
+            figures_dir = tmp_path / "figures"
+            figures_dir.mkdir(parents=True, exist_ok=True)
+            out_md = tmp_path / "reports" / "revised_report.md"
+
+            # Write legacy 11-target outputs that must be preserved on disk but excluded from the new report
+            pd.DataFrame(
+                [
+                    {
+                        "disease": "LBCL",
+                        "disease_category": "B-cell lymphoma",
+                        "dataset_accession": "GSE182434",
+                        "platform_type": "scrna_seq",
+                        "stratum_label": "ABC",
+                        "gene_symbol": "CD79B",
+                        "is_cart_surface_target": True,
+                        "donor_count": 3,
+                        "rna_mean_expression": 2.24,
+                        "rna_pct_expressing": 94.9,
+                    }
+                ]
+            ).to_csv(tables_dir / "disease_expression_summary.csv", index=False)
+            pd.DataFrame(
+                [{"disease": "LBCL", "target_symbol": "CD79B", "dim01_mean_expression": 2.24}]
+            ).to_csv(tables_dir / "target_discovery_evidence_matrix.csv", index=False)
+            pd.DataFrame(
+                [{"sequence_type": "mRNA", "total_sequences": 11}]
+            ).to_csv(tables_dir / "genoqc_all_surface_summary_statistics.csv", index=False)
+
+            # Strict mode refuses to generate a report from legacy 11-target tables
+            with self.assertRaises(FileNotFoundError):
+                generate_integrated_research_report(
+                    output_path=out_md,
+                    tables_dir=tables_dir,
+                    figures_dir=figures_dir,
+                    strict=True,
+                )
+
+            # Non-strict mode isolates legacy files and excludes their rows from the report
+            res = generate_integrated_research_report(
+                output_path=out_md,
+                tables_dir=tables_dir,
+                figures_dir=figures_dir,
+                strict=False,
+            )
+            self.assertIn("disease_expression_summary.csv", res["legacy_excluded_artifacts"])
+            self.assertIn("target_discovery_evidence_matrix.csv", res["legacy_excluded_artifacts"])
+            self.assertIn("genoqc_all_surface_summary_statistics.csv", res["legacy_excluded_artifacts"])
+            self.assertEqual(res["validated_tables"], [])
+
+            text = res["report_content"]
+            self.assertIn(ARTIFACT_NOT_YET_GENERATED, text)
+            self.assertNotIn("2.24", text)
+            self.assertNotIn("CD79B", text)
+            # Legacy files remain preserved on disk (never silently deleted)
+            self.assertTrue((tables_dir / "disease_expression_summary.csv").exists())
+            self.assertTrue((tables_dir / "target_discovery_evidence_matrix.csv").exists())
 
 
 if __name__ == "__main__":

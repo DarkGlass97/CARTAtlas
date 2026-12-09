@@ -1,0 +1,77 @@
+{
+  "atlas_name": "CARTAtlas Normal Human B-Cell Developmental Reference Atlas",
+  "biological_scope": {
+    "approved_adt_targets": [
+      "CD19",
+      "CD20",
+      "CD22"
+    ],
+    "approved_target_genes": [
+      "CD19",
+      "MS4A1",
+      "CD22"
+    ],
+    "batch_correction": false,
+    "concatenate_matrices": false
+  },
+  "datasets": {
+    "Jardine_2021_Fetal_BM": {
+      "active_adt_target_features": [
+        "CD19",
+        "CD20",
+        "CD22"
+      ],
+      "adt_available": true,
+      "adt_contract_uns_key": "adt_contract",
+      "adt_normalized_obsm_key": "adt",
+      "adt_raw_obsm_key": "adt_raw_counts",
+      "age_group_field": "age_group",
+      "age_source_context": "fifth LMP month stage",
+      "biological_source_context": "Fetal bone marrow B-lineage cells (5th LMP month) from Jardine et al. 2021 CITE-seq atlas",
+      "dataset_id": "Jardine_2021_Fetal_BM",
+      "donor_id_field": "donor_id",
+      "donor_is_pooled": true,
+      "expected_obs_count": 3507,
+      "expected_var_count": 35469,
+      "full_reconstructed_h5ad_path": "data/processed/jardine2021_fetal_bm_citeseq_reconstructed.h5ad",
+      "harmonized_stage_field": "bcell_stage",
+      "observation_id_field": "obs_names",
+      "original_stage_field": "cell.labels",
+      "reconstructed_h5ad_path": "data/processed/jardine2021_fetal_bm_blineage_reconstructed.h5ad",
+      "rna_count_layer": "raw_counts",
+      "rna_normalized_field": "X",
+      "rna_normalized_scale": "log1p_normalized",
+      "sorting_fraction_field": null,
+      "source_sorting_label_field": null,
+      "tissue_origin": "bone_marrow",
+      "tissue_origin_field": "tissue_origin"
+    },
+    "King_2021_Tonsil": {
+      "active_adt_target_features": [],
+      "adt_available": false,
+      "adt_contract_uns_key": null,
+      "adt_normalized_obsm_key": null,
+      "adt_raw_obsm_key": null,
+      "age_group_field": "age_group",
+      "age_source_context": "pediatric_3_to_9_years",
+      "biological_source_context": "Pediatric tonsil B cells across 7 donors (BCP2..BCP9; ages 3, 5, 6, 9 years) from King et al. 2021",
+      "dataset_id": "King_2021_Tonsil",
+      "donor_id_field": "donor_id",
+      "donor_is_pooled": false,
+      "expected_obs_count": 25728,
+      "expected_var_count": 19517,
+      "harmonized_stage_field": "bcell_stage",
+      "observation_id_field": "obs_names",
+      "original_stage_field": "author_cell_type",
+      "reconstructed_h5ad_path": "data/processed/king2021_tonsil_bcells_reconstructed.h5ad",
+      "rna_count_layer": "raw_counts",
+      "rna_normalized_field": "X",
+      "rna_normalized_scale": "log1p_normalized",
+      "sorting_fraction_field": "sorting_fraction",
+      "source_sorting_label_field": "source_sorting_label",
+      "tissue_origin": "tonsil",
+      "tissue_origin_field": "tissue_origin"
+    }
+  },
+  "schema_version": "1.0"
+}

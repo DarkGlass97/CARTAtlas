@@ -14,6 +14,17 @@ DEFAULT_CONFIG_DIR = PROJECT_ROOT / "config"
 EXPECTED_ORGANISM = "Homo sapiens"
 EXPECTED_TAX_ID = 9606
 APPROVED_DISEASES = ("LBCL", "MCL", "R/R B-ALL")
+APPROVED_TARGET_GENES = ("CD19", "MS4A1", "CD22")
+FORMER_ALTERNATIVE_TARGETS = (
+    "CD79B",
+    "CD37",
+    "TNFRSF13C",
+    "CD72",
+    "ROR1",
+    "CD40",
+    "CD38",
+    "CD24",
+)
 CANONICAL_BCELL_STAGES = (
     "Pro-B",
     "Pre-BI",
@@ -193,31 +204,36 @@ def _validate_target_entry(
 
 
 def load_target_panels(config_dir: Path | str | None = None) -> dict[str, Any]:
-    """Load and validate config/target_panels.yaml."""
+    """Load and validate config/target_panels.yaml under the strict 3-target scope."""
     cfg_dir = _resolve_config_dir(config_dir)
     data = _load_yaml_mapping(cfg_dir / "target_panels.yaml")
     validate_organism_scope(data.get("scope"), source_name="target_panels.yaml")
 
-    required_sections = (
-        ("primary_reference_targets", True),
-        ("alternative_surface_candidates", True),
-        ("non_target_markers", False),
-    )
-    seen_symbols: set[str] = set()
-
-    for section_name, is_surface_section in required_sections:
-        section = data.get(section_name)
-        if not isinstance(section, dict) or not section:
-            raise ValueError(f"[target_panels.yaml] Missing or empty '{section_name}' section.")
-        for key, entry in section.items():
-            if key in seen_symbols:
-                raise ValueError(
-                    f"[target_panels.yaml] Duplicate marker symbol '{key}' across sections."
-                )
-            seen_symbols.add(key)
-            _validate_target_entry(
-                key, entry, section_name, require_surface_target=is_surface_section
+    for forbidden_section in ("alternative_surface_candidates", "non_target_markers"):
+        if forbidden_section in data and data[forbidden_section]:
+            raise ValueError(
+                f"[target_panels.yaml] '{forbidden_section}' is prohibited under the strict "
+                f"three-target scope {APPROVED_TARGET_GENES}."
             )
+
+    primary = data.get("primary_reference_targets")
+    if not isinstance(primary, dict) or not primary:
+        raise ValueError("[target_panels.yaml] Missing or empty 'primary_reference_targets' section.")
+
+    actual_symbols = set(primary.keys())
+    expected_symbols = set(APPROVED_TARGET_GENES)
+    if actual_symbols != expected_symbols:
+        extra = sorted(actual_symbols - expected_symbols)
+        missing = sorted(expected_symbols - actual_symbols)
+        raise ValueError(
+            f"[target_panels.yaml] primary_reference_targets must be strictly {list(APPROVED_TARGET_GENES)}. "
+            f"Missing={missing}, OutOfScope={extra}."
+        )
+
+    for key, entry in primary.items():
+        _validate_target_entry(
+            key, entry, "primary_reference_targets", require_surface_target=True
+        )
 
     return data
 
@@ -259,27 +275,14 @@ def get_alternative_surface_candidates(
     config_dir: Path | str | None = None,
 ) -> list[dict[str, Any]]:
     """
-    Return verified alternative CAR-T surface candidates (is_cart_surface_target: true),
-    enforcing disease restrictions (e.g., CD24 restricted to R/R B-ALL) when disease is given.
+    Alternative surface candidates are retired under the strict three-target scope
+    (CD19, MS4A1, CD22). Always returns an empty list.
     """
-    data = load_target_panels(config_dir=config_dir)
-    alternatives = data["alternative_surface_candidates"]
-
-    allowed_for_disease: set[str] | None = None
-    if disease is not None:
-        panel = get_disease_panel(disease, config_dir=config_dir)
-        allowed_for_disease = set(panel.get("disease_relevant_candidates", []))
-
-    candidates: list[dict[str, Any]] = []
-    for symbol, entry in alternatives.items():
-        restriction = entry.get("disease_restriction")
-        if disease is not None:
-            if restriction is not None and restriction != disease:
-                continue
-            if allowed_for_disease is not None and symbol not in allowed_for_disease:
-                continue
-        candidates.append(_format_target_record(entry, include_candidate_meta=True))
-    return candidates
+    if disease is not None and disease not in APPROVED_DISEASES:
+        raise ValueError(
+            f"Unsupported disease '{disease}'. Allowed diseases are strictly: {APPROVED_DISEASES}."
+        )
+    return []
 
 
 def validate_cart_target_candidate(
@@ -288,36 +291,34 @@ def validate_cart_target_candidate(
     config_dir: Path | str | None = None,
 ) -> dict[str, Any]:
     """
-    Fail-fast check that a symbol is a verified plasma-membrane CAR-T target candidate.
-    Raises ValueError if the symbol is missing, intracellular, flagged is_cart_surface_target: false,
-    or restricted away from the requested disease.
+    Fail-fast check that a symbol is one of the three permitted analytical target genes
+    (CD19, MS4A1, CD22). Rejects all former alternative targets, intracellular/diagnostic
+    markers, and unknown symbols.
     """
     if not isinstance(symbol, str) or not symbol.strip():
         raise ValueError("Target candidate symbol must be a non-empty string.")
     cleaned_symbol = symbol.strip()
 
+    if cleaned_symbol in FORMER_ALTERNATIVE_TARGETS:
+        raise ValueError(
+            f"'{cleaned_symbol}' is a retired alternative CAR-T target and is excluded under "
+            f"the strict three-target scope {APPROVED_TARGET_GENES}."
+        )
+
+    if cleaned_symbol not in APPROVED_TARGET_GENES:
+        raise ValueError(
+            f"'{cleaned_symbol}' is out of scope; permitted analytical target genes are "
+            f"strictly {APPROVED_TARGET_GENES}."
+        )
+
     data = load_target_panels(config_dir=config_dir)
-    non_targets = data["non_target_markers"]
-    if cleaned_symbol in non_targets:
-        marker = non_targets[cleaned_symbol]
+    primary_entries = data["primary_reference_targets"]
+    if cleaned_symbol not in primary_entries:
         raise ValueError(
-            f"'{cleaned_symbol}' is flagged is_cart_surface_target=false "
-            f"(category='{marker.get('marker_category')}', "
-            f"subcellular_location='{marker.get('subcellular_location')}') "
-            "and cannot be used as a CAR-T surface target."
+            f"'{cleaned_symbol}' is not registered in primary_reference_targets."
         )
 
-    surface_entries = {
-        **data["primary_reference_targets"],
-        **data["alternative_surface_candidates"],
-    }
-    if cleaned_symbol not in surface_entries:
-        raise ValueError(
-            f"'{cleaned_symbol}' is not registered in primary_reference_targets or "
-            "alternative_surface_candidates."
-        )
-
-    entry = surface_entries[cleaned_symbol]
+    entry = primary_entries[cleaned_symbol]
     if entry.get("is_cart_surface_target") is not True:
         raise ValueError(f"'{cleaned_symbol}' is not flagged is_cart_surface_target=true.")
     if entry.get("subcellular_location") != "plasma_membrane":
@@ -330,12 +331,6 @@ def validate_cart_target_candidate(
         if disease not in APPROVED_DISEASES:
             raise ValueError(
                 f"Disease '{disease}' is out of scope; approved diseases: {APPROVED_DISEASES}."
-            )
-        restriction = entry.get("disease_restriction")
-        if restriction is not None and restriction != disease:
-            raise ValueError(
-                f"Target '{cleaned_symbol}' is restricted to '{restriction}' and cannot be "
-                f"selected for '{disease}'."
             )
 
     return _format_target_record(entry, include_candidate_meta=True)
@@ -480,13 +475,22 @@ def load_disease_panels(config_dir: Path | str | None = None) -> dict[str, Any]:
             f"got {sorted(diseases.keys())}."
         )
 
-    # Cross-validate all listed reference and candidate surface targets against target_panels.yaml
+    # Cross-validate all listed reference targets against strict 3-target scope
     for disease_code, panel in diseases.items():
         if not isinstance(panel, dict):
             raise ValueError(f"[disease_panels.yaml] Entry '{disease_code}' must be a mapping.")
-        for symbol in panel.get("primary_reference_targets", []):
-            validate_cart_target_candidate(symbol, disease=disease_code, config_dir=cfg_dir)
-        for symbol in panel.get("disease_relevant_candidates", []):
+        if panel.get("disease_relevant_candidates"):
+            raise ValueError(
+                f"[disease_panels.yaml] '{disease_code}' contains retired 'disease_relevant_candidates'; "
+                f"only {list(APPROVED_TARGET_GENES)} are permitted."
+            )
+        ref_targets = panel.get("primary_reference_targets", [])
+        if set(ref_targets) != set(APPROVED_TARGET_GENES):
+            raise ValueError(
+                f"[disease_panels.yaml] '{disease_code}' primary_reference_targets must match "
+                f"{list(APPROVED_TARGET_GENES)}, got {ref_targets}."
+            )
+        for symbol in ref_targets:
             validate_cart_target_candidate(symbol, disease=disease_code, config_dir=cfg_dir)
 
     return data

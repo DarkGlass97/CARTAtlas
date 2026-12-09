@@ -1,0 +1,18 @@
+dataset_id,original_stage,canonical_stage,stage_order,mapping_status,mapping_confidence,rationale
+Jardine_2021_Fetal_BM,pre pro B progenitor,Pre-Pro-B,1,dataset_specific,high,Earliest fetal BM B-lineage progenitor; retained as dataset-specific Pre-Pro-B rather than dropping.
+Jardine_2021_Fetal_BM,pro B progenitor,Pro-B,2,canonical_mapped,high,Direct 1:1 source label mapping to canonical Pro-B.
+Jardine_2021_Fetal_BM,pre B progenitor,Pre-B (unsplit),3,dataset_specific_unsplit,medium,Source does not split Large vs. Small Pre-B; preserved as unsplit Pre-B.
+Jardine_2021_Fetal_BM,immature B cell,Immature B,4,canonical_mapped,high,Direct 1:1 source label mapping to canonical Immature B.
+Jardine_2021_Fetal_BM,naive B cell,Mature Naive B,5,canonical_mapped_cross_tissue,medium,Maps conceptually to Mature Naive B; fetal BM context must remain separated from pediatric tonsil.
+King_2021_Tonsil,Naive,Mature Naive B,1,canonical_mapped,high,Direct pediatric tonsil naive B-cell label.
+King_2021_Tonsil,Activated,Activated B,2,canonical_mapped,high,Direct tonsil activated B-cell label.
+King_2021_Tonsil,preGC,Pre-GC,3,dataset_specific,high,Distinct tonsillar pre-germinal center transition; preserved rather than dropping.
+King_2021_Tonsil,GC,Germinal Center B,4,canonical_mapped_grouped,high,Tonsil germinal center B cell grouped under Germinal Center B with original label preserved.
+King_2021_Tonsil,DZ GC,Germinal Center B,4,canonical_mapped_grouped,high,Dark-zone germinal center B cell grouped under Germinal Center B with original label preserved.
+King_2021_Tonsil,LZ GC,Germinal Center B,4,canonical_mapped_grouped,high,Light-zone germinal center B cell grouped under Germinal Center B with original label preserved.
+King_2021_Tonsil,Cycling,Germinal Center B,4,canonical_mapped_grouped,high,Cycling germinal center B cell grouped under Germinal Center B with original label preserved.
+King_2021_Tonsil,FCRL2/3high GC,Germinal Center B,4,canonical_mapped_grouped,high,FCRL2/3high germinal center B cell grouped under Germinal Center B with original label preserved.
+King_2021_Tonsil,MBC,Memory B,5,canonical_mapped_grouped,high,Memory B cell grouped under Memory B with original label preserved.
+King_2021_Tonsil,MBC FCRL4+,Memory B,5,canonical_mapped_grouped,high,FCRL4+ memory B cell grouped under Memory B with original label preserved.
+King_2021_Tonsil,prePB,Pre-PB,6,dataset_specific,high,Distinct tonsillar pre-plasmablast transition; preserved rather than dropping.
+King_2021_Tonsil,Plasmablast,Plasmablast,7,canonical_mapped,high,Direct tonsil plasmablast label.

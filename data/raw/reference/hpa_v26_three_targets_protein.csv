@@ -1,0 +1,294 @@
+gene_symbol,ensembl_id,tissue,hpa_tissue_name,organ,cell_type,protein_level,tissue_summary_level,reliability_score,subcellular_location,source_release,missing_data_status
+CD19,ENSG00000177455,adipose_tissue,Adipose tissue,Connective & soft tissue,Adipocytes,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,adrenal_gland,Adrenal gland,Endocrine tissues,Glandular cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,appendix,Appendix,Bone marrow & lymphoid tissues,Endocrine cells,not detected,high,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,appendix,Appendix,Bone marrow & lymphoid tissues,Enterocytes,not detected,high,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,appendix,Appendix,Bone marrow & lymphoid tissues,Enterocytes - Microvilli,low,high,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,appendix,Appendix,Bone marrow & lymphoid tissues,Germinal center cells,medium,high,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,appendix,Appendix,Bone marrow & lymphoid tissues,Goblet cells,not detected,high,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,appendix,Appendix,Bone marrow & lymphoid tissues,Non-germinal center cells,high,high,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,bone_marrow,Bone marrow,Bone marrow & lymphoid tissues,Hematopoietic cells,medium,medium,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,breast,Breast,Female tissues,Adipocytes,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,breast,Breast,Female tissues,Glandular cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,breast,Breast,Female tissues,Myoepithelial cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,bronchus,Bronchus,Respiratory system,Respiratory epithelial cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,caudate,Caudate,Brain,Glial cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,caudate,Caudate,Brain,Neuronal cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,cerebellum,Cerebellum,Brain,Cells in granular layer,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,cerebellum,Cerebellum,Brain,Cells in molecular layer,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,cerebellum,Cerebellum,Brain,Purkinje cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,cerebral_cortex,Cerebral cortex,Brain,Endothelial cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,cerebral_cortex,Cerebral cortex,Brain,Glial cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,cerebral_cortex,Cerebral cortex,Brain,Neuronal cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,cerebral_cortex,Cerebral cortex,Brain,Neuropil,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,cervix,Cervix,Female tissues,Squamous epithelial cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,colon,Colon,Gastrointestinal tract,Endocrine cells,not detected,low,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,colon,Colon,Gastrointestinal tract,Endothelial cells,not detected,low,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,colon,Colon,Gastrointestinal tract,Enterocytes,not detected,low,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,colon,Colon,Gastrointestinal tract,Enterocytes - Microvilli,not detected,low,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,colon,Colon,Gastrointestinal tract,Fibroblasts,not detected,low,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,colon,Colon,Gastrointestinal tract,Goblet cells,not detected,low,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,colon,Colon,Gastrointestinal tract,Mucosal lymphoid cells,medium,low,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,duodenum,Duodenum,Gastrointestinal tract,Endocrine cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,duodenum,Duodenum,Gastrointestinal tract,Enterocytes,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,duodenum,Duodenum,Gastrointestinal tract,Enterocytes - Microvilli,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,duodenum,Duodenum,Gastrointestinal tract,Glands of Brunner,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,duodenum,Duodenum,Gastrointestinal tract,Goblet cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,duodenum,Duodenum,Gastrointestinal tract,Paneth cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,endometrium_1,Endometrium 1,Female tissues,Cells in endometrial stroma,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,endometrium_1,Endometrium 1,Female tissues,Glandular cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,endometrium_2,Endometrium 2,Female tissues,Cells in endometrial stroma,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,endometrium_2,Endometrium 2,Female tissues,Glandular cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,epididymis,Epididymis,Male tissues,Glandular cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,esophagus,Esophagus,Proximal digestive tract,Squamous epithelial cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,fallopian_tube,Fallopian tube,Female tissues,Glandular cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,gallbladder,Gallbladder,Liver & gallbladder,Glandular cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,heart_muscle,Heart muscle,Muscle & vascular tissue,Cardiomyocytes,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,hippocampus,Hippocampus,Brain,Glial cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,hippocampus,Hippocampus,Brain,Neuronal cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,kidney,Kidney,Kidney & urinary bladder,Cells in glomeruli,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,kidney,Kidney,Kidney & urinary bladder,Cells in tubules,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,liver,Liver,Liver & gallbladder,Cholangiocytes,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,liver,Liver,Liver & gallbladder,Hepatocytes,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,lung,Lung,Respiratory system,Alveolar cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,lung,Lung,Respiratory system,Macrophages,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,lymph_node,Lymph node,Bone marrow & lymphoid tissues,Germinal center cells,high,high,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,lymph_node,Lymph node,Bone marrow & lymphoid tissues,Non-germinal center cells,high,high,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,nasopharynx,Nasopharynx,Respiratory system,Respiratory epithelial cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,oral_mucosa,Oral mucosa,Proximal digestive tract,Squamous epithelial cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,ovary,Ovary,Female tissues,Follicle cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,ovary,Ovary,Female tissues,Ovarian stroma cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,pancreas,Pancreas,Pancreas,Exocrine glandular cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,pancreas,Pancreas,Pancreas,Pancreatic endocrine cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,parathyroid_gland,Parathyroid gland,Endocrine tissues,Glandular cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,placenta,Placenta,Female tissues,Decidual cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,placenta,Placenta,Female tissues,Trophoblastic cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,prostate,Prostate,Male tissues,Glandular cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,rectum,Rectum,Gastrointestinal tract,Endocrine cells,not detected,low,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,rectum,Rectum,Gastrointestinal tract,Endothelial cells,not detected,low,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,rectum,Rectum,Gastrointestinal tract,Enterocytes,not detected,low,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,rectum,Rectum,Gastrointestinal tract,Enterocytes - Microvilli,not detected,low,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,rectum,Rectum,Gastrointestinal tract,Fibroblasts,not detected,low,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,rectum,Rectum,Gastrointestinal tract,Goblet cells,not detected,low,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,rectum,Rectum,Gastrointestinal tract,Mucosal lymphoid cells,medium,low,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,rectum,Rectum,Gastrointestinal tract,Peripheral nerve/ganglion,not detected,low,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,salivary_gland,Salivary gland,Proximal digestive tract,Glandular cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,seminal_vesicle,Seminal vesicle,Male tissues,Glandular cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,skeletal_muscle,Skeletal muscle,Muscle & vascular tissue,Myocytes,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,skin_1,Skin 1,Skin,Fibroblasts,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,skin_1,Skin 1,Skin,Keratinocytes,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,skin_1,Skin 1,Skin,Langerhans,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,skin_1,Skin 1,Skin,Melanocytes,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,skin_2,Skin 2,Skin,Epidermal cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,small_intestine,Small intestine,Gastrointestinal tract,Endocrine cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,small_intestine,Small intestine,Gastrointestinal tract,Enterocytes,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,small_intestine,Small intestine,Gastrointestinal tract,Enterocytes - Microvilli,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,small_intestine,Small intestine,Gastrointestinal tract,Goblet cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,small_intestine,Small intestine,Gastrointestinal tract,Paneth cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,smooth_muscle,Smooth muscle,Muscle & vascular tissue,Smooth muscle cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,soft_tissue_1,Soft tissue 1,Connective & soft tissue,Chondrocytes,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,soft_tissue_1,Soft tissue 1,Connective & soft tissue,Fibroblasts,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,soft_tissue_1,Soft tissue 1,Connective & soft tissue,Peripheral nerve,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,soft_tissue_2,Soft tissue 2,Connective & soft tissue,Chondrocytes,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,soft_tissue_2,Soft tissue 2,Connective & soft tissue,Fibroblasts,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,soft_tissue_2,Soft tissue 2,Connective & soft tissue,Peripheral nerve,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,spleen,Spleen,Bone marrow & lymphoid tissues,Cells in red pulp,high,high,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,spleen,Spleen,Bone marrow & lymphoid tissues,Cells in white pulp,high,high,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,stomach_1,Stomach 1,Gastrointestinal tract,Glandular cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,stomach_2,Stomach 2,Gastrointestinal tract,Glandular cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,testis,Testis,Male tissues,Cells in seminiferous ducts,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,testis,Testis,Male tissues,Leydig cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,thyroid_gland,Thyroid gland,Endocrine tissues,Glandular cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,tonsil,Tonsil,Bone marrow & lymphoid tissues,Germinal center cells,high,high,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,tonsil,Tonsil,Bone marrow & lymphoid tissues,Non-germinal center cells,high,high,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,tonsil,Tonsil,Bone marrow & lymphoid tissues,Squamous epithelial cells,not detected,high,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,urinary_bladder,Urinary bladder,Kidney & urinary bladder,Urothelial cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD19,ENSG00000177455,vagina,Vagina,Female tissues,Squamous epithelial cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,adipose_tissue,Adipose tissue,Connective & soft tissue,Adipocytes,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,adrenal_gland,Adrenal gland,Endocrine tissues,Glandular cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,appendix,Appendix,Bone marrow & lymphoid tissues,Endocrine cells,not detected,high,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,appendix,Appendix,Bone marrow & lymphoid tissues,Enterocytes,not detected,high,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,appendix,Appendix,Bone marrow & lymphoid tissues,Enterocytes - Microvilli,not detected,high,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,appendix,Appendix,Bone marrow & lymphoid tissues,Germinal center cells,high,high,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,appendix,Appendix,Bone marrow & lymphoid tissues,Goblet cells,not detected,high,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,appendix,Appendix,Bone marrow & lymphoid tissues,Non-germinal center cells,high,high,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,bone_marrow,Bone marrow,Bone marrow & lymphoid tissues,Hematopoietic cells,medium,medium,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,breast,Breast,Female tissues,Adipocytes,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,breast,Breast,Female tissues,Glandular cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,breast,Breast,Female tissues,Myoepithelial cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,bronchus,Bronchus,Respiratory system,Respiratory epithelial cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,caudate,Caudate,Brain,Glial cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,caudate,Caudate,Brain,Neuronal cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,cerebellum,Cerebellum,Brain,Cells in granular layer,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,cerebellum,Cerebellum,Brain,Cells in molecular layer,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,cerebellum,Cerebellum,Brain,Purkinje cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,cerebral_cortex,Cerebral cortex,Brain,Endothelial cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,cerebral_cortex,Cerebral cortex,Brain,Glial cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,cerebral_cortex,Cerebral cortex,Brain,Neuronal cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,cerebral_cortex,Cerebral cortex,Brain,Neuropil,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,cervix,Cervix,Female tissues,Squamous epithelial cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,colon,Colon,Gastrointestinal tract,Endocrine cells,not detected,low,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,colon,Colon,Gastrointestinal tract,Endothelial cells,not detected,low,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,colon,Colon,Gastrointestinal tract,Enterocytes,not detected,low,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,colon,Colon,Gastrointestinal tract,Enterocytes - Microvilli,not detected,low,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,colon,Colon,Gastrointestinal tract,Fibroblasts,not detected,low,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,colon,Colon,Gastrointestinal tract,Goblet cells,not detected,low,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,colon,Colon,Gastrointestinal tract,Mucosal lymphoid cells,medium,low,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,duodenum,Duodenum,Gastrointestinal tract,Endocrine cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,duodenum,Duodenum,Gastrointestinal tract,Enterocytes,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,duodenum,Duodenum,Gastrointestinal tract,Enterocytes - Microvilli,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,duodenum,Duodenum,Gastrointestinal tract,Goblet cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,duodenum,Duodenum,Gastrointestinal tract,Paneth cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,endometrium_1,Endometrium 1,Female tissues,Cells in endometrial stroma,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,endometrium_1,Endometrium 1,Female tissues,Glandular cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,endometrium_2,Endometrium 2,Female tissues,Cells in endometrial stroma,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,endometrium_2,Endometrium 2,Female tissues,Glandular cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,epididymis,Epididymis,Male tissues,Glandular cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,esophagus,Esophagus,Proximal digestive tract,Squamous epithelial cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,fallopian_tube,Fallopian tube,Female tissues,Glandular cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,gallbladder,Gallbladder,Liver & gallbladder,Glandular cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,heart_muscle,Heart muscle,Muscle & vascular tissue,Cardiomyocytes,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,hippocampus,Hippocampus,Brain,Glial cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,hippocampus,Hippocampus,Brain,Neuronal cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,kidney,Kidney,Kidney & urinary bladder,Cells in glomeruli,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,kidney,Kidney,Kidney & urinary bladder,Cells in tubules,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,liver,Liver,Liver & gallbladder,Cholangiocytes,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,liver,Liver,Liver & gallbladder,Hepatocytes,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,lung,Lung,Respiratory system,Alveolar cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,lung,Lung,Respiratory system,Macrophages,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,lymph_node,Lymph node,Bone marrow & lymphoid tissues,Germinal center cells,high,high,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,lymph_node,Lymph node,Bone marrow & lymphoid tissues,Non-germinal center cells,medium,high,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,nasopharynx,Nasopharynx,Respiratory system,Respiratory epithelial cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,oral_mucosa,Oral mucosa,Proximal digestive tract,Squamous epithelial cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,ovary,Ovary,Female tissues,Follicle cells,low,low,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,ovary,Ovary,Female tissues,Ovarian stroma cells,not detected,low,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,pancreas,Pancreas,Pancreas,Exocrine glandular cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,pancreas,Pancreas,Pancreas,Pancreatic endocrine cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,parathyroid_gland,Parathyroid gland,Endocrine tissues,Glandular cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,placenta,Placenta,Female tissues,Decidual cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,placenta,Placenta,Female tissues,Trophoblastic cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,prostate,Prostate,Male tissues,Glandular cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,rectum,Rectum,Gastrointestinal tract,Endocrine cells,not detected,low,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,rectum,Rectum,Gastrointestinal tract,Endothelial cells,not detected,low,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,rectum,Rectum,Gastrointestinal tract,Enterocytes,not detected,low,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,rectum,Rectum,Gastrointestinal tract,Enterocytes - Microvilli,not detected,low,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,rectum,Rectum,Gastrointestinal tract,Fibroblasts,not detected,low,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,rectum,Rectum,Gastrointestinal tract,Goblet cells,not detected,low,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,rectum,Rectum,Gastrointestinal tract,Mucosal lymphoid cells,medium,low,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,rectum,Rectum,Gastrointestinal tract,Peripheral nerve/ganglion,not detected,low,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,salivary_gland,Salivary gland,Proximal digestive tract,Glandular cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,seminal_vesicle,Seminal vesicle,Male tissues,Glandular cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,skeletal_muscle,Skeletal muscle,Muscle & vascular tissue,Myocytes,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,skin_1,Skin 1,Skin,Fibroblasts,not detected,medium,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,skin_1,Skin 1,Skin,Keratinocytes,low,medium,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,skin_1,Skin 1,Skin,Langerhans,not detected,medium,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,skin_1,Skin 1,Skin,Melanocytes,medium,medium,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,skin_2,Skin 2,Skin,Epidermal cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,small_intestine,Small intestine,Gastrointestinal tract,Endocrine cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,small_intestine,Small intestine,Gastrointestinal tract,Enterocytes,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,small_intestine,Small intestine,Gastrointestinal tract,Enterocytes - Microvilli,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,small_intestine,Small intestine,Gastrointestinal tract,Goblet cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,small_intestine,Small intestine,Gastrointestinal tract,Paneth cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,smooth_muscle,Smooth muscle,Muscle & vascular tissue,Smooth muscle cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,soft_tissue_1,Soft tissue 1,Connective & soft tissue,Fibroblasts,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,soft_tissue_1,Soft tissue 1,Connective & soft tissue,Peripheral nerve,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,soft_tissue_2,Soft tissue 2,Connective & soft tissue,Fibroblasts,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,soft_tissue_2,Soft tissue 2,Connective & soft tissue,Peripheral nerve,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,spleen,Spleen,Bone marrow & lymphoid tissues,Cells in red pulp,medium,high,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,spleen,Spleen,Bone marrow & lymphoid tissues,Cells in white pulp,high,high,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,stomach_1,Stomach 1,Gastrointestinal tract,Glandular cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,stomach_2,Stomach 2,Gastrointestinal tract,Glandular cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,testis,Testis,Male tissues,Cells in seminiferous ducts,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,testis,Testis,Male tissues,Leydig cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,thyroid_gland,Thyroid gland,Endocrine tissues,Glandular cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,tonsil,Tonsil,Bone marrow & lymphoid tissues,Germinal center cells,high,high,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,tonsil,Tonsil,Bone marrow & lymphoid tissues,Non-germinal center cells,high,high,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,tonsil,Tonsil,Bone marrow & lymphoid tissues,Squamous epithelial cells,not detected,high,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,urinary_bladder,Urinary bladder,Kidney & urinary bladder,Urothelial cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+MS4A1,ENSG00000156738,vagina,Vagina,Female tissues,Squamous epithelial cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,adipose_tissue,Adipose tissue,Connective & soft tissue,Adipocytes,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,adrenal_gland,Adrenal gland,Endocrine tissues,Glandular cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,appendix,Appendix,Bone marrow & lymphoid tissues,Glandular cells,not detected,medium,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,appendix,Appendix,Bone marrow & lymphoid tissues,Lymphoid tissue,medium,medium,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,bone_marrow,Bone marrow,Bone marrow & lymphoid tissues,Hematopoietic cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,breast,Breast,Female tissues,Adipocytes,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,breast,Breast,Female tissues,Glandular cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,breast,Breast,Female tissues,Myoepithelial cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,bronchus,Bronchus,Respiratory system,Respiratory epithelial cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,caudate,Caudate,Brain,Glial cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,caudate,Caudate,Brain,Neuronal cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,cerebellum,Cerebellum,Brain,Cells in granular layer,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,cerebellum,Cerebellum,Brain,Cells in molecular layer,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,cerebellum,Cerebellum,Brain,Purkinje cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,cerebral_cortex,Cerebral cortex,Brain,Endothelial cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,cerebral_cortex,Cerebral cortex,Brain,Glial cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,cerebral_cortex,Cerebral cortex,Brain,Neuronal cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,cerebral_cortex,Cerebral cortex,Brain,Neuropil,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,cervix,Cervix,Female tissues,Glandular cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,cervix,Cervix,Female tissues,Squamous epithelial cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,colon,Colon,Gastrointestinal tract,Endothelial cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,colon,Colon,Gastrointestinal tract,Glandular cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,colon,Colon,Gastrointestinal tract,Peripheral nerve/ganglion,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,duodenum,Duodenum,Gastrointestinal tract,Glandular cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,endometrium_1,Endometrium 1,Female tissues,Cells in endometrial stroma,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,endometrium_1,Endometrium 1,Female tissues,Glandular cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,endometrium_2,Endometrium 2,Female tissues,Cells in endometrial stroma,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,endometrium_2,Endometrium 2,Female tissues,Glandular cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,epididymis,Epididymis,Male tissues,Glandular cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,esophagus,Esophagus,Proximal digestive tract,Squamous epithelial cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,fallopian_tube,Fallopian tube,Female tissues,Glandular cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,gallbladder,Gallbladder,Liver & gallbladder,Glandular cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,heart_muscle,Heart muscle,Muscle & vascular tissue,Cardiomyocytes,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,hippocampus,Hippocampus,Brain,Glial cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,hippocampus,Hippocampus,Brain,Neuronal cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,kidney,Kidney,Kidney & urinary bladder,Cells in glomeruli,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,kidney,Kidney,Kidney & urinary bladder,Cells in tubules,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,liver,Liver,Liver & gallbladder,Cholangiocytes,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,liver,Liver,Liver & gallbladder,Hepatocytes,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,lung,Lung,Respiratory system,Alveolar cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,lung,Lung,Respiratory system,Macrophages,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,lymph_node,Lymph node,Bone marrow & lymphoid tissues,Germinal center cells,medium,medium,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,lymph_node,Lymph node,Bone marrow & lymphoid tissues,Non-germinal center cells,low,medium,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,nasopharynx,Nasopharynx,Respiratory system,Respiratory epithelial cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,oral_mucosa,Oral mucosa,Proximal digestive tract,Squamous epithelial cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,ovary,Ovary,Female tissues,Follicle cells,medium,medium,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,ovary,Ovary,Female tissues,Ovarian stroma cells,not detected,medium,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,pancreas,Pancreas,Pancreas,Exocrine glandular cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,pancreas,Pancreas,Pancreas,Pancreatic endocrine cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,parathyroid_gland,Parathyroid gland,Endocrine tissues,Glandular cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,placenta,Placenta,Female tissues,Decidual cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,placenta,Placenta,Female tissues,Trophoblastic cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,prostate,Prostate,Male tissues,Glandular cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,rectum,Rectum,Gastrointestinal tract,Glandular cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,salivary_gland,Salivary gland,Proximal digestive tract,Glandular cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,seminal_vesicle,Seminal vesicle,Male tissues,Glandular cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,skeletal_muscle,Skeletal muscle,Muscle & vascular tissue,Myocytes,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,skin_1,Skin 1,Skin,Fibroblasts,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,skin_1,Skin 1,Skin,Keratinocytes,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,skin_1,Skin 1,Skin,Langerhans,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,skin_1,Skin 1,Skin,Melanocytes,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,skin_2,Skin 2,Skin,Epidermal cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,small_intestine,Small intestine,Gastrointestinal tract,Glandular cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,smooth_muscle,Smooth muscle,Muscle & vascular tissue,Smooth muscle cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,soft_tissue_1,Soft tissue 1,Connective & soft tissue,Peripheral nerve,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,soft_tissue_2,Soft tissue 2,Connective & soft tissue,Chondrocytes,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,soft_tissue_2,Soft tissue 2,Connective & soft tissue,Fibroblasts,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,soft_tissue_2,Soft tissue 2,Connective & soft tissue,Peripheral nerve,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,spleen,Spleen,Bone marrow & lymphoid tissues,Cells in red pulp,medium,high,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,spleen,Spleen,Bone marrow & lymphoid tissues,Cells in white pulp,high,high,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,stomach_1,Stomach 1,Gastrointestinal tract,Glandular cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,stomach_2,Stomach 2,Gastrointestinal tract,Glandular cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,testis,Testis,Male tissues,Elongated or late spermatids,not detected,medium,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,testis,Testis,Male tissues,Leydig cells,not detected,medium,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,testis,Testis,Male tissues,Pachytene spermatocytes,not detected,medium,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,testis,Testis,Male tissues,Peritubular cells,not detected,medium,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,testis,Testis,Male tissues,Preleptotene spermatocytes,not detected,medium,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,testis,Testis,Male tissues,Round or early spermatids,not detected,medium,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,testis,Testis,Male tissues,Sertoli cells,medium,medium,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,testis,Testis,Male tissues,Spermatogonia cells,not detected,medium,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,thyroid_gland,Thyroid gland,Endocrine tissues,Glandular cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,tonsil,Tonsil,Bone marrow & lymphoid tissues,Germinal center cells,high,high,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,tonsil,Tonsil,Bone marrow & lymphoid tissues,Non-germinal center cells,medium,high,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,tonsil,Tonsil,Bone marrow & lymphoid tissues,Squamous epithelial cells,not detected,high,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,urinary_bladder,Urinary bladder,Kidney & urinary bladder,Urothelial cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured
+CD22,ENSG00000012124,vagina,Vagina,Female tissues,Squamous epithelial cells,not detected,not detected,enhanced,not_annotated,HPA_v26,measured

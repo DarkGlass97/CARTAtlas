@@ -32,11 +32,12 @@ class TestTargetDiscoveryFramework(unittest.TestCase):
     def test_all_10_dimensions_present_and_no_composite_score(self):
         res = evaluate_all_diseases()
         self.assertEqual(res["diseases"], ["LBCL", "MCL", "R/R B-ALL"])
-        # 10 targets in LBCL + 10 in MCL + 11 in R/R B-ALL = 31 records
-        self.assertEqual(len(res["records"]), 31)
+        # 3 approved targets in LBCL + 3 in MCL + 3 in R/R B-ALL = 9 records
+        self.assertEqual(len(res["records"]), 9)
 
         matrix_df = res["matrix_df"]
-        self.assertEqual(len(matrix_df), 31)
+        self.assertEqual(len(matrix_df), 9)
+        self.assertEqual(set(matrix_df["target_symbol"]), {"CD19", "MS4A1", "CD22"})
 
         for dim_key in EVIDENCE_DIMENSION_KEYS:
             self.assertIn(dim_key, matrix_df.columns)
@@ -57,29 +58,21 @@ class TestTargetDiscoveryFramework(unittest.TestCase):
             with self.assertRaises(ValueError):
                 plot_target_evidence_matrix(bad_df, output_path=Path(tmpdir) / "bad.png")
 
-    def test_rejects_intracellular_and_diagnostic_markers(self):
-        for non_target in ("CCND1", "SOX11", "PAX5", "CD5", "BCL6", "UNKNOWN_SYMBOL"):
+    def test_rejects_intracellular_diagnostic_and_retired_alternative_markers(self):
+        for non_target in ("CCND1", "SOX11", "PAX5", "CD5", "BCL6", "CD24", "CD79B", "ROR1", "UNKNOWN_SYMBOL"):
             with self.subTest(symbol=non_target):
                 with self.assertRaises(ValueError):
                     evaluate_single_target(non_target, "MCL")
-
-    def test_cd24_evaluated_for_rr_ball_and_excluded_for_lbcl_mcl(self):
-        cd24_ball = evaluate_single_target("CD24", "R/R B-ALL")
-        self.assertEqual(cd24_ball["disease"], "R/R B-ALL")
-        self.assertIn("granulocyte", cd24_ball["dim10_safety_limitations"]["safety_flag"])
-
-        for bad_disease in ("LBCL", "MCL"):
-            with self.subTest(disease=bad_disease):
                 with self.assertRaises(ValueError):
-                    evaluate_single_target("CD24", bad_disease)
+                    evaluate_single_target(non_target, "R/R B-ALL")
 
         lbcl_eval = evaluate_disease_targets("LBCL")
-        self.assertNotIn("CD24", set(lbcl_eval["matrix_df"]["target_symbol"]))
-        self.assertEqual([x["gene_symbol"] for x in lbcl_eval["excluded_targets"]], ["CD24"])
+        self.assertEqual(set(lbcl_eval["matrix_df"]["target_symbol"]), {"CD19", "MS4A1", "CD22"})
+        self.assertEqual(lbcl_eval["excluded_targets"], [])
 
         mcl_eval = evaluate_disease_targets("MCL")
-        self.assertNotIn("CD24", set(mcl_eval["matrix_df"]["target_symbol"]))
-        self.assertEqual([x["gene_symbol"] for x in mcl_eval["excluded_targets"]], ["CD24"])
+        self.assertEqual(set(mcl_eval["matrix_df"]["target_symbol"]), {"CD19", "MS4A1", "CD22"})
+        self.assertEqual(mcl_eval["excluded_targets"], [])
 
     def test_missing_protein_evidence_never_inferred_from_high_rna(self):
         # Supply very high RNA expression for CD19 & CD22 without any protein evidence
@@ -127,11 +120,11 @@ class TestTargetDiscoveryFramework(unittest.TestCase):
         self.assertEqual(cd22_without_prot["dim05_protein_level_evidence"]["status"], MISSING_PROTEIN_EVIDENCE)
 
     def test_integrates_phase2_atlas_and_phase3_disease_metrics(self):
-        # Synthetic LBCL data across GCB and ABC subtypes
+        # Synthetic LBCL data across GCB and ABC subtypes (strict 3-target scope)
         expr = pd.DataFrame(
             {
                 "CD19": [8.0, 10.0, 4.0, 6.0],
-                "CD79B": [5.0, 5.5, 9.0, 9.5],
+                "MS4A1": [5.0, 5.5, 9.0, 9.5],
             },
             index=["c1", "c2", "c3", "c4"],
         )
@@ -143,14 +136,14 @@ class TestTargetDiscoveryFramework(unittest.TestCase):
             },
             index=["c1", "c2", "c3", "c4"],
         )
-        lbcl = analyze_lbcl(expression_df=expr, metadata_df=meta, genes=["CD19", "CD79B"])
+        lbcl = analyze_lbcl(expression_df=expr, metadata_df=meta, genes=["CD19", "MS4A1"])
 
         atlas_summary = pd.DataFrame(
             [
                 {
                     "stage": "Pro-B",
                     "sampling_status": "sampled",
-                    "gene_symbol": "CD79B",
+                    "gene_symbol": "MS4A1",
                     "gene_presence_status": "measured",
                     "rna_mean_expression": 2.0,
                     "surface_protein_source": "unavailable_in_dataset",
@@ -159,7 +152,7 @@ class TestTargetDiscoveryFramework(unittest.TestCase):
                 {
                     "stage": "Mature Naive B",
                     "sampling_status": "sampled",
-                    "gene_symbol": "CD79B",
+                    "gene_symbol": "MS4A1",
                     "gene_presence_status": "measured",
                     "rna_mean_expression": 7.5,
                     "surface_protein_source": "unavailable_in_dataset",
@@ -168,7 +161,7 @@ class TestTargetDiscoveryFramework(unittest.TestCase):
                 {
                     "stage": "Germinal Center B",
                     "sampling_status": "not_sampled_in_dataset",
-                    "gene_symbol": "CD79B",
+                    "gene_symbol": "MS4A1",
                     "gene_presence_status": "not_evaluated_unsampled_stage",
                     "rna_mean_expression": float("nan"),
                     "surface_protein_source": "unavailable_in_dataset",
@@ -178,7 +171,7 @@ class TestTargetDiscoveryFramework(unittest.TestCase):
         )
 
         rec = evaluate_single_target(
-            "CD79B",
+            "MS4A1",
             "LBCL",
             disease_summary_df=lbcl["summary_df"],
             disease_donor_metrics_df=lbcl["donor_metrics_df"],
@@ -195,19 +188,19 @@ class TestTargetDiscoveryFramework(unittest.TestCase):
 
     def test_end_to_end_csv_json_provenance_and_figure_in_tempdir(self):
         lbcl = analyze_lbcl(
-            expression_df=pd.DataFrame({"CD19": [8.0, 7.0], "CD79B": [6.0, 8.5]}, index=["l1", "l2"]),
+            expression_df=pd.DataFrame({"CD19": [8.0, 7.0], "MS4A1": [6.0, 8.5]}, index=["l1", "l2"]),
             metadata_df=pd.DataFrame({"donor_id": ["L1", "L2"], "subtype": ["GCB", "ABC"]}, index=["l1", "l2"]),
-            genes=["CD19", "CD79B"],
+            genes=["CD19", "MS4A1"],
         )
         mcl = analyze_mcl(
-            expression_df=pd.DataFrame({"CD19": [8.5, 8.0], "ROR1": [9.0, 8.5]}, index=["m1", "m2"]),
+            expression_df=pd.DataFrame({"CD19": [8.5, 8.0], "MS4A1": [9.0, 8.5]}, index=["m1", "m2"]),
             metadata_df=pd.DataFrame({"donor_id": ["M1", "M2"], "condition": ["malignant", "malignant"]}, index=["m1", "m2"]),
-            genes=["CD19", "ROR1"],
+            genes=["CD19", "MS4A1"],
         )
         ball = analyze_rr_ball(
-            expression_df=pd.DataFrame({"CD19": [9.0, 2.0], "CD24": [8.0, 7.5]}, index=["b1", "b2"]),
+            expression_df=pd.DataFrame({"CD19": [9.0, 2.0], "CD22": [8.0, 7.5]}, index=["b1", "b2"]),
             metadata_df=pd.DataFrame({"donor_id": ["B1", "B2"], "treatment_status": ["pre_treatment", "relapse"]}, index=["b1", "b2"]),
-            genes=["CD19", "CD24"],
+            genes=["CD19", "CD22"],
         )
 
         combined_summary = pd.concat([lbcl["summary_df"], mcl["summary_df"], ball["summary_df"]], ignore_index=True)
@@ -239,7 +232,7 @@ class TestTargetDiscoveryFramework(unittest.TestCase):
             self.assertEqual(fig_path.read_bytes()[:8], b"\x89PNG\r\n\x1a\n")
 
             csv_loaded = pd.read_csv(exported["csv_path"])
-            self.assertEqual(len(csv_loaded), 31)
+            self.assertEqual(len(csv_loaded), 9)
             self.assertEqual(FORBIDDEN_COMPOSITE_KEYS.intersection(set(csv_loaded.columns)), set())
 
             json_loaded = json.loads(exported["json_path"].read_text(encoding="utf-8"))

@@ -61,7 +61,7 @@ class TestDiseaseBiologyModules(unittest.TestCase):
         self.assertNotIn("lymphoma", ball_res["disease_category"].lower())
 
     def test_blocks_gse184031_for_malignant_mcl_and_allows_tme_only(self):
-        expr = pd.DataFrame({"CD19": [1.0, 2.0], "ROR1": [4.0, 5.0]}, index=["c1", "c2"])
+        expr = pd.DataFrame({"CD19": [1.0, 2.0], "MS4A1": [4.0, 5.0]}, index=["c1", "c2"])
         meta = pd.DataFrame(
             {"donor_id": ["D1", "D2"], "condition": ["malignant", "malignant"]},
             index=["c1", "c2"],
@@ -73,7 +73,7 @@ class TestDiseaseBiologyModules(unittest.TestCase):
                 expression_df=expr,
                 metadata_df=meta,
                 dataset_accession="GSE184031",
-                genes=["CD19", "ROR1"],
+                genes=["CD19", "MS4A1"],
                 require_manifest=True,
             )
         self.assertIn("GSE184031", str(ctx.exception))
@@ -85,7 +85,7 @@ class TestDiseaseBiologyModules(unittest.TestCase):
             metadata_df=meta,
             dataset_accession="GSE184031",
             tme_only=True,
-            genes=["CD19", "ROR1"],
+            genes=["CD19", "MS4A1"],
             require_manifest=True,
         )
         self.assertEqual(tme_res["analytical_role"], "microenvironment_only")
@@ -101,18 +101,18 @@ class TestDiseaseBiologyModules(unittest.TestCase):
             )
 
     def test_lbcl_preserves_subtypes_and_treatment_strata(self):
-        genes = ["CD19", "MS4A1", "CD22", "CD79B", "BCL6", "IRF4", "CD24"]
+        genes = ["CD19", "MS4A1", "CD22"]
         cell_ids = [f"lbcl_{i}" for i in range(8)]
         expr = pd.DataFrame(
             [
-                [8.0, 7.0, 6.0, 7.0, 9.0, 1.0, 5.0],
-                [8.5, 7.5, 6.5, 7.5, 8.5, 1.5, 5.0],
-                [7.0, 6.0, 5.5, 6.5, 8.0, 2.0, 5.0],
-                [7.5, 6.5, 6.0, 7.0, 8.2, 1.8, 5.0],
-                [6.0, 5.0, 4.5, 8.0, 1.0, 9.0, 5.0],
-                [6.5, 5.5, 5.0, 8.5, 1.5, 8.5, 5.0],
-                [3.0, 2.0, 4.0, 7.5, 1.2, 8.2, 5.0],
-                [3.5, 2.5, 4.2, 7.8, 1.4, 8.4, 5.0],
+                [8.0, 7.0, 6.0],
+                [8.5, 7.5, 6.5],
+                [7.0, 6.0, 5.5],
+                [7.5, 6.5, 6.0],
+                [3.0, 5.0, 4.5],
+                [3.5, 5.5, 5.0],
+                [2.0, 2.0, 4.0],
+                [2.5, 2.5, 4.2],
             ],
             index=cell_ids,
             columns=genes,
@@ -149,31 +149,45 @@ class TestDiseaseBiologyModules(unittest.TestCase):
                 "ABC | post_treatment | malignant",
             },
         )
-        # CD24 is excluded from LBCL CAR-T surface candidates; BCL6/IRF4 are intracellular
-        cd24_row = summary[summary["gene_symbol"] == "CD24"].iloc[0]
-        self.assertFalse(cd24_row["is_cart_surface_target"])
-        bcl6_row = summary[summary["gene_symbol"] == "BCL6"].iloc[0]
-        self.assertFalse(bcl6_row["is_cart_surface_target"])
+        self.assertEqual(set(summary["gene_symbol"]), {"CD19", "MS4A1", "CD22"})
+        self.assertTrue(summary["is_cart_surface_target"].all())
 
-        # Donor-level GCB vs ABC BH-FDR table generated
-        diff = res["differential_df"]
+        # Intracellular and former alternative markers cannot enter target-expression analysis
+        for bad_gene in ("CD24", "CD79B", "BCL6", "IRF4"):
+            with self.assertRaises(ValueError):
+                analyze_lbcl(expression_df=expr, metadata_df=meta, genes=[bad_gene])
+
+        # Default Phase 4 min_donors_per_group=3 withholds underpowered GCB vs ABC inferential tests
+        self.assertEqual(res["inferential_status"], "descriptive_only_insufficient_sample_size")
+        self.assertTrue(res["differential_df"].empty)
+
+        # When min_donors_per_group=2 is explicitly requested for a synthetic 2v2 fixture, BH-FDR runs
+        res_powered = analyze_lbcl(
+            expression_df=expr,
+            metadata_df=meta,
+            dataset_accession="GSE182434",
+            genes=genes,
+            min_donors_per_group=2,
+            require_manifest=True,
+        )
+        diff = res_powered["differential_df"]
         self.assertFalse(diff.empty)
         self.assertIn("fdr_bh", diff.columns)
-        bcl6_diff = diff[diff["gene_symbol"] == "BCL6"].iloc[0]
-        self.assertGreater(bcl6_diff["diff_mean"], 5.0)
+        cd19_diff = diff[diff["gene_symbol"] == "CD19"].iloc[0]
+        self.assertGreater(cd19_diff["diff_mean"], 4.0)
 
-    def test_mcl_separates_intracellular_markers_and_computes_bh_fdr(self):
+    def test_mcl_rejects_intracellular_markers_and_computes_bh_fdr(self):
         # Simulate bulk cohort (e.g., GSE32018) comparing malignant MCL vs normal B-cell controls
-        genes = ["CD19", "ROR1", "CD79B", "CCND1", "SOX11", "CD5"]
+        genes = ["CD19", "MS4A1", "CD22"]
         samples = ["MCL1", "MCL2", "MCL3", "CTRL1", "CTRL2", "CTRL3"]
         expr = pd.DataFrame(
             [
-                [8.0, 9.0, 7.5, 11.0, 8.5, 7.0],
-                [8.4, 8.7, 7.8, 10.6, 8.2, 6.8],
-                [8.2, 9.2, 7.6, 11.2, 8.9, 7.2],
-                [7.8, 0.4, 7.0, 1.2, 0.2, 0.3],
-                [7.9, 0.6, 7.1, 1.0, 0.3, 0.4],
-                [8.1, 0.5, 6.9, 1.1, 0.2, 0.2],
+                [8.0, 9.0, 7.5],
+                [8.4, 8.7, 7.8],
+                [8.2, 9.2, 7.6],
+                [7.8, 0.4, 7.0],
+                [7.9, 0.6, 7.1],
+                [8.1, 0.5, 6.9],
             ],
             index=samples,
             columns=genes,
@@ -188,6 +202,17 @@ class TestDiseaseBiologyModules(unittest.TestCase):
             index=samples,
         )
 
+        for non_target in ("CCND1", "SOX11", "CD5", "ROR1", "CD79B"):
+            with self.assertRaises(ValueError):
+                analyze_mcl(
+                    expression_df=expr,
+                    metadata_df=meta,
+                    dataset_accession="GSE32018",
+                    platform_type="bulk",
+                    genes=[non_target],
+                    require_manifest=True,
+                )
+
         res = analyze_mcl(
             expression_df=expr,
             metadata_df=meta,
@@ -197,35 +222,27 @@ class TestDiseaseBiologyModules(unittest.TestCase):
             require_manifest=True,
         )
         summary = res["summary_df"]
-        for non_target in ("CCND1", "SOX11", "CD5"):
-            rows = summary[summary["gene_symbol"] == non_target]
-            self.assertTrue((~rows["is_cart_surface_target"]).all())
-            self.assertTrue((rows["target_tier"] == "intracellular_or_diagnostic").all())
-
-        for surf_target in ("CD19", "ROR1", "CD79B"):
-            rows = summary[summary["gene_symbol"] == surf_target]
-            self.assertTrue(rows["is_cart_surface_target"].all())
+        self.assertTrue(summary["is_cart_surface_target"].all())
+        self.assertEqual(set(summary["gene_symbol"]), {"CD19", "MS4A1", "CD22"})
 
         diff = res["differential_df"]
         self.assertEqual(len(diff), len(genes))
-        ror1_diff = diff[diff["gene_symbol"] == "ROR1"].iloc[0]
-        ccnd1_diff = diff[diff["gene_symbol"] == "CCND1"].iloc[0]
-        self.assertLess(ror1_diff["fdr_bh"], 0.01)
-        self.assertLess(ccnd1_diff["fdr_bh"], 0.01)
+        ms4a1_diff = diff[diff["gene_symbol"] == "MS4A1"].iloc[0]
+        self.assertLess(ms4a1_diff["fdr_bh"], 0.01)
 
-    def test_rr_ball_stratifies_treatment_and_tracks_lineage_plasticity(self):
-        # Measure CD19, CD22, CD24, PAX5, EBF1, CD34, DNTT; omit MME to verify missing vs zero (MS4A1=0)
-        genes = ["CD19", "MS4A1", "CD22", "CD24", "PAX5", "EBF1", "CD34", "DNTT"]
-        requested_genes = genes + ["MME"]
+    def test_rr_ball_stratifies_treatment_and_rejects_non_target_panels(self):
+        # Measure CD19 and MS4A1 (at 0.0); omit CD22 to verify missing vs zero
+        genes = ["CD19", "MS4A1"]
+        requested_genes = ["CD19", "MS4A1", "CD22"]
         cell_ids = ["p1_dx", "p2_dx", "p3_dx", "p1_rel", "p2_rel", "p3_rel"]
         expr = pd.DataFrame(
             [
-                [9.0, 0.0, 7.0, 8.0, 8.5, 8.0, 5.0, 7.0],
-                [9.2, 0.0, 7.2, 8.2, 8.7, 8.1, 5.2, 7.2],
-                [8.8, 0.0, 6.8, 7.8, 8.3, 7.9, 4.8, 6.8],
-                [1.0, 0.0, 6.5, 7.5, 2.0, 2.5, 8.5, 3.0],
-                [1.2, 0.0, 6.7, 7.7, 2.2, 2.3, 8.7, 3.2],
-                [0.8, 0.0, 6.3, 7.3, 1.8, 2.7, 8.3, 2.8],
+                [9.0, 0.0],
+                [9.2, 0.0],
+                [8.8, 0.0],
+                [1.0, 0.0],
+                [1.2, 0.0],
+                [0.8, 0.0],
             ],
             index=cell_ids,
             columns=genes,
@@ -238,6 +255,16 @@ class TestDiseaseBiologyModules(unittest.TestCase):
             index=cell_ids,
         )
 
+        for disallowed in ("CD24", "PAX5", "EBF1", "CD34", "DNTT", "MME"):
+            with self.assertRaises(ValueError):
+                analyze_rr_ball(
+                    expression_df=expr,
+                    metadata_df=meta,
+                    dataset_accession="GSE130116",
+                    genes=[disallowed],
+                    require_manifest=True,
+                )
+
         res = analyze_rr_ball(
             expression_df=expr,
             metadata_df=meta,
@@ -248,24 +275,14 @@ class TestDiseaseBiologyModules(unittest.TestCase):
         summary = res["summary_df"]
         self.assertEqual(set(summary["treatment_status"].unique()), {"pre_treatment", "relapse"})
 
-        # MS4A1 is measured at true zero; MME is not_measured (NaN)
+        # MS4A1 is measured at true zero; CD22 is not_measured (NaN)
         ms4a1_pre = summary[(summary["gene_symbol"] == "MS4A1") & (summary["treatment_status"] == "pre_treatment")].iloc[0]
         self.assertEqual(ms4a1_pre["gene_presence_status"], "measured")
         self.assertEqual(ms4a1_pre["rna_mean_expression"], 0.0)
 
-        mme_pre = summary[(summary["gene_symbol"] == "MME") & (summary["treatment_status"] == "pre_treatment")].iloc[0]
-        self.assertEqual(mme_pre["gene_presence_status"], "not_measured")
-        self.assertTrue(pd.isna(mme_pre["rna_mean_expression"]))
-
-        # CD24 allowed for R/R B-ALL with explicit safety flag preserved
-        cd24_row = summary[summary["gene_symbol"] == "CD24"].iloc[0]
-        self.assertTrue(cd24_row["is_cart_surface_target"])
-        self.assertIn("granulocyte", cd24_row["safety_flag"])
-
-        # Coordinated CD19 + PAX5 + EBF1 downregulation captured in plasticity summary
-        plast = res["lineage_plasticity_df"]
-        self.assertFalse(plast.empty)
-        self.assertTrue(plast["coordinated_cd19_pax5_ebf1_downregulation"].all())
+        cd22_pre = summary[(summary["gene_symbol"] == "CD22") & (summary["treatment_status"] == "pre_treatment")].iloc[0]
+        self.assertEqual(cd22_pre["gene_presence_status"], "not_measured")
+        self.assertTrue(pd.isna(cd22_pre["rna_mean_expression"]))
 
     def test_donor_aware_aggregation_and_no_cross_cohort_pooling(self):
         # Donor A: 80 cells at 10.0; Donor B: 10 cells at 0.0 -> donor mean must be 5.0 (not 8.89)
@@ -294,13 +311,13 @@ class TestDiseaseBiologyModules(unittest.TestCase):
         self.assertIn("Refusing to pool", str(ctx.exception))
 
     def test_end_to_end_tables_provenance_and_figure_in_tempdir(self):
-        genes = ["CD19", "MS4A1", "CD22", "ROR1", "CD79B", "CD24", "CCND1", "BCL6", "PAX5"]
+        genes = ["CD19", "MS4A1", "CD22"]
 
         lbcl_adata = ad.AnnData(
             X=np.array(
                 [
-                    [8.0, 7.0, 6.0, 2.0, 7.5, 4.0, 1.0, 8.5, 7.5],
-                    [6.0, 5.5, 5.0, 1.5, 8.0, 4.0, 1.2, 1.5, 7.0],
+                    [8.0, 7.0, 6.0],
+                    [6.0, 5.5, 5.0],
                 ],
                 dtype=float,
             ),
@@ -316,7 +333,7 @@ class TestDiseaseBiologyModules(unittest.TestCase):
         )
         mcl_res = analyze_mcl(
             expression_df=pd.DataFrame(
-                [[8.2, 7.2, 6.2, 9.0, 7.8, 3.0, 10.5, 1.0, 7.5]],
+                [[8.2, 7.2, 6.2]],
                 index=["m1"],
                 columns=genes,
             ),
@@ -338,8 +355,8 @@ class TestDiseaseBiologyModules(unittest.TestCase):
         ball_res = analyze_rr_ball(
             expression_df=pd.DataFrame(
                 [
-                    [9.0, 0.2, 7.5, 3.5, 6.5, 8.0, 0.5, 1.0, 8.0],
-                    [1.5, 0.1, 6.8, 3.0, 6.0, 7.5, 0.4, 1.2, 2.0],
+                    [9.0, 0.2, 7.5],
+                    [1.5, 0.1, 6.8],
                 ],
                 index=["b1", "b2"],
                 columns=genes,

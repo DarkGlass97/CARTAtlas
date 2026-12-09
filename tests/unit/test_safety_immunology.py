@@ -30,19 +30,15 @@ from src.safety_immunology import (  # noqa: E402
 class TestSafetyAndTMEContext(unittest.TestCase):
     """Offline tests for normal-tissue safety profiling, TME scoring, and CAR-T engineering context."""
 
-    def test_rejects_intracellular_markers_and_enforces_cd24_restriction(self):
-        for bad_marker in ("CCND1", "SOX11", "PAX5", "CD5", "UNKNOWN"):
+    def test_rejects_intracellular_markers_and_former_alternatives(self):
+        for bad_marker in ("CCND1", "SOX11", "PAX5", "CD5", "CD24", "CD79B", "ROR1", "UNKNOWN"):
             with self.subTest(marker=bad_marker):
                 with self.assertRaises(ValueError):
                     profile_normal_tissue_safety(targets=[bad_marker])
 
-        for restricted_dis in ("LBCL", "MCL"):
-            with self.assertRaises(ValueError):
-                profile_normal_tissue_safety(targets=["CD24"], disease=restricted_dis)
-
-        ball_cd24 = profile_normal_tissue_safety(targets=["CD24"], disease="R/R B-ALL")
-        self.assertTrue((ball_cd24["safety_df"]["non_bcell_liability_flag"]).all())
-        self.assertIn("granulocytes", ball_cd24["safety_df"]["non_bcell_off_tumor_liability"].iloc[0])
+        for approved in ("CD19", "MS4A1", "CD22"):
+            res = profile_normal_tissue_safety(targets=[approved], disease="R/R B-ALL")
+            self.assertFalse(res["safety_df"].empty)
 
     def test_reports_missing_protein_and_unsampled_tissues_with_caveats(self):
         # Provide GTEx RNA (including 0.0 TPM in lung) for 2 tissues only, and HPA protein for 1 tissue only
@@ -50,7 +46,7 @@ class TestSafetyAndTMEContext(unittest.TestCase):
             [
                 {"gene_symbol": "CD19", "tissue": "lung", "tpm": 0.0},
                 {"gene_symbol": "CD19", "tissue": "spleen", "tpm": 45.0},
-                {"gene_symbol": "CD24", "tissue": "lung", "tpm": 12.5},
+                {"gene_symbol": "MS4A1", "tissue": "lung", "tpm": 1.2},
             ]
         )
         hpa_df = pd.DataFrame(
@@ -65,7 +61,7 @@ class TestSafetyAndTMEContext(unittest.TestCase):
         )
 
         res = profile_normal_tissue_safety(
-            targets=["CD19", "CD24"],
+            targets=["CD19", "MS4A1"],
             disease="R/R B-ALL",
             gtex_df=gtex_df,
             hpa_df=hpa_df,
@@ -165,18 +161,18 @@ class TestSafetyAndTMEContext(unittest.TestCase):
             [
                 {"gene_symbol": "CD19", "tissue": "spleen", "tpm": 40.0},
                 {"gene_symbol": "CD19", "tissue": "lung", "tpm": 0.5},
-                {"gene_symbol": "ROR1", "tissue": "pancreas", "tpm": 3.2},
-                {"gene_symbol": "CD24", "tissue": "granulocytes_neutrophils", "tpm": 85.0},
+                {"gene_symbol": "MS4A1", "tissue": "spleen", "tpm": 55.0},
+                {"gene_symbol": "CD22", "tissue": "spleen", "tpm": 35.0},
             ]
         )
         hpa_df = pd.DataFrame(
             [
                 {"gene_symbol": "CD19", "tissue": "spleen", "protein_level": "High", "reliability_score": "Enhanced"},
-                {"gene_symbol": "CD24", "tissue": "granulocytes_neutrophils", "protein_level": "High", "reliability_score": "Supported"},
+                {"gene_symbol": "MS4A1", "tissue": "spleen", "protein_level": "High", "reliability_score": "Enhanced"},
             ]
         )
         safety_res = profile_normal_tissue_safety(
-            targets=["CD19", "MS4A1", "CD22", "ROR1", "CD24"],
+            targets=["CD19", "MS4A1", "CD22"],
             disease="R/R B-ALL",
             gtex_df=gtex_df,
             hpa_df=hpa_df,
