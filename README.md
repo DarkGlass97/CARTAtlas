@@ -43,7 +43,7 @@ A reproducible, **100% dry-lab** *Homo sapiens* (`tax_id: 9606`) bioinformatics 
 * [`src/data_acquisition/geo_downloader.py`](src/data_acquisition/geo_downloader.py) — Downloads GEO series matrices/count archives and enforces SHA-256 verification against [`config/dataset_manifest.yaml`](config/dataset_manifest.yaml).
 * [`src/data_acquisition/hpa_fetcher.py`](src/data_acquisition/hpa_fetcher.py) — Queries live **Human Protein Atlas v26.0** XML IHC endpoints (`tissue`, `cell_type`, `antibody_reliability`, `HPA_v26`) into `data/raw/reference/hpa_v26_three_targets_protein.csv`.
 * [`src/data_acquisition/variant_fetcher.py`](src/data_acquisition/variant_fetcher.py) — Downloads raw EBI AlphaFold DB AlphaMissense CSVs (`32,300` rows for `CD19`/`MS4A1`/`CD22`) and optionally scores `9,000` AlphaGenome Atlas AVI SNVs (`unavailable_pending_api_key` if no key is set).
-* [`src/preprocessing.py`](src/preprocessing.py) — Accession-specific `.h5ad` preparation storing unmodified raw counts separately from normalized layers while preserving sample, donor, timepoint, and sorting-fraction metadata (`docs/data/PROCESSING_WORKFLOW.md`).
+* [`src/preprocessing/`](src/preprocessing/) (`scrna_adapters.py`, `microarray_adapter.py`) — Accession-specific `.h5ad` preparation storing unmodified raw counts separately from normalized layers while preserving sample, donor, timepoint, and sorting-fraction metadata (`docs/data/PROCESSING_WORKFLOW.md`).
 
 ---
 

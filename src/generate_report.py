@@ -1381,7 +1381,7 @@ Curated NCBI RefSeq **MANE Select** mRNA and CDS records for `CD19`, `MS4A1`, an
 
 ## 3. Source dataset and preprocessing methodology
 
-Every primary cohort and normal developmental/safety reference is registered in `config/dataset_manifest.yaml` with accession verification, sorting/enrichment metadata, inclusion status, and SHA-256 verification (`25` verified raw/reference files locally). Accession-specific preprocessing adapters (`src/preprocessing.py`) preserve unmodified raw count matrices separately from normalized layers, preserve GEO log2 ratios for Agilent microarrays, and enforce `GSE184031` exclusion from malignant B-cell quantification (`CD19`-depleted TME-only cohort). `GSE132509` remains `pending_download` and excluded from active runs.
+Every primary cohort and normal developmental/safety reference is registered in `config/dataset_manifest.yaml` with accession verification, sorting/enrichment metadata, inclusion status, and SHA-256 verification (`25` verified raw/reference files locally). Accession-specific preprocessing adapters (`src/preprocessing/scrna_adapters.py`, `src/preprocessing/microarray_adapter.py`) preserve unmodified raw count matrices separately from normalized layers, preserve GEO log2 ratios for Agilent microarrays, and enforce `GSE184031` exclusion from malignant B-cell quantification (`CD19`-depleted TME-only cohort). `GSE132509` remains `pending_download` and excluded from active runs.
 
 {dataframe_to_markdown(ds_df)}
 
