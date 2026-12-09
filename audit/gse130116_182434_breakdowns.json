@@ -1,0 +1,300 @@
+{
+  "data/processed/gse130116_healthy_bm_bcells.h5ad": {
+    "condition": {
+      "HEALTHY001|healthy_control": 747,
+      "HEALTHY002|healthy_control": 327,
+      "HEALTHY003|healthy_control": 543,
+      "HEALTHY004|healthy_control": 1047
+    },
+    "treatment_status": {
+      "HEALTHY001|healthy_control": 747,
+      "HEALTHY002|healthy_control": 327,
+      "HEALTHY003|healthy_control": 543,
+      "HEALTHY004|healthy_control": 1047
+    },
+    "subtype": {
+      "HEALTHY001|healthy_bm_control": 747,
+      "HEALTHY002|healthy_bm_control": 327,
+      "HEALTHY003|healthy_bm_control": 543,
+      "HEALTHY004|healthy_bm_control": 1047
+    },
+    "bcell_stage": {
+      "HEALTHY001|unassigned_healthy_bm_bcell": 747,
+      "HEALTHY002|unassigned_healthy_bm_bcell": 327,
+      "HEALTHY003|unassigned_healthy_bm_bcell": 543,
+      "HEALTHY004|unassigned_healthy_bm_bcell": 1047
+    }
+  },
+  "data/processed/gse130116_rr_ball.h5ad": {
+    "condition": {
+      "ETV001|leukemia": 15835,
+      "ETV002|leukemia": 18239,
+      "ETV003|leukemia": 29156,
+      "ETV004|leukemia": 19009,
+      "ETV005|leukemia": 16633,
+      "HEALTHY001|healthy_control": 4914,
+      "HEALTHY002|healthy_control": 4348,
+      "HEALTHY003|healthy_control": 6116,
+      "HEALTHY004|healthy_control": 6839,
+      "PH001|leukemia": 26075,
+      "PH002|leukemia": 12539
+    },
+    "treatment_status": {
+      "ETV001|diagnosis": 8732,
+      "ETV001|relapse": 7103,
+      "ETV002|diagnosis": 4769,
+      "ETV002|relapse": 7118,
+      "ETV002|remission": 6352,
+      "ETV003|diagnosis": 5729,
+      "ETV003|relapse": 5573,
+      "ETV003|remission": 17854,
+      "ETV004|diagnosis": 9138,
+      "ETV004|relapse": 4221,
+      "ETV004|remission": 5650,
+      "ETV005|diagnosis": 7554,
+      "ETV005|relapse": 4990,
+      "ETV005|remission": 4089,
+      "HEALTHY001|healthy_control": 4914,
+      "HEALTHY002|healthy_control": 4348,
+      "HEALTHY003|healthy_control": 6116,
+      "HEALTHY004|healthy_control": 6839,
+      "PH001|diagnosis": 2428,
+      "PH001|relapse": 6583,
+      "PH001|remission": 17064,
+      "PH002|diagnosis": 4243,
+      "PH002|relapse": 4302,
+      "PH002|remission": 3994
+    },
+    "subtype": {
+      "ETV001|ETV6-RUNX1_B-ALL": 15835,
+      "ETV002|ETV6-RUNX1_B-ALL": 18239,
+      "ETV003|ETV6-RUNX1_B-ALL": 29156,
+      "ETV004|ETV6-RUNX1_B-ALL": 19009,
+      "ETV005|ETV6-RUNX1_B-ALL": 16633,
+      "HEALTHY001|healthy_bm_control": 4914,
+      "HEALTHY002|healthy_bm_control": 4348,
+      "HEALTHY003|healthy_bm_control": 6116,
+      "HEALTHY004|healthy_bm_control": 6839,
+      "PH001|Ph_B-ALL": 26075,
+      "PH002|Ph_B-ALL": 12539
+    }
+  },
+  "data/processed/gse130116_rr_ball_bcells.h5ad": {
+    "condition": {
+      "ETV001|leukemia": 7390,
+      "ETV002|leukemia": 2952,
+      "ETV003|leukemia": 4590,
+      "ETV004|leukemia": 1632,
+      "ETV005|leukemia": 2527,
+      "HEALTHY001|healthy_control": 747,
+      "HEALTHY002|healthy_control": 327,
+      "HEALTHY003|healthy_control": 543,
+      "HEALTHY004|healthy_control": 1047,
+      "PH001|leukemia": 3407,
+      "PH002|leukemia": 2911
+    },
+    "treatment_status": {
+      "ETV001|diagnosis": 4803,
+      "ETV001|relapse": 2587,
+      "ETV002|diagnosis": 1010,
+      "ETV002|relapse": 913,
+      "ETV002|remission": 1029,
+      "ETV003|diagnosis": 1597,
+      "ETV003|relapse": 1174,
+      "ETV003|remission": 1819,
+      "ETV004|diagnosis": 910,
+      "ETV004|relapse": 303,
+      "ETV004|remission": 419,
+      "ETV005|diagnosis": 922,
+      "ETV005|relapse": 583,
+      "ETV005|remission": 1022,
+      "HEALTHY001|healthy_control": 747,
+      "HEALTHY002|healthy_control": 327,
+      "HEALTHY003|healthy_control": 543,
+      "HEALTHY004|healthy_control": 1047,
+      "PH001|diagnosis": 665,
+      "PH001|relapse": 1177,
+      "PH001|remission": 1565,
+      "PH002|diagnosis": 1113,
+      "PH002|relapse": 1124,
+      "PH002|remission": 674
+    },
+    "subtype": {
+      "ETV001|ETV6-RUNX1_B-ALL": 7390,
+      "ETV002|ETV6-RUNX1_B-ALL": 2952,
+      "ETV003|ETV6-RUNX1_B-ALL": 4590,
+      "ETV004|ETV6-RUNX1_B-ALL": 1632,
+      "ETV005|ETV6-RUNX1_B-ALL": 2527,
+      "HEALTHY001|healthy_bm_control": 747,
+      "HEALTHY002|healthy_bm_control": 327,
+      "HEALTHY003|healthy_bm_control": 543,
+      "HEALTHY004|healthy_bm_control": 1047,
+      "PH001|Ph_B-ALL": 3407,
+      "PH002|Ph_B-ALL": 2911
+    }
+  },
+  "data/processed/gse130116_rr_ball_reconstructed.h5ad": {},
+  "data/processed/gse130116_rr_ball_tme_tcells.h5ad": {
+    "condition": {
+      "ETV001|leukemia": 4872,
+      "ETV002|leukemia": 8072,
+      "ETV003|leukemia": 6748,
+      "ETV004|leukemia": 12811,
+      "ETV005|leukemia": 8208,
+      "PH001|leukemia": 9544,
+      "PH002|leukemia": 3442
+    },
+    "treatment_status": {
+      "ETV001|diagnosis": 2615,
+      "ETV001|relapse": 2257,
+      "ETV002|diagnosis": 2465,
+      "ETV002|relapse": 3290,
+      "ETV002|remission": 2317,
+      "ETV003|diagnosis": 2464,
+      "ETV003|relapse": 2130,
+      "ETV003|remission": 2154,
+      "ETV004|diagnosis": 7110,
+      "ETV004|relapse": 2378,
+      "ETV004|remission": 3323,
+      "ETV005|diagnosis": 4620,
+      "ETV005|relapse": 2604,
+      "ETV005|remission": 984,
+      "PH001|diagnosis": 1010,
+      "PH001|relapse": 2657,
+      "PH001|remission": 5877,
+      "PH002|diagnosis": 1847,
+      "PH002|relapse": 134,
+      "PH002|remission": 1461
+    },
+    "subtype": {
+      "ETV001|ETV6-RUNX1_B-ALL": 4872,
+      "ETV002|ETV6-RUNX1_B-ALL": 8072,
+      "ETV003|ETV6-RUNX1_B-ALL": 6748,
+      "ETV004|ETV6-RUNX1_B-ALL": 12811,
+      "ETV005|ETV6-RUNX1_B-ALL": 8208,
+      "PH001|Ph_B-ALL": 9544,
+      "PH002|Ph_B-ALL": 3442
+    }
+  },
+  "data/processed/gse182434_lbcl.h5ad": {
+    "condition": {
+      "DLBCL002|Normal": 83,
+      "DLBCL002|Tumor": 5451,
+      "DLBCL007|Tumor": 1434,
+      "DLBCL008|Tumor": 3000,
+      "DLBCL111|Tumor": 4400,
+      "FL1|Tumor": 3328,
+      "FL2|Normal": 125,
+      "FL2|Tumor": 3688,
+      "FL3|Tumor": 3078,
+      "T2|Normal": 3829
+    },
+    "treatment_status": {
+      "DLBCL002|not_specified_in_geo_metadata": 5534,
+      "DLBCL007|not_specified_in_geo_metadata": 1434,
+      "DLBCL008|not_specified_in_geo_metadata": 3000,
+      "DLBCL111|not_specified_in_geo_metadata": 4400,
+      "FL1|not_specified_in_geo_metadata": 3328,
+      "FL2|not_specified_in_geo_metadata": 3813,
+      "FL3|not_specified_in_geo_metadata": 3078,
+      "T2|not_specified_in_geo_metadata": 3829
+    },
+    "subtype": {
+      "DLBCL002|ABC": 5534,
+      "DLBCL007|GCB": 1434,
+      "DLBCL008|ABC": 3000,
+      "DLBCL111|ABC": 4400,
+      "FL1|unclassified": 3328,
+      "FL2|unclassified": 3813,
+      "FL3|unclassified": 3078,
+      "T2|unclassified": 3829
+    },
+    "bcell_stage": {
+      "DLBCL002|not_applicable": 5451,
+      "DLBCL002|unassigned_coarse_B_cells": 83,
+      "DLBCL007|not_applicable": 1434,
+      "DLBCL008|not_applicable": 3000,
+      "DLBCL111|not_applicable": 4400,
+      "FL1|not_applicable": 3328,
+      "FL2|not_applicable": 3688,
+      "FL2|unassigned_coarse_B_cells": 125,
+      "FL3|not_applicable": 3078,
+      "T2|Plasma Cell": 20,
+      "T2|not_applicable": 2146,
+      "T2|unassigned_coarse_B_cells": 1663
+    }
+  },
+  "data/processed/gse182434_lbcl_malignant_bcells.h5ad": {
+    "condition": {
+      "DLBCL002|Tumor": 1568,
+      "DLBCL007|Tumor": 827,
+      "DLBCL008|Tumor": 462,
+      "DLBCL111|Tumor": 496
+    },
+    "treatment_status": {
+      "DLBCL002|not_specified_in_geo_metadata": 1568,
+      "DLBCL007|not_specified_in_geo_metadata": 827,
+      "DLBCL008|not_specified_in_geo_metadata": 462,
+      "DLBCL111|not_specified_in_geo_metadata": 496
+    },
+    "subtype": {
+      "DLBCL002|ABC": 1568,
+      "DLBCL007|GCB": 827,
+      "DLBCL008|ABC": 462,
+      "DLBCL111|ABC": 496
+    },
+    "bcell_stage": {
+      "DLBCL002|not_applicable": 1568,
+      "DLBCL007|not_applicable": 827,
+      "DLBCL008|not_applicable": 462,
+      "DLBCL111|not_applicable": 496
+    }
+  },
+  "data/processed/gse182434_lbcl_malignant_bcells_reconstructed.h5ad": {},
+  "data/processed/gse182434_lbcl_reconstructed.h5ad": {},
+  "data/processed/gse182434_lbcl_tme_tcells.h5ad": {
+    "condition": {
+      "DLBCL002|Tumor": 3535,
+      "DLBCL007|Tumor": 582,
+      "DLBCL008|Tumor": 2192,
+      "DLBCL111|Tumor": 3695
+    },
+    "treatment_status": {
+      "DLBCL002|not_specified_in_geo_metadata": 3535,
+      "DLBCL007|not_specified_in_geo_metadata": 582,
+      "DLBCL008|not_specified_in_geo_metadata": 2192,
+      "DLBCL111|not_specified_in_geo_metadata": 3695
+    },
+    "subtype": {
+      "DLBCL002|ABC": 3535,
+      "DLBCL007|GCB": 582,
+      "DLBCL008|ABC": 2192,
+      "DLBCL111|ABC": 3695
+    },
+    "bcell_stage": {
+      "DLBCL002|not_applicable": 3535,
+      "DLBCL007|not_applicable": 582,
+      "DLBCL008|not_applicable": 2192,
+      "DLBCL111|not_applicable": 3695
+    }
+  },
+  "data/processed/gse182434_normal_bcell_atlas.h5ad": {
+    "condition": {
+      "DLBCL002|Normal": 83,
+      "T2|Normal": 1683
+    },
+    "treatment_status": {
+      "DLBCL002|not_specified_in_geo_metadata": 83,
+      "T2|not_specified_in_geo_metadata": 1683
+    },
+    "subtype": {
+      "DLBCL002|ABC": 83,
+      "T2|unclassified": 1683
+    },
+    "bcell_stage": {
+      "DLBCL002|unassigned_coarse_B_cells": 83,
+      "T2|Plasma Cell": 20,
+      "T2|unassigned_coarse_B_cells": 1663
+    }
+  }
+}
