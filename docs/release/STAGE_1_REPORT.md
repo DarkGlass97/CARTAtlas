@@ -72,9 +72,9 @@
 
 ---
 
-## 5. Items Requiring User Decision
+## 5. Approved Stage 1 Decisions & Stage 4 Scope
 
-1. **MIT `LICENSE` Copyright Holder Name:** What exact name (and year, e.g., `2026 <Name>`) should be placed in the root `LICENSE` file?
-2. **Legacy Provenance JSONs (`7` files with absolute paths):** Confirm whether to move all `7` legacy provenance JSONs (and legacy 11-target / `genoqc_*` outputs) to `archive/` in Stage 5, or regenerate only the 3-target ones.
-3. **`HIGH-01` (`limma` equivalence):** Confirm whether to rename `limma_equivalent_smyth_ebayes_python` to `python_smyth2004_ebayes_unbenchmarked_against_r_limma` (since `Rscript` is not installed locally) or benchmark against R in a separate environment.
-4. **Proceed to Stage 2:** Reply `"continue"` (plus your MIT copyright holder name) when ready.
+1. **MIT `LICENSE`:** Added root `LICENSE` (`Copyright (c) 2026 DarkGlass97`) and referenced it in `README.md:132`.
+2. **Legacy Provenance JSONs (`7` files):** Approved for `archive/` in Stage 5; when moving them, replace absolute paths and personal user names with relative paths and record the change in the archive manifest.
+3. **`HIGH-01` (`limma` label):** Approved renaming to `python_smyth2004_ebayes_unbenchmarked_against_r_limma`; benchmark parity against R `limma` in Stage 4 if R and `limma` can be installed via conda.
+4. **Stage 4 Scope Additions:** `CRIT-01` (switch Phases 4 and 5 to reconstructed inputs and call `validate_data_contract()`), `CRIT-02` (legacy Phase 6 path, `src/visualize.py`, and `src/generate_report.py`), `CRIT-03`, `HIGH-02` (donor-level statistics only), and `HIGH-03` through `HIGH-05`. No release claim until each is verified.

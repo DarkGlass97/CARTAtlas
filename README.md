@@ -129,7 +129,7 @@ python -c "from src.validation import run_phase8_full_validation; print(run_phas
 
 ## 10. Licensing & Scientific References
 
-* **Data & Code Licensing:** See [`docs/LICENSING_AND_DATA_TERMS.md`](docs/LICENSING_AND_DATA_TERMS.md). Third-party datasets retain upstream terms (`CC BY 4.0`, `CC BY-SA 3.0`, GTEx Open Access, DeepMind AlphaGenome Research-Only ToS); root code `LICENSE` awaits repository owner confirmation.
+* **Data & Code Licensing:** Source code is licensed under the MIT License ([`LICENSE`](LICENSE)). See [`docs/LICENSING_AND_DATA_TERMS.md`](docs/LICENSING_AND_DATA_TERMS.md) for third-party dataset terms (`CC BY 4.0`, `CC BY-SA 3.0`, GTEx Open Access, DeepMind AlphaGenome Research-Only ToS).
 * **Key References:**
   1. Morales, J. et al. (2022). *Nature*, 604, 310–315 (MANE Select).
   2. Steen, C. B. et al. (2021). *Cancer Cell*, 39(10), 1422–1437 (`GSE182434`).
