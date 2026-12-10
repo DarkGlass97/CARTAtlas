@@ -493,7 +493,7 @@ def run_mcl_microarray_ebayes(
                 "df_total": float(df_total),
                 "p_value": p_val,
                 "fdr_bh": float("nan"),
-                "statistical_method": "limma_equivalent_smyth_ebayes_python",
+                "statistical_method": "python_smyth2004_ebayes_unbenchmarked_against_r_limma",
                 "test_method": "smyth_ebayes_moderated_t",
                 "estimation_status": status,
                 "note": note_text,
@@ -568,7 +568,7 @@ def aggregate_pseudobulk_raw_counts(
     cell_pop_col: str = "cell_type",
     sorting_col: str = "sorting_fraction",
     default_sorting_fraction: str = "1:5_CD19+_to_CD19-CD45+",
-    layer: str = "counts",
+    layer: str | None = None,
     timepoints: Sequence[str] | None = ("diagnosis", "relapse"),
     collapse_to_patient_timepoint: bool = False,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -582,6 +582,8 @@ def aggregate_pseudobulk_raw_counts(
         Pseudobulk sample metadata containing patient_id, timepoint, cell_population,
         sorting_fraction, n_cells, and library_size.
     """
+    if layer is None:
+        layer = "raw_counts" if "raw_counts" in adata.layers else "counts"
     if layer not in adata.layers:
         raise ValueError(
             f"Raw count layer '{layer}' is missing from AnnData; cannot build pseudobulk count model."
@@ -1221,33 +1223,42 @@ def generate_phase4_validated_outputs(
     processed_dir: Path | None = None,
     output_dir: Path | None = None,
 ) -> dict[str, Path]:
-    """Regenerate validated Phase 4 outputs cleanly without overwriting legacy 11-target tables."""
+    """Regenerate validated Phase 4 outputs cleanly from reconstructed H5ADs with Data Contract validation."""
+    from src.qc.data_contract import validate_data_contract
+
     proc_dir = processed_dir or (PROJECT_ROOT / "data" / "processed")
     out_dir = output_dir or (PROJECT_ROOT / "results" / "tables")
     out_dir.mkdir(parents=True, exist_ok=True)
 
     # 1. MCL Microarray (GSE32018) Smyth eBayes + control-tissue sensitivity suite
-    mcl_adata = ad.read_h5ad(proc_dir / "gse32018_mcl_bulk.h5ad")
+    mcl_path = proc_dir / "gse32018_mcl_bulk_reconstructed.h5ad"
+    mcl_adata = ad.read_h5ad(mcl_path)
+    validate_data_contract(mcl_adata)
     mcl_stats_df = run_mcl_control_sensitivity_suite(mcl_adata)
     mcl_out = out_dir / "phase4_mcl_microarray_ebayes.csv"
     mcl_stats_df.to_csv(mcl_out, index=False)
 
     # 2. R/R B-ALL (GSE130116) Paired Pseudobulk DESeq2 + granular pseudobulk raw counts
-    ball_adata = ad.read_h5ad(proc_dir / "gse130116_rr_ball_bcells.h5ad")
-    ball_stats_df, _, gran_counts_df = run_paired_pseudobulk_deseq2(ball_adata)
+    ball_path = proc_dir / "gse130116_rr_ball_bcells_reconstructed.h5ad"
+    ball_adata = ad.read_h5ad(ball_path)
+    validate_data_contract(ball_adata)
+    ball_stats_df, _, gran_counts_df = run_paired_pseudobulk_deseq2(ball_adata, layer="raw_counts")
     ball_out = out_dir / "phase4_rr_ball_paired_pseudobulk_stats.csv"
     ball_counts_out = out_dir / "phase4_rr_ball_pseudobulk_counts.csv"
     ball_stats_df.to_csv(ball_out, index=False)
     gran_counts_df.to_csv(ball_counts_out, index=False)
 
-    # 3. Exploratory paired log-expression summary & LBCL descriptive summary + antigen escape shifts
+    # 3. Exploratory paired log-expression summary & LBCL descriptive summary + relapse-associated shifts
     from src.antigen_escape import analyze_treatment_escape_shifts
     from src.disease_analysis import analyze_lbcl, analyze_rr_ball
 
-    lbcl_adata = ad.read_h5ad(proc_dir / "gse182434_lbcl_malignant_bcells.h5ad")
+    lbcl_path = proc_dir / "gse182434_lbcl_malignant_bcells_reconstructed.h5ad"
+    lbcl_adata = ad.read_h5ad(lbcl_path)
+    validate_data_contract(lbcl_adata)
     lbcl_res = analyze_lbcl(
         adata=lbcl_adata,
         dataset_accession="GSE182434",
+        subtype_col="published_coo",
         min_donors_per_group=3,
     )
     lbcl_out = out_dir / "phase4_lbcl_descriptive_summary.csv"
@@ -1279,13 +1290,13 @@ def generate_phase4_validated_outputs(
         analysis_name="phase4_statistical_engine_validation",
         output_path=prov_path,
         input_files=[
-            proc_dir / "gse32018_mcl_bulk.h5ad",
-            proc_dir / "gse130116_rr_ball_bcells.h5ad",
-            proc_dir / "gse182434_lbcl_malignant_bcells.h5ad",
+            mcl_path,
+            ball_path,
+            lbcl_path,
         ],
         parameters={
             "approved_targets": list(APPROVED_TARGET_GENES),
-            "mcl_method": "smyth_ebayes_moderated_t_python_limma_equivalent",
+            "mcl_method": "python_smyth2004_ebayes_unbenchmarked_against_r_limma",
             "rr_ball_primary_method": "pydeseq2_paired_pseudobulk_wald (~ patient_id + timepoint)",
             "rr_ball_matched_patients": identify_matched_patients(
                 ball_adata.obs, donor_col="donor_id", group_col="treatment_status"
@@ -1294,7 +1305,7 @@ def generate_phase4_validated_outputs(
             "fdr_scope": "predefined_testing_family_within_3_approved_targets",
         },
         disclaimers=[
-            "Native R/limma and R/edgeR are not installed in this environment; Smyth (2004) empirical Bayes variance moderation is implemented in pure Python and paired count modeling uses PyDESeq2 0.5.4.",
+            "Native R/limma and R/edgeR are not installed in this environment; Smyth (2004) empirical Bayes variance moderation is implemented in pure Python (unbenchmarked against R limma) and paired count modeling uses PyDESeq2 0.5.4.",
             "GSE182434 DLBCL cohort has GCB n=1 vs ABC n=3; subtype inferential testing is withheld and only descriptive summaries are reported.",
             "MCL Agilent log2-ratio means are never compared directly against scRNA-seq mean expression.",
         ],

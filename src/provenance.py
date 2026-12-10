@@ -105,7 +105,7 @@ def _validate_source_files_list(source_files: Any, dataset_key: str, inclusion_s
         raise ValueError(
             f"[dataset_manifest.yaml] Dataset '{dataset_key}' field 'source_files' must be a list."
         )
-    if inclusion_status != "pending_download" and not source_files:
+    if inclusion_status not in {"pending_download", "pending_validation"} and not source_files:
         raise ValueError(
             f"[dataset_manifest.yaml] Dataset '{dataset_key}' (inclusion_status='{inclusion_status}') "
             "must declare at least one entry in 'source_files' with sha256."
@@ -334,9 +334,14 @@ def verify_source_file_checksums(
                 verified.append({"entry": entry_name, "path": rel_path, "sha256": actual_sha})
 
     for ds_name, ds_entry in loaded.get("datasets", {}).items():
-        if ds_entry.get("inclusion_status") == "pending_download":
+        if ds_entry.get("inclusion_status") in {"pending_download", "pending_validation"}:
             continue
         _check_entry(ds_name, ds_entry.get("source_files", []))
+
+    for comp_name, comp_entry in loaded.get("complementary_stage4_datasets", {}).items():
+        if comp_entry.get("inclusion_status") in {"pending_download", "pending_validation"}:
+            continue
+        _check_entry(comp_name, comp_entry.get("source_files", []))
 
     for ref_name, ref_entry in loaded.get("reference_atlases", {}).items():
         if ref_entry.get("source_files"):

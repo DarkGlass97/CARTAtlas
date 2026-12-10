@@ -216,32 +216,234 @@ datasets:
     accession_id: "GSE132509"
     geo_title: "Single-cell analysis of childhood leukemia reveals a link between developmental states and ribosomal protein expression as a source of intra-individual heterogeneity"
     source_url: "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE132509"
-    downloaded_file_urls: []
+    downloaded_file_urls:
+      - "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE132nnn/GSE132509/suppl/GSE132509_RAW.tar"
+      - "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE132nnn/GSE132509/suppl/GSE132509_cell_annotations.tsv.gz"
+      - "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE132nnn/GSE132509/matrix/GSE132509_series_matrix.txt.gz"
     publication: "Caron M et al., Scientific Reports 2020 — 'Single-cell analysis of childhood leukemia reveals a link between developmental states and ribosomal protein expression as a source of intra-individual heterogeneity'"
-    pmid: "32404982"
+    pmid: "32415257"
     doi: "10.1038/s41598-020-64929-x"
-    release_date: "2020-01-30"
-    version: "pending_download"
-    download_date: null
+    release_date: "2020-05-15"
+    version: "GEO_2020-05-15"
+    download_date: "2026-12-10"
     organism: "Homo sapiens"
     disease_annotation: "R/R B-ALL"
     sample_count: 11
-    cell_count: null
-    donor_ids: ["8_pediatric_ALL_patients", "3_healthy_pediatric_PBMMC_controls"]
+    cell_count: 38922
+    donor_ids: ["ETV6.RUNX1.1", "ETV6.RUNX1.2", "ETV6.RUNX1.3", "ETV6.RUNX1.4", "HHD.1", "HHD.2", "PBMMC.1", "PBMMC.2", "PBMMC.3", "PRE-T.1_excluded", "PRE-T.2_excluded"]
     timepoints: ["pediatric_diagnosis_only"]
-    sample_types: ["pediatric_bone_marrow_ALL", "healthy_pediatric_PBMMC_reference"]
+    sample_types: ["pediatric_bone_marrow_B_ALL", "healthy_pediatric_PBMMC_reference", "Pre_T_ALL_excluded"]
     treatment_status: "pediatric_diagnosis_not_paired_relapse"
-    tissue_origin: "bone_marrow"
-    sorting_enrichment_protocol: "Unsorted Ficoll-enriched mononuclear cells (BMMCs/PBMMCs) on 10x Genomics 3' scRNA-seq (pending local download)."
-    cd19_cd20_fraction_separation: "Healthy pediatric PBMMC controls must be evaluated strictly separately from leukemia samples (ETV6-RUNX1, HHD, Pre-T ALL); not a paired relapse-validation cohort."
-    processing_method: "scRNA-seq (10x Genomics 3')"
-    inclusion_status: "pending_download"
+    tissue_origin: "bone_marrow_mononuclear_cells"
+    sorting_enrichment_protocol: "Unsorted Ficoll-enriched bone marrow mononuclear cells (ETV6-RUNX1 x4, HHD x2, Pre-T x2 [excluded], healthy pediatric PBMMCs x3) on 10x Genomics 3' scRNA-seq."
+    cd19_cd20_fraction_separation: "Healthy pediatric bone marrow PBMMC controls (PBMMC_1..3, n=6,897 cells) reconstructed into data/processed/gse132509_healthy_pediatric_bm_reconstructed.h5ad separately from diagnosis-only B-ALL samples (ETV6-RUNX1 + HHD, n=26,339 cells) in data/processed/gse132509_pediatric_ball_reconstructed.h5ad; 5,686 Pre-T ALL cells excluded; not a paired relapse-validation cohort."
+    processing_method: "scRNA-seq (10x Genomics 3'; sparse raw UMI counts reconstructed separately for B-ALL diagnosis vs healthy PBMMC)"
+    inclusion_status: "reference_only"
     inclusion_exclusion_rationale: >
-      Not an active included dataset while pending_download. Evaluated strictly as an
-      additional pediatric developmental reference (healthy pediatric PBMMC controls
-      separated from diagnosis-only leukemia samples); never described as a paired
-      relapse-validation cohort.
-    source_files: []
+      Complementary pediatric diagnosis-only B-ALL (ETV6-RUNX1, HHD) and separate
+      healthy pediatric bone marrow mononuclear cell (PBMMC) reference cohort
+      (Caron et al., Sci Rep 2020, PMID: 32415257). Pre-T ALL (PRE-T.1, PRE-T.2)
+      is excluded. Healthy PBMMCs remain strictly separated from malignant cells and
+      the dataset is never treated as a paired diagnosis/relapse cohort.
+    source_files:
+      - path: "data/raw/GSE132509/GSE132509_RAW.tar"
+        size_bytes: 202106880
+        sha256: "5279f999975aca62be85cbb19f8172a2c16479ed3f56d4caec4a8c2a7f9d8f9b"
+      - path: "data/raw/GSE132509/GSE132509_cell_annotations.tsv.gz"
+        size_bytes: 3341185
+        sha256: "d963f78aeb5a4ea8ef68ff4661f337835cf280b3e3a8549af53960882253247a"
+      - path: "data/raw/GSE132509/GSE132509_series_matrix.txt.gz"
+        size_bytes: 2287
+        sha256: "8b6e95b3d4eed523b8454cec52727d7853f379701f32dd5201a0e3769d369322"
+
+complementary_stage4_datasets:
+  GSE153358:
+    accession_id: "GSE153358"
+    geo_title: "Single-cell CITE-seq analysis of pediatric B-cell acute lymphoblastic leukemia"
+    source_url: "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE153358"
+    downloaded_file_urls:
+      - "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE153nnn/GSE153358/suppl/GSE153358_counts.rna.raw.csv.gz"
+      - "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE153nnn/GSE153358/suppl/GSE153358_counts.adt.raw.csv.gz"
+      - "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE153nnn/GSE153358/suppl/GSE153358_counts.adt.normalized.csv.gz"
+      - "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE153nnn/GSE153358/suppl/GSE153358_metadata.csv.gz"
+      - "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE153nnn/GSE153358/matrix/GSE153358_series_matrix.txt.gz"
+    publication: "Witkowski MT et al., Cancer Cell 2020 (SuperSeries GSE134759 shared with GSE130116)"
+    pmid: "32470390"
+    doi: "10.1016/j.ccell.2020.04.015"
+    release_date: "2020-06-08"
+    version: "GEO_2020-06-08"
+    download_date: "2026-12-10"
+    organism: "Homo sapiens"
+    disease_annotation: "R/R B-ALL"
+    sample_count: 12
+    cell_count: 42621
+    donor_ids: ["ETV003", "MLL001", "PH002", "PH003"]
+    timepoints: ["Diagnosis", "Remission", "Relapse"]
+    sample_types: ["bone_marrow_sorted_1_to_5_CD19pos_CD19negCD45pos_CITEseq"]
+    treatment_status: "paired_diagnosis_remission_relapse"
+    tissue_origin: "bone_marrow"
+    sorting_enrichment_protocol: "1:5 ratio of CD19+ to CD19-CD45+ sorted bone marrow cells across 4 patients x 3 timepoints; RNA + 84 ADT antibodies."
+    cd19_cd20_fraction_separation: "Mixed 1:5 CD19+ / CD19-CD45+ sort; NOT an independent external cohort (shares SuperSeries GSE134759 and patients ETV003/PH002 with GSE130116)."
+    processing_method: "cite_seq (raw RNA counts + raw/normalized CD19/CD20/CD22 ADT channels preserved)"
+    inclusion_status: "included"
+    inclusion_exclusion_rationale: "Provides paired RNA and surface CITE-seq ADT protein validation for CD19, CD20, and CD22 in B-ALL within the GSE134759 SuperSeries; non-independent flag enforced."
+    source_files:
+      - path: "data/raw/GSE153358/GSE153358_counts.rna.raw.csv.gz"
+        size_bytes: 74638897
+        sha256: "ff945259a6ffcc3943100ac38985ddf0eece3096f6b0773646dd9bfe2aa5a1c4"
+      - path: "data/raw/GSE153358/GSE153358_counts.adt.raw.csv.gz"
+        size_bytes: 2205557
+        sha256: "4c52986c3103b127c904755dd05117b5d722622d2e2d04e85751a55abfc7d0df"
+      - path: "data/raw/GSE153358/GSE153358_counts.adt.normalized.csv.gz"
+        size_bytes: 2799375
+        sha256: "5c7f1ef4f9a58aef27f1e993f8e58626b253d11682a67ded29ed83cf1f9605e2"
+      - path: "data/raw/GSE153358/GSE153358_metadata.csv.gz"
+        size_bytes: 981882
+        sha256: "c45b157a6095456af0186819f55fc93943878f6534d231144fc4c3f33cd7c1e3"
+      - path: "data/raw/GSE153358/GSE153358_series_matrix.txt.gz"
+        size_bytes: 2912
+        sha256: "4a9d7343a341a7fb1bed5bb6327667d4ecf71d968dc91fbc9ee9f1a6e291eb8d"
+
+  GSE303064:
+    accession_id: "GSE303064"
+    geo_title: "Single-cell RNA sequencing of 20 mantle cell lymphoma tumor samples from 11 patients"
+    source_url: "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE303064"
+    downloaded_file_urls:
+      - "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE303nnn/GSE303064/suppl/GSE303064_RAW.tar"
+      - "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE303nnn/GSE303064/matrix/GSE303064_series_matrix.txt.gz"
+    publication: "Mantle cell lymphoma scRNA-seq study (GEO public processed 10x HDF5 matrices; raw FASTQ restricted at SND doi:10.48723/kfy8-5r05)"
+    pmid: "40876452"
+    doi: "10.48723/kfy8-5r05"
+    release_date: "2025-07-19"
+    version: "GEO_2025-07-19"
+    download_date: "2026-12-10"
+    organism: "Homo sapiens"
+    disease_annotation: "MCL"
+    sample_count: 20
+    cell_count: 125203
+    donor_ids: ["MC1", "MC2", "MC3", "MC4", "MC201", "MC202", "MC203", "MC204", "MC205", "MC206", "MC207"]
+    timepoints: ["Primary", "Relapse"]
+    sample_types: ["MCL_pleural_fluid", "MCL_bone_marrow", "MCL_lymph_node", "MCL_tonsil", "MCL_intestine"]
+    treatment_status: "primary_and_relapse_multi_sample"
+    tissue_origin: "bone_marrow_lymph_node_tonsil_pleural_intestine"
+    sorting_enrichment_protocol: "Unsorted single-cell suspensions (no CD19/CD20 FACS enrichment indicated); processed CellRanger 10x HDF5 matrices retrieved from GEO; author-level cell-type annotations are not included in public GEO matrix bundle."
+    cd19_cd20_fraction_separation: "Unsorted whole-sample scRNA-seq; paired Primary/Relapse patients (MC3, MC202, MC205, MC206) flagged separately; raw FASTQs under controlled SND access."
+    processing_method: "scRNA-seq (10x Genomics filtered_feature_bc_matrix.h5 public GEO processed raw counts)"
+    inclusion_status: "included"
+    inclusion_exclusion_rationale: "Addresses single-cell MCL gap alongside GSE32018 bulk microarray; public processed GEO matrices only (no controlled FASTQ reconstruction claimed)."
+    source_files:
+      - path: "data/raw/GSE303064/GSE303064_RAW.tar"
+        size_bytes: 355880960
+        sha256: "98906088af89837c13bddb8166247bc49e7ddc1de027a115db177b118b779540"
+      - path: "data/raw/GSE303064/GSE303064_series_matrix.txt.gz"
+        size_bytes: 3523
+        sha256: "1377fe5cd00daa8637bd51d519773030df73cbaa1600d349f98e16c76e4385a1"
+
+  GSE153697:
+    accession_id: "GSE153697"
+    geo_title: "Single-cell RNA sequencing of pre- and post-CD19 CAR-T B-ALL bone marrow aspirate (n=1 patient)"
+    source_url: "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE153697"
+    downloaded_file_urls:
+      - "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE153nnn/GSE153697/suppl/GSE153697_RAW.tar"
+      - "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE153nnn/GSE153697/suppl/GSE153697_filtered_metadata_matrix.tsv.gz"
+      - "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE153nnn/GSE153697/suppl/GSE153697_filtered_normalized_expression_matrix.tsv.gz"
+      - "https://ftp.ncbi.nlm.nih.gov/geo/series/GSE153nnn/GSE153697/matrix/GSE153697_series_matrix.txt.gz"
+    publication: "Rabilloud T et al., Nature Communications 2021 — 'Single-cell profiling identifies pre-existing CD19-negative subclones in a B-ALL patient with CD19-negative relapse after CAR-T therapy'"
+    pmid: "33558546"
+    doi: "10.1038/s41467-021-21168-6"
+    release_date: "2020-12-11"
+    version: "GEO_2021-02-16"
+    download_date: "2026-12-10"
+    organism: "Homo sapiens"
+    disease_annotation: "R/R B-ALL"
+    sample_count: 1
+    cell_count: 2919
+    donor_ids: ["GSE153697_Pt1"]
+    timepoints: ["T1_pre_CAR_T", "T2_post_CAR_T_relapse"]
+    sample_types: ["T1-CD19pos", "T1-CD19neg", "T2-CD19pos", "T2-CD19neg"]
+    treatment_status: "pre_and_post_cd19_car_t_case_study"
+    tissue_origin: "bone_marrow"
+    sorting_enrichment_protocol: "FACS-sorted CD19+ and CD19- fractions at T1 (pre-CAR-T) and T2 (post-CAR-T relapse), hashed via HTO."
+    cd19_cd20_fraction_separation: "4 explicitly hashed sorting groups (T1-CD19pos n=1,189; T1-CD19neg n=524; T2-CD19pos n=442; T2-CD19neg n=764) from n=1 patient."
+    processing_method: "scRNA-seq (10x Genomics mRNA + HTO; descriptive case study n=1 only)"
+    inclusion_status: "reference_only"
+    inclusion_exclusion_rationale: "Preserved strictly as a single-patient (n=1) post-CD19 CAR-T descriptive case study; never used for population-level inference."
+    source_files:
+      - path: "data/raw/GSE153697/GSE153697_RAW.tar"
+        size_bytes: 52940800
+        sha256: "a2e7767b3c84aea7bbcb52935b1053d49e2d9d343c3624517d7c6dfa30d15b39"
+      - path: "data/raw/GSE153697/GSE153697_filtered_metadata_matrix.tsv.gz"
+        size_bytes: 17569
+        sha256: "947da49c93fc3977c390bd0247ebd6081eb047d6a5ac250e29998d9fe3ef997b"
+      - path: "data/raw/GSE153697/GSE153697_filtered_normalized_expression_matrix.tsv.gz"
+        size_bytes: 56164139
+        sha256: "ec1aee3490b82016255ea053c9ce3c77da97201ededea591370d68627d506243"
+      - path: "data/raw/GSE153697/GSE153697_series_matrix.txt.gz"
+        size_bytes: 2773
+        sha256: "845f033874d1246a5cc797e435e0822ca24682c79ccb664773d83b8fb794fe82"
+
+  ROIDER_2020_HEIDATA:
+    accession_id: "ROIDER_2020_HEIDATA"
+    geo_title: "Dissecting intratumour heterogeneity of nodal B-cell lymphomas at the transcriptional, genetic and drug-response levels (DLBCL1-3 + rLN1-3)"
+    source_url: "https://heidata.uni-heidelberg.de/dataset.xhtml?persistentId=doi:10.11588/data/VRJUNV"
+    downloaded_file_urls:
+      - "https://heidata.uni-heidelberg.de/api/access/datafile/3382"
+      - "https://heidata.uni-heidelberg.de/api/access/datafile/3383"
+      - "https://heidata.uni-heidelberg.de/api/access/datafile/2833"
+      - "https://heidata.uni-heidelberg.de/api/access/datafile/2834"
+      - "https://heidata.uni-heidelberg.de/api/access/datafile/2835"
+      - "https://heidata.uni-heidelberg.de/api/access/datafile/2840"
+      - "https://heidata.uni-heidelberg.de/api/access/datafile/2841"
+      - "https://heidata.uni-heidelberg.de/api/access/datafile/2842"
+      - "https://heidata.uni-heidelberg.de/api/access/datafile/2843"
+    publication: "Roider T et al., Nature Cell Biology 2020 (DOI: 10.1038/s41556-020-0532-x) — 'Dissecting intratumour heterogeneity of nodal B-cell lymphomas at the transcriptional, genetic and drug-response levels'"
+    pmid: "32541878"
+    doi: "10.11588/data/VRJUNV"
+    release_date: "2020-07-13"
+    version: "heiDATA_VRJUNV_DLBCL_rLN_subset"
+    download_date: "2026-12-10"
+    organism: "Homo sapiens"
+    disease_annotation: "LBCL"
+    sample_count: 6
+    cell_count: 16214
+    donor_ids: ["DLBCL1", "DLBCL2", "DLBCL3", "rLN1", "rLN2", "rLN3"]
+    timepoints: ["not_specified_in_metadata"]
+    sample_types: ["unsorted_DLBCL_lymph_node", "reactive_lymph_node_control"]
+    treatment_status: "mixed_pre_and_post_treatment_clinical"
+    tissue_origin: "lymph_node"
+    sorting_enrichment_protocol: "Unsorted lymph-node single-cell suspensions (CellRanger v2.1.1/v3.0.2) with published B-cell MalignantB/HealthyB and T-cell annotations (FL/tFL excluded)."
+    cd19_cd20_fraction_separation: "Unsorted (no CD19/CD20 FACS enrichment); cross-checks GSE182434 FACS selection bias."
+    processing_method: "scRNA-seq (10x Genomics sparse raw UMI counts; DLBCL1-3 + rLN1-3 only)"
+    inclusion_status: "included"
+    inclusion_exclusion_rationale: "Open-access (CC BY 4.0) unsorted nodal DLBCL + reactive lymph node single-cell complement to CD19/CD20 FACS-sorted GSE182434; FL/tFL samples excluded."
+    source_files:
+      - path: "data/raw/ROIDER_2020_HEIDATA/AnnotationBcells.tab"
+        size_bytes: 928035
+        sha256: "ac4e32ecbe171ad267b84ee38e65b78b368503ce6d9a4c066b9db921e66c0440"
+      - path: "data/raw/ROIDER_2020_HEIDATA/Annotation_Tcells.tab"
+        size_bytes: 246099
+        sha256: "5c3375a6eb6cc72733ac673a0872df30ce7b411262f3d1b9d90eb90431b78ea9"
+      - path: "data/raw/ROIDER_2020_HEIDATA/DLBCL1.zip"
+        size_bytes: 43312606
+        sha256: "aeeef45c1dcc02fd666a8f367857c4cd362d5a6666971a864df8902415141e1b"
+      - path: "data/raw/ROIDER_2020_HEIDATA/DLBCL2.zip"
+        size_bytes: 27138473
+        sha256: "5dd6ba2e908a9f8159bac32d0921fc9d5d0bfd43c6a74608dbc1c9a449d858e0"
+      - path: "data/raw/ROIDER_2020_HEIDATA/DLBCL3.zip"
+        size_bytes: 24302422
+        sha256: "3e20f2fa3cb7db59c06bbc72791d754777d31a22dd442e8508574aae875429df"
+      - path: "data/raw/ROIDER_2020_HEIDATA/rLN1.zip"
+        size_bytes: 17705826
+        sha256: "7043d78383518648f87e5cedeabb197d475b8950671ee8f3f96209db8613955f"
+      - path: "data/raw/ROIDER_2020_HEIDATA/rLN2.zip"
+        size_bytes: 10686941
+        sha256: "88e49058f50bd4040aadc91374157d6dad115c38ab9c2cb520ef8a2191accf57"
+      - path: "data/raw/ROIDER_2020_HEIDATA/rLN3.zip"
+        size_bytes: 11170953
+        sha256: "ed61a3b385cfd3efd7100c29d592a68677a04cfbf50ecec6233fc89e42aca1f5"
+      - path: "data/raw/ROIDER_2020_HEIDATA/sample_sheet.tab"
+        size_bytes: 1164
+        sha256: "1466f62d6b48c312fdd036cef55e37c6a1d83314f2d70d795b428d56750e21f6"
 
 reference_atlases:
   JARDINE_2021_FETAL_BM_ATLAS:

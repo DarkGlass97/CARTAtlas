@@ -1,0 +1,114 @@
+{
+  "pipeline_name": "CARTAtlas",
+  "repository_url": "https://github.com/DarkGlass97/CARTAtlas",
+  "analysis_name": "stage4_complementary_and_gated_secondary_analyses",
+  "execution_date": "2026-12-10",
+  "timestamp_utc": "2026-12-10T08:23:23.297591+00:00",
+  "organism": "Homo sapiens",
+  "tax_id": 9606,
+  "research_mode": "100% dry-lab computational research",
+  "git_commit": "82570d74d690c8f9baf6c605184b6f29c0eaa3d7",
+  "git_branch": "release/r1",
+  "git_dirty": true,
+  "python_version": "3.11.18",
+  "software_versions": {
+    "python": "3.11.18",
+    "platform": "macOS-26.7.3-arm64-arm-64bit",
+    "r_limma_environment": "not_installed_python_smyth_ebayes_used",
+    "packages": {
+      "biopython": "1.88",
+      "pandas": "2.3.3",
+      "numpy": "2.4.6",
+      "scipy": "1.17.1",
+      "matplotlib": "3.11.2",
+      "anndata": "0.12.19",
+      "scanpy": "1.11.5",
+      "statsmodels": "0.15.0",
+      "pydeseq2": "0.5.4",
+      "pyyaml": "6.0.3",
+      "python-dotenv": "1.2.4",
+      "requests": "2.34.2",
+      "alphagenome": "2.1.0"
+    }
+  },
+  "input_files": [
+    {
+      "path": "data/processed/gse153358_ball_citeseq_reconstructed.h5ad",
+      "exists": true,
+      "size_bytes": 1085605680,
+      "sha256": "c6a378a1245f7dc7772c42c14ab516b44623db13c688036113dc24ad61bcd7a9"
+    },
+    {
+      "path": "data/processed/gse303064_mcl_scrna_reconstructed.h5ad",
+      "exists": true,
+      "size_bytes": 3922147118,
+      "sha256": "a204d3aa803f458d113b18757ec9a6343df02a37eb3a0e5ea3bc7dec1f7e5cf0"
+    },
+    {
+      "path": "data/processed/gse153697_ball_post_cart_reconstructed.h5ad",
+      "exists": true,
+      "size_bytes": 109502910,
+      "sha256": "f5ad2fe15594efd3e160b3baf003abe990bdbe589800aded5a9d6fbd3ad556ce"
+    },
+    {
+      "path": "data/processed/gse132509_pediatric_ball_reconstructed.h5ad",
+      "exists": true,
+      "size_bytes": 694056290,
+      "sha256": "ecb022ca7642b8b2d72b5e7b423915381ac7b42046bfd3600eca92bce2622735"
+    },
+    {
+      "path": "data/processed/gse132509_healthy_pediatric_bm_reconstructed.h5ad",
+      "exists": true,
+      "size_bytes": 147053510,
+      "sha256": "500b8a81bfa706f307e615d4aff58070f0e1899e5d36494e9438de028eec7eda"
+    },
+    {
+      "path": "data/processed/roider2020_dlbcl_rln_reconstructed.h5ad",
+      "exists": true,
+      "size_bytes": 499589940,
+      "sha256": "a9b14398fc77565ab8549bf57427dbef63c4af2d04eb45a616e94cc424857865"
+    }
+  ],
+  "config_versions": [
+    {
+      "path": "config/dataset_manifest.yaml",
+      "exists": true,
+      "size_bytes": 37940,
+      "sha256": "3d7dde00c4cd6c4b8d190c3ad86b3903340bd11c0e45bd1a3079d84cc8ba2294",
+      "schema_version": "2.0"
+    },
+    {
+      "path": "docs/release/stage3_target_data_eligibility.csv",
+      "exists": true,
+      "size_bytes": 10679,
+      "sha256": "b016d78672daf8d967774077f22da0ebeb0fc3c880552d9ef8b728799b859527"
+    }
+  ],
+  "parameters": {
+    "primary_targets": [
+      "CD19",
+      "MS4A1",
+      "CD22"
+    ],
+    "secondary_gate": "ELIGIBLE_FOR_EXPRESSION_REVIEW_only"
+  },
+  "datasets": [
+    "GSE153358",
+    "GSE303064",
+    "GSE153697",
+    "GSE132509",
+    "ROIDER_2020_HEIDATA"
+  ],
+  "evidence_gap_disclaimers": [
+    "RNA expression does not prove surface protein density or CAR recognition"
+  ],
+  "extra_metadata": {
+    "gse153358_rna_adt": "results/tables/stage4_gse153358_ball_rna_adt_summary.csv",
+    "gse303064_primary": "results/tables/stage4_gse303064_mcl_primary_targets_summary.csv",
+    "gse303064_codetection": "results/tables/stage4_gse303064_mcl_codetection_summary.csv",
+    "gse153697_case": "results/tables/stage4_gse153697_post_cart_case_summary.csv",
+    "gse132509_pediatric": "results/tables/stage4_gse132509_pediatric_ball_and_healthy_summary.csv",
+    "roider2020_dlbcl_rln": "results/tables/stage4_roider2020_dlbcl_rln_summary.csv",
+    "secondary_eligible": "results/tables/stage4_secondary_targets_eligible_summary.csv"
+  }
+}

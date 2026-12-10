@@ -1,0 +1,160 @@
+dataset_accession,cohort_role,diagnosis_only,paired_relapse_validation_cohort,pre_t_all_excluded,donor_id,subtype,published_celltype,gene_symbol,n_cells,rna_detected_cells,rna_detection_fraction,rna_mean_raw_counts,rna_mean_log1p_normalized,note
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.1,ETV6-RUNX1,B cells + Mono,CD19,8,2,0.25,0.625,0.5954829007387161,Healthy PBMMC 'B cells + Mono' clusters monocytes with B cells.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.1,ETV6-RUNX1,B cells + Mono,MS4A1,8,5,0.625,1.625,1.3939355462789536,Healthy PBMMC 'B cells + Mono' clusters monocytes with B cells.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.1,ETV6-RUNX1,B cells + Mono,CD22,8,3,0.375,0.625,0.6749335080385208,Healthy PBMMC 'B cells + Mono' clusters monocytes with B cells.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.1,ETV6-RUNX1,ETV6.RUNX1.1,CD19,2582,1669,0.6463981409759876,1.2207591014717274,0.8899801260597663,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.1,ETV6-RUNX1,ETV6.RUNX1.1,MS4A1,2582,75,0.029047250193648334,0.06003098373353989,0.035572756961922976,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.1,ETV6-RUNX1,ETV6.RUNX1.1,CD22,2582,894,0.34624322230828813,0.46553059643687067,0.3992347514024545,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.1,ETV6-RUNX1,ETV6.RUNX1.2,CD19,7,3,0.42857142857142855,0.7142857142857143,0.925390362739563,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.1,ETV6-RUNX1,ETV6.RUNX1.2,MS4A1,7,2,0.2857142857142857,0.2857142857142857,0.5288062947137016,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.1,ETV6-RUNX1,ETV6.RUNX1.2,CD22,7,2,0.2857142857142857,0.42857142857142855,0.6369364942823138,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.1,ETV6-RUNX1,ETV6.RUNX1.3,CD19,1,0,0.0,0.0,0.0,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.1,ETV6-RUNX1,ETV6.RUNX1.3,MS4A1,1,0,0.0,0.0,0.0,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.1,ETV6-RUNX1,ETV6.RUNX1.3,CD22,1,0,0.0,0.0,0.0,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.1,ETV6-RUNX1,ETV6.RUNX1.4,CD19,1,0,0.0,0.0,0.0,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.1,ETV6-RUNX1,ETV6.RUNX1.4,MS4A1,1,0,0.0,0.0,0.0,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.1,ETV6-RUNX1,ETV6.RUNX1.4,CD22,1,0,0.0,0.0,0.0,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.1,ETV6-RUNX1,Erythrocytes,CD19,11,0,0.0,0.0,0.0,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.1,ETV6-RUNX1,Erythrocytes,MS4A1,11,0,0.0,0.0,0.0,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.1,ETV6-RUNX1,Erythrocytes,CD22,11,0,0.0,0.0,0.0,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.1,ETV6-RUNX1,HHD.1,CD19,3,0,0.0,0.0,0.0,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.1,ETV6-RUNX1,HHD.1,MS4A1,3,1,0.3333333333333333,0.3333333333333333,0.4733838240305583,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.1,ETV6-RUNX1,HHD.1,CD22,3,0,0.0,0.0,0.0,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.1,ETV6-RUNX1,T cells + NK,CD19,25,3,0.12,0.12,0.13765344142913818,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.1,ETV6-RUNX1,T cells + NK,MS4A1,25,1,0.04,0.04,0.05427810192108154,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.1,ETV6-RUNX1,T cells + NK,CD22,25,1,0.04,0.04,0.05427810192108154,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.2,ETV6-RUNX1,B cells + Mono,CD19,130,56,0.4307692307692308,0.6692307692307692,0.8004717528820038,Healthy PBMMC 'B cells + Mono' clusters monocytes with B cells.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.2,ETV6-RUNX1,B cells + Mono,MS4A1,130,96,0.7384615384615385,2.3384615384615386,1.8772259340836452,Healthy PBMMC 'B cells + Mono' clusters monocytes with B cells.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.2,ETV6-RUNX1,B cells + Mono,CD22,130,56,0.4307692307692308,0.5846153846153846,0.8018974591906254,Healthy PBMMC 'B cells + Mono' clusters monocytes with B cells.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.2,ETV6-RUNX1,ETV6.RUNX1.1,CD19,6,4,0.6666666666666666,0.8333333333333334,1.2939952810605366,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.2,ETV6-RUNX1,ETV6.RUNX1.1,MS4A1,6,0,0.0,0.0,0.0,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.2,ETV6-RUNX1,ETV6.RUNX1.1,CD22,6,1,0.16666666666666666,0.5,0.4008157253265381,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.2,ETV6-RUNX1,ETV6.RUNX1.2,CD19,5796,3339,0.5760869565217391,0.9825741890959282,1.060447878410604,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.2,ETV6-RUNX1,ETV6.RUNX1.2,MS4A1,5796,1800,0.3105590062111801,0.8869910282953761,0.6337236742713355,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.2,ETV6-RUNX1,ETV6.RUNX1.2,CD22,5796,1751,0.3021048999309869,0.3944099378881988,0.48204520720091254,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.2,ETV6-RUNX1,ETV6.RUNX1.3,CD19,7,4,0.5714285714285714,0.5714285714285714,0.9081829275403704,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.2,ETV6-RUNX1,ETV6.RUNX1.3,MS4A1,7,1,0.14285714285714285,0.14285714285714285,0.16597998142242432,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.2,ETV6-RUNX1,ETV6.RUNX1.3,CD22,7,0,0.0,0.0,0.0,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.2,ETV6-RUNX1,ETV6.RUNX1.4,CD19,3,1,0.3333333333333333,0.3333333333333333,0.7217220465342203,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.2,ETV6-RUNX1,ETV6.RUNX1.4,MS4A1,3,0,0.0,0.0,0.0,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.2,ETV6-RUNX1,ETV6.RUNX1.4,CD22,3,1,0.3333333333333333,0.3333333333333333,0.6252065896987915,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.2,ETV6-RUNX1,Erythrocytes,CD19,20,7,0.35,0.5,0.3557798594236374,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.2,ETV6-RUNX1,Erythrocytes,MS4A1,20,5,0.25,0.3,0.21674674302339553,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.2,ETV6-RUNX1,Erythrocytes,CD22,20,3,0.15,0.2,0.14078391194343567,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.2,ETV6-RUNX1,HHD.1,CD19,3,2,0.6666666666666666,0.6666666666666666,1.4703156153361003,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.2,ETV6-RUNX1,HHD.1,MS4A1,3,1,0.3333333333333333,3.6666666666666665,1.5171744028727214,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.2,ETV6-RUNX1,HHD.1,CD22,3,0,0.0,0.0,0.0,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.2,ETV6-RUNX1,HHD.2,CD19,1,1,1.0,1.0,1.9091167449951172,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.2,ETV6-RUNX1,HHD.2,MS4A1,1,0,0.0,0.0,0.0,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.2,ETV6-RUNX1,HHD.2,CD22,1,0,0.0,0.0,0.0,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.2,ETV6-RUNX1,T cells + NK,CD19,234,38,0.1623931623931624,0.20085470085470086,0.25089234062749094,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.2,ETV6-RUNX1,T cells + NK,MS4A1,234,21,0.08974358974358974,0.13247863247863248,0.15410296606202412,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.2,ETV6-RUNX1,T cells + NK,CD22,234,21,0.08974358974358974,0.09829059829059829,0.1410119019002996,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.3,ETV6-RUNX1,B cells + Mono,CD19,247,108,0.43724696356275305,0.680161943319838,0.7363183681781476,Healthy PBMMC 'B cells + Mono' clusters monocytes with B cells.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.3,ETV6-RUNX1,B cells + Mono,MS4A1,247,208,0.8421052631578947,3.445344129554656,2.1665308742146743,Healthy PBMMC 'B cells + Mono' clusters monocytes with B cells.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.3,ETV6-RUNX1,B cells + Mono,CD22,247,118,0.4777327935222672,0.6963562753036437,0.8400880057319455,Healthy PBMMC 'B cells + Mono' clusters monocytes with B cells.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.3,ETV6-RUNX1,ETV6.RUNX1.2,CD19,5,2,0.4,0.6,0.7058772087097168,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.3,ETV6-RUNX1,ETV6.RUNX1.2,MS4A1,5,2,0.4,0.6,0.7274253606796265,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.3,ETV6-RUNX1,ETV6.RUNX1.2,CD22,5,4,0.8,1.0,1.4103824853897096,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.3,ETV6-RUNX1,ETV6.RUNX1.3,CD19,1520,713,0.46907894736842104,0.7289473684210527,0.7488891454119432,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.3,ETV6-RUNX1,ETV6.RUNX1.3,MS4A1,1520,167,0.10986842105263157,0.20921052631578949,0.1671381149244936,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.3,ETV6-RUNX1,ETV6.RUNX1.3,CD22,1520,632,0.41578947368421054,0.5736842105263158,0.6329332194438106,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.3,ETV6-RUNX1,ETV6.RUNX1.4,CD19,59,28,0.4745762711864407,1.0169491525423728,0.6591980285563711,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.3,ETV6-RUNX1,ETV6.RUNX1.4,MS4A1,59,9,0.15254237288135594,0.3050847457627119,0.189299193479247,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.3,ETV6-RUNX1,ETV6.RUNX1.4,CD22,59,33,0.559322033898305,0.8135593220338984,0.6857781950700081,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.3,ETV6-RUNX1,Erythrocytes,CD19,545,67,0.12293577981651377,0.14862385321100918,0.10813504096564897,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.3,ETV6-RUNX1,Erythrocytes,MS4A1,545,50,0.09174311926605505,0.10642201834862386,0.08110286183313492,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.3,ETV6-RUNX1,Erythrocytes,CD22,545,60,0.11009174311926606,0.11743119266055047,0.09524942007633524,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.3,ETV6-RUNX1,HHD.1,CD19,1,0,0.0,0.0,0.0,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.3,ETV6-RUNX1,HHD.1,MS4A1,1,0,0.0,0.0,0.0,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.3,ETV6-RUNX1,HHD.1,CD22,1,0,0.0,0.0,0.0,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.3,ETV6-RUNX1,T cells + NK,CD19,1473,73,0.04955872369314324,0.05227427019687712,0.0756470168114356,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.3,ETV6-RUNX1,T cells + NK,MS4A1,1473,60,0.04073319755600815,0.04684317718940937,0.06280428539387482,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.3,ETV6-RUNX1,T cells + NK,CD22,1473,72,0.048879837067209775,0.05363204344874406,0.0738300635388977,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.4,ETV6-RUNX1,B cells + Mono,CD19,70,17,0.24285714285714285,0.35714285714285715,0.35563161969184875,Healthy PBMMC 'B cells + Mono' clusters monocytes with B cells.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.4,ETV6-RUNX1,B cells + Mono,MS4A1,70,24,0.34285714285714286,1.7142857142857142,0.9278956183365413,Healthy PBMMC 'B cells + Mono' clusters monocytes with B cells.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.4,ETV6-RUNX1,B cells + Mono,CD22,70,16,0.22857142857142856,0.3,0.32520952863352637,Healthy PBMMC 'B cells + Mono' clusters monocytes with B cells.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.4,ETV6-RUNX1,ETV6.RUNX1.2,CD19,2,1,0.5,0.5,0.6127927303314209,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.4,ETV6-RUNX1,ETV6.RUNX1.2,MS4A1,2,1,0.5,1.0,0.9989452958106995,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.4,ETV6-RUNX1,ETV6.RUNX1.2,CD22,2,1,0.5,0.5,0.6127927303314209,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.4,ETV6-RUNX1,ETV6.RUNX1.3,CD19,11,5,0.45454545454545453,0.7272727272727273,0.6816416328603571,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.4,ETV6-RUNX1,ETV6.RUNX1.3,MS4A1,11,0,0.0,0.0,0.0,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.4,ETV6-RUNX1,ETV6.RUNX1.3,CD22,11,3,0.2727272727272727,0.2727272727272727,0.2784392400221391,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.4,ETV6-RUNX1,ETV6.RUNX1.4,CD19,3009,1707,0.5672981056829511,0.9451645064805583,0.8795479185044786,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.4,ETV6-RUNX1,ETV6.RUNX1.4,MS4A1,3009,239,0.07942838152210037,0.12695247590561648,0.10709807072695247,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.4,ETV6-RUNX1,ETV6.RUNX1.4,CD22,3009,1050,0.3489531405782652,0.484214024592888,0.4897139408573355,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.4,ETV6-RUNX1,Erythrocytes,CD19,1759,344,0.1955656623081296,0.24104604889141557,0.19772599446902295,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.4,ETV6-RUNX1,Erythrocytes,MS4A1,1759,71,0.04036384309266629,0.04548038658328596,0.036844776732600365,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.4,ETV6-RUNX1,Erythrocytes,CD22,1759,172,0.0977828311540648,0.10631040363843093,0.08878937819384933,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.4,ETV6-RUNX1,T cells + NK,CD19,105,12,0.11428571428571428,0.13333333333333333,0.16197727067129952,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.4,ETV6-RUNX1,T cells + NK,MS4A1,105,3,0.02857142857142857,0.0761904761904762,0.049728172166006904,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,ETV6.RUNX1.4,ETV6-RUNX1,T cells + NK,CD22,105,4,0.0380952380952381,0.0380952380952381,0.04767829066231137,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,HHD.1,HHD,B cells + Mono,CD19,225,47,0.2088888888888889,0.24888888888888888,0.28624987178378636,Healthy PBMMC 'B cells + Mono' clusters monocytes with B cells.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,HHD.1,HHD,B cells + Mono,MS4A1,225,156,0.6933333333333334,2.982222222222222,1.6094298553466797,Healthy PBMMC 'B cells + Mono' clusters monocytes with B cells.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,HHD.1,HHD,B cells + Mono,CD22,225,84,0.37333333333333335,0.5111111111111111,0.528534861140781,Healthy PBMMC 'B cells + Mono' clusters monocytes with B cells.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,HHD.1,HHD,Erythrocytes,CD19,5,0,0.0,0.0,0.0,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,HHD.1,HHD,Erythrocytes,MS4A1,5,0,0.0,0.0,0.0,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,HHD.1,HHD,Erythrocytes,CD22,5,0,0.0,0.0,0.0,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,HHD.1,HHD,HHD.1,CD19,3131,1722,0.5499840306611307,0.9671031619290962,0.6959783912694938,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,HHD.1,HHD,HHD.1,MS4A1,3131,1151,0.367614180772916,1.1721494730118174,0.6042817392428437,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,HHD.1,HHD,HHD.1,CD22,3131,1342,0.42861705525391247,0.706802938358352,0.5298614879741108,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,HHD.1,HHD,HHD.2,CD19,15,6,0.4,0.6,0.6049685080846151,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,HHD.1,HHD,HHD.2,MS4A1,15,3,0.2,0.26666666666666666,0.28060362736384076,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,HHD.1,HHD,HHD.2,CD22,15,5,0.3333333333333333,0.3333333333333333,0.34724971453348796,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,HHD.1,HHD,T cells + NK,CD19,308,11,0.03571428571428571,0.045454545454545456,0.045575688024619955,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,HHD.1,HHD,T cells + NK,MS4A1,308,17,0.05519480519480519,0.08116883116883117,0.07817624257756518,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,HHD.1,HHD,T cells + NK,CD22,308,8,0.025974025974025976,0.02922077922077922,0.034722665687660116,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,HHD.2,HHD,B cells + Mono,CD19,53,16,0.3018867924528302,0.41509433962264153,0.3702251033962898,Healthy PBMMC 'B cells + Mono' clusters monocytes with B cells.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,HHD.2,HHD,B cells + Mono,MS4A1,53,35,0.660377358490566,2.358490566037736,1.4613916446577828,Healthy PBMMC 'B cells + Mono' clusters monocytes with B cells.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,HHD.2,HHD,B cells + Mono,CD22,53,24,0.4528301886792453,0.8490566037735849,0.7451868220320288,Healthy PBMMC 'B cells + Mono' clusters monocytes with B cells.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,HHD.2,HHD,Erythrocytes,CD19,33,7,0.21212121212121213,0.30303030303030304,0.14641077771331323,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,HHD.2,HHD,Erythrocytes,MS4A1,33,2,0.06060606060606061,0.06060606060606061,0.024752482320323135,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,HHD.2,HHD,Erythrocytes,CD22,33,7,0.21212121212121213,0.21212121212121213,0.15722524577921088,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,HHD.2,HHD,HHD.1,CD19,20,13,0.65,1.05,0.9331286162137985,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,HHD.2,HHD,HHD.1,MS4A1,20,8,0.4,1.2,0.7896768271923065,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,HHD.2,HHD,HHD.1,CD22,20,12,0.6,0.85,0.8340798765420914,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,HHD.2,HHD,HHD.2,CD19,4760,2573,0.5405462184873949,0.9258403361344538,0.6387486468280564,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,HHD.2,HHD,HHD.2,MS4A1,4760,1156,0.24285714285714285,0.625,0.35144261887469214,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,HHD.2,HHD,HHD.2,CD22,4760,2220,0.46638655462184875,0.7298319327731092,0.5443897502011612,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,HHD.2,HHD,T cells + NK,CD19,145,17,0.11724137931034483,0.13793103448275862,0.15831807728471428,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,HHD.2,HHD,T cells + NK,MS4A1,145,11,0.07586206896551724,0.07586206896551724,0.10487105312018559,Author-annotated cell cluster.
+GSE132509,pediatric_ball_diagnosis_only,True,False,True,HHD.2,HHD,T cells + NK,CD22,145,6,0.041379310344827586,0.07586206896551724,0.06106628960576551,Author-annotated cell cluster.
+GSE132509,healthy_pediatric_bm_reference,False,False,True,PBMMC.1,Healthy_Pediatric_PBMMC,B cells + Mono,CD19,898,241,0.26837416481069043,0.44988864142538976,0.39274721703842647,Healthy PBMMC 'B cells + Mono' clusters monocytes with B cells.
+GSE132509,healthy_pediatric_bm_reference,False,False,True,PBMMC.1,Healthy_Pediatric_PBMMC,B cells + Mono,MS4A1,898,136,0.1514476614699332,0.38084632516703787,0.2331209678227758,Healthy PBMMC 'B cells + Mono' clusters monocytes with B cells.
+GSE132509,healthy_pediatric_bm_reference,False,False,True,PBMMC.1,Healthy_Pediatric_PBMMC,B cells + Mono,CD22,898,152,0.16926503340757237,0.2383073496659243,0.2167034795993155,Healthy PBMMC 'B cells + Mono' clusters monocytes with B cells.
+GSE132509,healthy_pediatric_bm_reference,False,False,True,PBMMC.1,Healthy_Pediatric_PBMMC,ETV6.RUNX1.1,CD19,1,0,0.0,0.0,0.0,Author-annotated cell cluster.
+GSE132509,healthy_pediatric_bm_reference,False,False,True,PBMMC.1,Healthy_Pediatric_PBMMC,ETV6.RUNX1.1,MS4A1,1,0,0.0,0.0,0.0,Author-annotated cell cluster.
+GSE132509,healthy_pediatric_bm_reference,False,False,True,PBMMC.1,Healthy_Pediatric_PBMMC,ETV6.RUNX1.1,CD22,1,0,0.0,0.0,0.0,Author-annotated cell cluster.
+GSE132509,healthy_pediatric_bm_reference,False,False,True,PBMMC.1,Healthy_Pediatric_PBMMC,ETV6.RUNX1.4,CD19,1,1,1.0,1.0,1.6116816997528076,Author-annotated cell cluster.
+GSE132509,healthy_pediatric_bm_reference,False,False,True,PBMMC.1,Healthy_Pediatric_PBMMC,ETV6.RUNX1.4,MS4A1,1,0,0.0,0.0,0.0,Author-annotated cell cluster.
+GSE132509,healthy_pediatric_bm_reference,False,False,True,PBMMC.1,Healthy_Pediatric_PBMMC,ETV6.RUNX1.4,CD22,1,0,0.0,0.0,0.0,Author-annotated cell cluster.
+GSE132509,healthy_pediatric_bm_reference,False,False,True,PBMMC.1,Healthy_Pediatric_PBMMC,Erythrocytes,CD19,68,2,0.029411764705882353,0.029411764705882353,0.011596288532018661,Author-annotated cell cluster.
+GSE132509,healthy_pediatric_bm_reference,False,False,True,PBMMC.1,Healthy_Pediatric_PBMMC,Erythrocytes,MS4A1,68,2,0.029411764705882353,0.029411764705882353,0.013633138116668253,Author-annotated cell cluster.
+GSE132509,healthy_pediatric_bm_reference,False,False,True,PBMMC.1,Healthy_Pediatric_PBMMC,Erythrocytes,CD22,68,4,0.058823529411764705,0.058823529411764705,0.037268051329781025,Author-annotated cell cluster.
+GSE132509,healthy_pediatric_bm_reference,False,False,True,PBMMC.1,Healthy_Pediatric_PBMMC,HHD.1,CD19,6,0,0.0,0.0,0.0,Author-annotated cell cluster.
+GSE132509,healthy_pediatric_bm_reference,False,False,True,PBMMC.1,Healthy_Pediatric_PBMMC,HHD.1,MS4A1,6,0,0.0,0.0,0.0,Author-annotated cell cluster.
+GSE132509,healthy_pediatric_bm_reference,False,False,True,PBMMC.1,Healthy_Pediatric_PBMMC,HHD.1,CD22,6,1,0.16666666666666666,0.16666666666666666,0.23776831229527792,Author-annotated cell cluster.
+GSE132509,healthy_pediatric_bm_reference,False,False,True,PBMMC.1,Healthy_Pediatric_PBMMC,T cells + NK,CD19,628,8,0.012738853503184714,0.012738853503184714,0.020014973013264357,Author-annotated cell cluster.
+GSE132509,healthy_pediatric_bm_reference,False,False,True,PBMMC.1,Healthy_Pediatric_PBMMC,T cells + NK,MS4A1,628,6,0.009554140127388535,0.009554140127388535,0.01297388183083504,Author-annotated cell cluster.
+GSE132509,healthy_pediatric_bm_reference,False,False,True,PBMMC.1,Healthy_Pediatric_PBMMC,T cells + NK,CD22,628,10,0.01592356687898089,0.01910828025477707,0.027058104231099413,Author-annotated cell cluster.
+GSE132509,healthy_pediatric_bm_reference,False,False,True,PBMMC.2,Healthy_Pediatric_PBMMC,B cells + Mono,CD19,607,86,0.1416803953871499,0.23064250411861614,0.15447555121519224,Healthy PBMMC 'B cells + Mono' clusters monocytes with B cells.
+GSE132509,healthy_pediatric_bm_reference,False,False,True,PBMMC.2,Healthy_Pediatric_PBMMC,B cells + Mono,MS4A1,607,111,0.1828665568369028,0.7116968698517299,0.3070769618822283,Healthy PBMMC 'B cells + Mono' clusters monocytes with B cells.
+GSE132509,healthy_pediatric_bm_reference,False,False,True,PBMMC.2,Healthy_Pediatric_PBMMC,B cells + Mono,CD22,607,101,0.16639209225700163,0.257001647446458,0.17959411317080604,Healthy PBMMC 'B cells + Mono' clusters monocytes with B cells.
+GSE132509,healthy_pediatric_bm_reference,False,False,True,PBMMC.2,Healthy_Pediatric_PBMMC,Erythrocytes,CD19,1863,46,0.024691358024691357,0.026301663982823402,0.01827159226420613,Author-annotated cell cluster.
+GSE132509,healthy_pediatric_bm_reference,False,False,True,PBMMC.2,Healthy_Pediatric_PBMMC,Erythrocytes,MS4A1,1863,127,0.06816961889425657,0.08373590982286634,0.05449879831737942,Author-annotated cell cluster.
+GSE132509,healthy_pediatric_bm_reference,False,False,True,PBMMC.2,Healthy_Pediatric_PBMMC,Erythrocytes,CD22,1863,67,0.035963499731615674,0.03757380568974772,0.026940761764908245,Author-annotated cell cluster.
+GSE132509,healthy_pediatric_bm_reference,False,False,True,PBMMC.2,Healthy_Pediatric_PBMMC,T cells + NK,CD19,626,10,0.01597444089456869,0.020766773162939296,0.020154854455314123,Author-annotated cell cluster.
+GSE132509,healthy_pediatric_bm_reference,False,False,True,PBMMC.2,Healthy_Pediatric_PBMMC,T cells + NK,MS4A1,626,28,0.04472843450479233,0.05910543130990415,0.053034165344489646,Author-annotated cell cluster.
+GSE132509,healthy_pediatric_bm_reference,False,False,True,PBMMC.2,Healthy_Pediatric_PBMMC,T cells + NK,CD22,626,14,0.022364217252396165,0.023961661341853034,0.026049889885960294,Author-annotated cell cluster.
+GSE132509,healthy_pediatric_bm_reference,False,False,True,PBMMC.3,Healthy_Pediatric_PBMMC,B cells + Mono,CD19,1239,207,0.16707021791767554,0.23728813559322035,0.222049468871179,Healthy PBMMC 'B cells + Mono' clusters monocytes with B cells.
+GSE132509,healthy_pediatric_bm_reference,False,False,True,PBMMC.3,Healthy_Pediatric_PBMMC,B cells + Mono,MS4A1,1239,272,0.2195318805488297,0.6101694915254238,0.4049581666450716,Healthy PBMMC 'B cells + Mono' clusters monocytes with B cells.
+GSE132509,healthy_pediatric_bm_reference,False,False,True,PBMMC.3,Healthy_Pediatric_PBMMC,B cells + Mono,CD22,1239,172,0.13882163034705408,0.17029862792574657,0.1781958928985688,Healthy PBMMC 'B cells + Mono' clusters monocytes with B cells.
+GSE132509,healthy_pediatric_bm_reference,False,False,True,PBMMC.3,Healthy_Pediatric_PBMMC,Erythrocytes,CD19,252,17,0.06746031746031746,0.07936507936507936,0.06000306918507531,Author-annotated cell cluster.
+GSE132509,healthy_pediatric_bm_reference,False,False,True,PBMMC.3,Healthy_Pediatric_PBMMC,Erythrocytes,MS4A1,252,31,0.12301587301587301,0.15079365079365079,0.10992677444739947,Author-annotated cell cluster.
+GSE132509,healthy_pediatric_bm_reference,False,False,True,PBMMC.3,Healthy_Pediatric_PBMMC,Erythrocytes,CD22,252,15,0.05952380952380952,0.06349206349206349,0.03915298641437576,Author-annotated cell cluster.
+GSE132509,healthy_pediatric_bm_reference,False,False,True,PBMMC.3,Healthy_Pediatric_PBMMC,HHD.1,CD19,2,1,0.5,0.5,0.8748478293418884,Author-annotated cell cluster.
+GSE132509,healthy_pediatric_bm_reference,False,False,True,PBMMC.3,Healthy_Pediatric_PBMMC,HHD.1,MS4A1,2,0,0.0,0.0,0.0,Author-annotated cell cluster.
+GSE132509,healthy_pediatric_bm_reference,False,False,True,PBMMC.3,Healthy_Pediatric_PBMMC,HHD.1,CD22,2,0,0.0,0.0,0.0,Author-annotated cell cluster.
+GSE132509,healthy_pediatric_bm_reference,False,False,True,PBMMC.3,Healthy_Pediatric_PBMMC,T cells + NK,CD19,706,25,0.03541076487252125,0.036827195467422094,0.05434080544679766,Author-annotated cell cluster.
+GSE132509,healthy_pediatric_bm_reference,False,False,True,PBMMC.3,Healthy_Pediatric_PBMMC,T cells + NK,MS4A1,706,50,0.0708215297450425,0.11756373937677053,0.1324093517433145,Author-annotated cell cluster.
+GSE132509,healthy_pediatric_bm_reference,False,False,True,PBMMC.3,Healthy_Pediatric_PBMMC,T cells + NK,CD22,706,25,0.03541076487252125,0.03824362606232295,0.056761193545614354,Author-annotated cell cluster.

@@ -68,7 +68,7 @@ class TestPhase4StatisticsEngine(unittest.TestCase):
         self.assertLess(cd19_row["group_a_mean"], 0.0)
         self.assertLess(cd19_row["group_b_mean"], 0.0)
         self.assertLess(cd19_row["group_contrast"], -1.5)
-        self.assertEqual(cd19_row["statistical_method"], "limma_equivalent_smyth_ebayes_python")
+        self.assertEqual(cd19_row["statistical_method"], "python_smyth2004_ebayes_unbenchmarked_against_r_limma")
         self.assertEqual(cd19_row["estimation_status"], "estimated")
         self.assertTrue(np.isfinite(cd19_row["df_prior"]) and cd19_row["df_prior"] > 0)
 

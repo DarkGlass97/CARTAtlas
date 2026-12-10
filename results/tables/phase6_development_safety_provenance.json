@@ -1,91 +1,16 @@
 {
   "pipeline_name": "CARTAtlas",
   "repository_url": "https://github.com/DarkGlass97/CARTAtlas",
-  "analysis_name": "phase6_normal_bcell_development_and_safety",
-  "timestamp_utc": "2026-12-08T19:26:08.176160+00:00",
+  "analysis_name": "phase6_bcell_development_reconstructed_atlas",
+  "execution_date": "2026-12-10",
+  "timestamp_utc": "2026-12-10T09:23:17.531959+00:00",
   "organism": "Homo sapiens",
   "tax_id": 9606,
   "research_mode": "100% dry-lab computational research",
-  "python_version": "3.11.18",
-  "input_files": [
-    {
-      "path": "data/raw/bcell_reference/jardine2021_fetal_bm_citeseq.h5ad",
-      "exists": true,
-      "size_bytes": 170199028,
-      "sha256": "7fcd1c0647069892b920ee94ea6e0186efe71c0dec0a86757297aaaedd0973a0"
-    },
-    {
-      "path": "data/raw/bcell_reference/king2021_tonsil_bcells.h5ad",
-      "exists": true,
-      "size_bytes": 214369325,
-      "sha256": "604cd92bcae6a6f8078b02667aa16a34ebc8135454698886e746e54b47e39381"
-    },
-    {
-      "path": "data/processed/gse182434_normal_bcell_atlas.h5ad",
-      "exists": true,
-      "size_bytes": 25051615,
-      "sha256": "b7a4f89e8f4ee781ab4a35c3ee9c7841ce8e2a6eb46281e43b026ac3d7cdb74b"
-    },
-    {
-      "path": "data/raw/reference/gtex_normal_tissue_tpm.csv",
-      "exists": true,
-      "size_bytes": 6489,
-      "sha256": "f495159afedd8187f6eebdf4762e8ac595edbc6eeb47c5fdac8c13f1f9ce3861"
-    },
-    {
-      "path": "data/raw/reference/hpa_v26_three_targets_protein.csv",
-      "exists": true,
-      "size_bytes": 41521,
-      "sha256": "214f426b902529f4897353442747c91e87c13c8dae0b46e6becfe3d592132d6b"
-    }
-  ],
-  "config_versions": [
-    {
-      "path": "config/target_panels.yaml",
-      "exists": true,
-      "size_bytes": 1072,
-      "sha256": "5601b9fdf4668c4c19a46b71e5ed50afc17d763d7df358bf179013a71952a7c4",
-      "schema_version": "1.0"
-    },
-    {
-      "path": "config/bcell_atlas.yaml",
-      "exists": false
-    },
-    {
-      "path": "config/dataset_manifest.yaml",
-      "exists": true,
-      "size_bytes": 21024,
-      "sha256": "43ea065dff2cbc1315d3fb841fbb4d72a8ab5b3c29ef39ca83caeda57b1fbdba",
-      "schema_version": "2.0"
-    }
-  ],
-  "parameters": {
-    "approved_targets": [
-      "CD19",
-      "MS4A1",
-      "CD22"
-    ],
-    "hpa_release": "HPA_v26"
-  },
-  "datasets": [
-    "Jardine_2021",
-    "King_2021",
-    "GSE182434",
-    "GSE132509",
-    "GTEx_v10",
-    "HPA_v26"
-  ],
-  "evidence_gap_disclaimers": [
-    "RNA expression does not prove surface protein density or CAR recognition"
-  ],
-  "extra_metadata": {
-    "dev_output_files": [],
-    "safety_output_files": []
-  },
-  "execution_date": "2026-12-08",
-  "git_commit": "ed37702ba37fc7f00904662152135a324680b0b7",
-  "git_branch": "main",
+  "git_commit": "82570d74d690c8f9baf6c605184b6f29c0eaa3d7",
+  "git_branch": "release/r1",
   "git_dirty": true,
+  "python_version": "3.11.18",
   "software_versions": {
     "python": "3.11.18",
     "platform": "macOS-26.7.3-arm64-arm-64bit",
@@ -105,5 +30,72 @@
       "requests": "2.34.2",
       "alphagenome": "2.1.0"
     }
+  },
+  "input_files": [
+    {
+      "path": "data/processed/jardine2021_fetal_bm_blineage_reconstructed.h5ad",
+      "exists": true,
+      "size_bytes": 127136375,
+      "sha256": "c435c234b27b2b980705279b49489c8861dce527b7ceabdf44e118ac68759d81"
+    },
+    {
+      "path": "data/processed/king2021_tonsil_bcells_reconstructed.h5ad",
+      "exists": true,
+      "size_bytes": 686951824,
+      "sha256": "3939ff873545e8480f0eb0a4a3682319ee8c1ff9052cc0758bcc2f45b89e9801"
+    },
+    {
+      "path": "data/processed/gse182434_lbcl_reconstructed.h5ad",
+      "exists": true,
+      "size_bytes": 837909840,
+      "sha256": "e45855b45dabc8a592f055ab66c49a87234a60faeeee299884a5d90930964667"
+    }
+  ],
+  "config_versions": [
+    {
+      "path": "config/target_panels.yaml",
+      "exists": true,
+      "size_bytes": 1072,
+      "sha256": "5601b9fdf4668c4c19a46b71e5ed50afc17d763d7df358bf179013a71952a7c4",
+      "schema_version": "1.0"
+    },
+    {
+      "path": "config/bcell_atlas_markers.yaml",
+      "exists": true,
+      "size_bytes": 5859,
+      "sha256": "959c5ab051edb3a9d58a411c881a47bd7faf2cb33bcda852c04691651e5040fd",
+      "schema_version": "1.0"
+    },
+    {
+      "path": "config/normal_bcell_atlas_manifest.yaml",
+      "exists": true,
+      "size_bytes": 2462,
+      "sha256": "aaf3a970c60bfa76c2043472c1502da29bc2058e03be91ad928f9497715bb602",
+      "schema_version": "1.0"
+    }
+  ],
+  "parameters": {
+    "approved_targets": [
+      "CD19",
+      "MS4A1",
+      "CD22"
+    ],
+    "raw_layer": "raw_counts",
+    "reconstructed_inputs_only": true,
+    "sorting_fraction_stratified": true
+  },
+  "datasets": [
+    "Jardine_2021_Fetal_BM",
+    "King_2021_Tonsil",
+    "GSE182434"
+  ],
+  "evidence_gap_disclaimers": [
+    "RNA expression does not prove surface protein density or CAR recognition"
+  ],
+  "extra_metadata": {
+    "donor_metrics_csv": "results/tables/phase6_bcell_development_rna_donor_metrics.csv",
+    "rna_summary_csv": "results/tables/phase6_bcell_development_rna_summary.csv",
+    "protein_summary_csv": "results/tables/phase6_bcell_development_protein_summary.csv",
+    "gse132509_eval_csv": "results/tables/phase6_gse132509_pediatric_evaluation.csv"
   }
 }

@@ -33,5 +33,6 @@ For `GSE32018` (`GPL6480`), `adata.uns["probe_mapping_audit"]` records:
 * `ambiguous_or_unmapped_probes_excluded` (empty, `---`, or multi-gene `///` / `;` mappings)
 * `unambiguous_probes_retained`
 * `duplicate_genes_count` and `duplicate_genes`
-* `duplicate_probe_rows_collapsed_by_mean`
+* `duplicate_probe_rows_collapsed_by_median`
 * `unique_hgnc_genes_exported`
+* Verified target probes (`CD19`: `A_23_P113572`; `MS4A1`: `A_23_P116371`; `CD22`: `A_23_P209055`, `A_23_P351286`, `A_24_P254106`).

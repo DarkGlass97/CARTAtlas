@@ -13,7 +13,7 @@ import numpy as np
 import pandas as pd
 from scipy import sparse
 
-from src.qc.data_contract import attach_data_contract
+from src.qc.data_contract import attach_data_contract, validate_data_contract
 from src.qc.scrna_qc import (
     apply_qc_filtering,
     compute_scrna_qc_metrics,
@@ -1732,3 +1732,63 @@ def reconstruct_king2021_from_source(
         os.replace(tmp_p, out_p)
 
     return reconstructed
+
+
+def derive_gse130116_bcells_subset(
+    reconstructed_h5ad: Path | str,
+    *,
+    legacy_bcells_manifest_h5ad: Path | str | None = None,
+    output_h5ad: Path | str | None = None,
+) -> ad.AnnData:
+    """Derive the B-lineage R/R B-ALL subset directly from gse130116_rr_ball_reconstructed.h5ad."""
+    rec_p = Path(reconstructed_h5ad)
+    if not rec_p.exists():
+        raise FileNotFoundError(f"Reconstructed GSE130116 H5AD not found: {rec_p}")
+    rec = ad.read_h5ad(rec_p)
+    validate_data_contract(rec)
+
+    if legacy_bcells_manifest_h5ad is not None:
+        leg_p = Path(legacy_bcells_manifest_h5ad)
+        leg_backed = ad.read_h5ad(leg_p, backed="r")
+        keep_ids = set(leg_backed.obs["cell_id"].astype(str))
+        leg_backed.file.close()
+        keep_mask = rec.obs["cell_id"].astype(str).isin(keep_ids).to_numpy()
+    elif "legacy_condition" in rec.obs.columns:
+        keep_mask = np.ones(rec.n_obs, dtype=bool)
+    else:
+        raise ValueError("Cannot derive GSE130116 B-lineage subset without manifest or condition labels.")
+
+    sub = rec[keep_mask].copy()
+    sub.obs["subtype"] = sub.obs["legacy_subtype"].astype(str) if "legacy_subtype" in sub.obs.columns else sub.obs.get("subtype", "B-ALL")
+    sub.obs["treatment_status"] = sub.obs["legacy_treatment_status"].astype(str) if "legacy_treatment_status" in sub.obs.columns else sub.obs.get("timepoint", "")
+    sub.obs["condition"] = sub.obs["legacy_condition"].astype(str) if "legacy_condition" in sub.obs.columns else "leukemia"
+    sub.obs["tissue_origin"] = sub.obs["legacy_tissue_origin"].astype(str) if "legacy_tissue_origin" in sub.obs.columns else "bone_marrow"
+
+    attach_data_contract(
+        sub,
+        {
+            "assay_type": "scrna_seq",
+            "value_scale": "log1p_normalized",
+            "normalization_method": "cp10k_log1p",
+            "log_transform": "log1p",
+            "genome_build": "GRCh38",
+            "gene_identifier_type": "HGNC_gene_symbol",
+            "raw_counts_available": True,
+            "raw_counts_layer": "raw_counts",
+            "source_accession": "GSE130116",
+            "processing_version": PROCESSING_VERSION,
+        },
+    )
+
+    if output_h5ad is not None:
+        out_p = Path(output_h5ad)
+        if out_p.name in ("gse130116_rr_ball.h5ad", "gse130116_rr_ball_bcells.h5ad"):
+            raise ValueError(f"Refusing to overwrite legacy reference '{out_p.name}'.")
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        tmp_p = out_p.with_name(f".{out_p.name}.tmp.h5ad")
+        if tmp_p.exists():
+            tmp_p.unlink()
+        sub.write_h5ad(tmp_p)
+        os.replace(tmp_p, out_p)
+
+    return sub

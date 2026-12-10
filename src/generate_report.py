@@ -1178,7 +1178,9 @@ def generate_three_target_scientific_report(
     )
 
     lbcl_det_main = loaded["rna_det"][
-        (loaded["rna_det"]["disease"] == "LBCL") & (loaded["rna_det"]["detection_threshold"] == 0.0)
+        (loaded["rna_det"]["disease"] == "LBCL")
+        & (loaded["rna_det"]["detection_basis"] == "raw_counts")
+        & (loaded["rna_det"]["detection_threshold"] == 0.0)
     ][
         [
             "subtype",
@@ -1227,7 +1229,9 @@ def generate_three_target_scientific_report(
         ]
     ]
     ball_det = loaded["rna_det"][
-        (loaded["rna_det"]["disease"] == "R/R B-ALL") & (loaded["rna_det"]["detection_threshold"] == 0.0)
+        (loaded["rna_det"]["disease"] == "R/R B-ALL")
+        & (loaded["rna_det"]["detection_basis"] == "raw_counts")
+        & (loaded["rna_det"]["detection_threshold"] == 0.0)
     ][
         [
             "subtype",
@@ -1343,6 +1347,52 @@ def generate_three_target_scientific_report(
     ]
     n_missing_hpa = int((loaded["safety_profile"]["hpa_protein_status"] == "missing_protein_evidence").sum())
 
+    # Build dynamic MCL & R/R B-ALL summary statistics from validated tables (CRIT-03)
+    def _mcl_row(fam: str, sym: str) -> pd.Series:
+        sub = loaded["mcl_ebayes"][
+            (loaded["mcl_ebayes"]["testing_family"] == fam)
+            & (loaded["mcl_ebayes"]["gene_symbol"] == sym)
+        ]
+        if sub.empty:
+            raise ValueError(f"Missing MCL eBayes row for family={fam!r}, gene={sym!r}.")
+        return sub.iloc[0]
+
+    mcl_all_cd19 = _mcl_row("mcl_vs_all_normal_controls", "CD19")
+    mcl_ln_cd19 = _mcl_row("mcl_vs_normal_lymph_node", "CD19")
+    mcl_ton_cd19 = _mcl_row("mcl_vs_reactive_tonsil", "CD19")
+    mcl_all_ms4a1 = _mcl_row("mcl_vs_all_normal_controls", "MS4A1")
+    mcl_all_cd22 = _mcl_row("mcl_vs_all_normal_controls", "CD22")
+    mcl_ln_ms4a1 = _mcl_row("mcl_vs_normal_lymph_node", "MS4A1")
+    mcl_ton_ms4a1 = _mcl_row("mcl_vs_reactive_tonsil", "MS4A1")
+    mcl_ln_cd22 = _mcl_row("mcl_vs_normal_lymph_node", "CD22")
+    mcl_ton_cd22 = _mcl_row("mcl_vs_reactive_tonsil", "CD22")
+
+    mcl_df_prior = float(mcl_all_cd19["df_prior"])
+    mcl_note_str = str(mcl_all_cd19.get("note", f"Smyth empirical Bayes prior d0={mcl_df_prior:.2f}"))
+    mcl_min_mean = float(
+        min(
+            loaded["mcl_ebayes"]["group_a_mean"].min(),
+            loaded["mcl_ebayes"]["group_b_mean"].min(),
+        )
+    )
+    mcl_max_mean = float(
+        max(
+            loaded["mcl_ebayes"]["group_a_mean"].max(),
+            loaded["mcl_ebayes"]["group_b_mean"].max(),
+        )
+    )
+    mcl_method_str = str(mcl_all_cd19["statistical_method"])
+
+    def _ball_row(sym: str) -> pd.Series:
+        sub = loaded["ball_deseq2"][loaded["ball_deseq2"]["gene_symbol"] == sym]
+        if sub.empty:
+            raise ValueError(f"Missing R/R B-ALL paired DESeq2 row for gene={sym!r}.")
+        return sub.iloc[0]
+
+    ball_cd19 = _ball_row("CD19")
+    ball_ms4a1 = _ball_row("MS4A1")
+    ball_cd22 = _ball_row("CD22")
+
     report_text = f"""# CARTAtlas — Validated Three-Target Scientific Report (`CD19`, `MS4A1` [CD20], `CD22`)
 
 **Project:** CARTAtlas  
@@ -1363,7 +1413,7 @@ def generate_three_target_scientific_report(
 - **Strict Organism & Genome Scope:** *Homo sapiens* (`tax_id: 9606`), reference genome build `GRCh38`.
 - **Strict Analytical Target Panel:** `CD19` (Gene ID `930`, UniProt `P15391`), `MS4A1` / CD20 (Gene ID `931`, UniProt `P11836`), and `CD22` (Gene ID `933`, UniProt `P20273`) **only**. All former alternative targets and intracellular/lineage-marker panels were retired in Phase 1 and are blocked by fail-fast validation (`src/panels.py`, `src/validation.py`).
 - **Approved B-Cell Malignancy Scope:** Large B-Cell Lymphoma (`LBCL`), Mantle Cell Lymphoma (`MCL`), and Relapsed/Refractory B-Cell Precursor Acute Lymphoblastic Leukemia (`R/R B-ALL`).
-- **Evidence Governance:** RNA transcript detection (`counts > 0`), measured CITE-seq surface protein (absent in current developmental cohorts), HPA v26.0 protein IHC, observed transcript variation, *in silico* variant predictions, and experimentally demonstrated escape (requires verifiable citation) are strictly separated in code, tables, figures, and this report.
+- **Evidence Governance:** RNA transcript detection (`counts > 0`), measured CITE-seq surface protein (`Jardine_2021` `CD19`, `CD20`/`MS4A1`, `CD22` ADT present; absent in `King_2021` and primary disease cohorts `GSE182434`/`GSE32018`/`GSE130116`), HPA v26.0 protein IHC, observed transcript variation, *in silico* variant predictions, and experimentally demonstrated escape (requires verifiable citation) are strictly separated in code, tables, figures, and this report.
 
 ---
 
@@ -1381,7 +1431,7 @@ Curated NCBI RefSeq **MANE Select** mRNA and CDS records for `CD19`, `MS4A1`, an
 
 ## 3. Source dataset and preprocessing methodology
 
-Every primary cohort and normal developmental/safety reference is registered in `config/dataset_manifest.yaml` with accession verification, sorting/enrichment metadata, inclusion status, and SHA-256 verification (`25` verified raw/reference files locally). Accession-specific preprocessing adapters (`src/preprocessing/scrna_adapters.py`, `src/preprocessing/microarray_adapter.py`) preserve unmodified raw count matrices separately from normalized layers, preserve GEO log2 ratios for Agilent microarrays, and enforce `GSE184031` exclusion from malignant B-cell quantification (`CD19`-depleted TME-only cohort). `GSE132509` remains `pending_download` and excluded from active runs.
+Every primary cohort and normal developmental/safety reference is registered in `config/dataset_manifest.yaml` with accession verification, sorting/enrichment metadata, inclusion status, and SHA-256 verification. Accession-specific preprocessing adapters (`src/preprocessing/scrna_adapters.py`, `src/preprocessing/microarray_adapter.py`, `src/preprocessing/stage4_complementary_adapters.py`) preserve unmodified raw count matrices separately from normalized layers, preserve GEO log2 ratios for Agilent microarrays, and enforce `GSE184031` exclusion from malignant B-cell quantification (`CD19`-depleted TME-only cohort).
 
 {dataframe_to_markdown(ds_df)}
 
@@ -1389,7 +1439,7 @@ Every primary cohort and normal developmental/safety reference is registered in 
 
 ## 4. B-cell developmental expression
 
-Normal human B-cell expression is strictly stratified by `(source_dataset, tissue_origin, age_group, stage, donor_id)` without pooling fetal bone marrow (`Jardine_2021_Fetal_BM`) with pediatric tonsil (`King_2021_Tonsil`) or single-donor adult FACS tonsil control (`GSE182434_Tonsil_T2`, `n=20` Plasma Cells). Four canonical stages (`{', '.join(dev_unsampled)}`) remain `not_sampled_in_dataset`. Single-donor and pooled-donor strata (`Jardine_2021_Fetal_BM`, `King_2021` 5-year and 9-year strata, `GSE182434_Tonsil_T2`) are explicitly labeled `single_donor_or_pooled_descriptive_only` (`population_level_estimate_permitted = False`). Measured CITE-seq ADT protein channels are **unavailable** (`0` ADT features in both `.h5ad` files; `measured_protein_available = False` across all 153 rows in `phase6_bcell_development_protein_summary.csv`).
+Normal human B-cell expression is strictly stratified by `(source_dataset, tissue_origin, age_group, sorting_fraction, stage, donor_id)` without pooling fetal bone marrow (`Jardine_2021_Fetal_BM`) with pediatric tonsil (`King_2021_Tonsil`) or single-donor adult FACS tonsil control (`GSE182434_Tonsil_T2`, `n=20` Plasma Cells). Four canonical stages (`{', '.join(dev_unsampled)}`) remain `not_sampled_in_dataset`. Single-donor and pooled-donor strata (`Jardine_2021_Fetal_BM`, `King_2021` 5-year and 9-year strata, `GSE182434_Tonsil_T2`) are explicitly labeled `single_donor_or_pooled_descriptive_only` (`population_level_estimate_permitted = False`). Measured CITE-seq ADT protein channels for `CD19`, `CD20` (`MS4A1`), and `CD22` are preserved in `Jardine_2021_Fetal_BM` (`measured_protein_available = True`, `surface_protein_source = cite_seq_adt`), whereas `King_2021_Tonsil` and `GSE182434_Tonsil_T2` lack ADT (`unavailable_in_dataset` / `not_measured_in_dataset`).
 
 {dataframe_to_markdown(dev_sampled)}
 
@@ -1411,7 +1461,7 @@ In `GSE182434` (`10x` scRNA-seq; `3` ABC donors `2,498` B-enriched cells; `1` GC
 
 ## 6. MCL results
 
-In `GSE32018` (`GPL6480` Agilent 4x44K bulk microarray; `24` MCL tumours vs. `13` normal B-cell controls comprising `7` reactive lymph nodes and `6` reactive tonsils), the original values are normalized Agilent `log2` ratios (`log2_ratio_normalized`, group medians `3.81–6.53`). Contrasts are computed cleanly as `mean(log2_ratio_MCL) - mean(log2_ratio_Control)` using Smyth empirical Bayes moderated *t*-tests (`d0 = 2.45`, `s0^2 = 0.0715` across `19,528` genes), without clipping or cross-platform pooling against scRNA-seq. Sensitivity contrasts vs. lymph node (`n=7`) vs. tonsil (`n=6`) demonstrate control-site dependence: `CD19` is nominally lower vs. tonsil (`log2FC = -1.07`, `FDR = 0.044`) and all controls (`log2FC = -0.81`, `FDR = 0.062`) than vs. lymph node (`log2FC = -0.58`, `FDR = 0.436`); `MS4A1` and `CD22` show modest non-significant differences vs. combined controls (`FDR = 0.258`).
+In `GSE32018` (`GPL6480` Agilent 4x44K bulk microarray; `24` MCL tumours vs. `13` normal B-cell controls comprising `7` reactive lymph nodes and `6` reactive tonsils), the original values are normalized Agilent `log2` ratios (`log2_ratio_normalized`, group means `{mcl_min_mean:.2f}–{mcl_max_mean:.2f}`). Contrasts are computed cleanly as `mean(log2_ratio_MCL) - mean(log2_ratio_Control)` using `{mcl_method_str}` ({mcl_note_str}), without clipping or cross-platform pooling against scRNA-seq. Sensitivity contrasts vs. lymph node (`n=7`) vs. tonsil (`n=6`) demonstrate control-site dependence: `CD19` differs vs. tonsil (`log2FC = {float(mcl_ton_cd19['log2_fold_change']):+.2f}`, `FDR = {float(mcl_ton_cd19['fdr_bh']):.3f}`), vs. lymph node (`log2FC = {float(mcl_ln_cd19['log2_fold_change']):+.2f}`, `FDR = {float(mcl_ln_cd19['fdr_bh']):.3f}`), and vs. combined controls (`log2FC = {float(mcl_all_cd19['log2_fold_change']):+.2f}`, `FDR = {float(mcl_all_cd19['fdr_bh']):.3f}`); `MS4A1` (`all_ctrl log2FC = {float(mcl_all_ms4a1['log2_fold_change']):+.2f}`, `FDR = {float(mcl_all_ms4a1['fdr_bh']):.3f}`; `LN log2FC = {float(mcl_ln_ms4a1['log2_fold_change']):+.2f}`; `tonsil log2FC = {float(mcl_ton_ms4a1['log2_fold_change']):+.2f}`) and `CD22` (`all_ctrl log2FC = {float(mcl_all_cd22['log2_fold_change']):+.2f}`, `FDR = {float(mcl_all_cd22['fdr_bh']):.3f}`; `LN log2FC = {float(mcl_ln_cd22['log2_fold_change']):+.2f}`; `tonsil log2FC = {float(mcl_ton_cd22['log2_fold_change']):+.2f}`) are reported directly from the validated contrast table.
 
 {dataframe_to_markdown(mcl_disp)}
 
@@ -1419,7 +1469,7 @@ In `GSE32018` (`GPL6480` Agilent 4x44K bulk microarray; `24` MCL tumours vs. `13
 
 ## 7. R/R B-ALL longitudinal results
 
-Metadata verification of `GSE130116` (`10x` scRNA-seq) identified **`n = 7` matched longitudinal patient pairs** (`ETV001–ETV005` `ETV6-RUNX1` and `PH001–PH002` `Ph+`) with paired `diagnosis` and `relapse` B-lineage raw count pseudobulks (sorted as a `1:5 CD19+ / CD19-CD45+` mixture, not `CD19`-only FACS). Paired `pydeseq2` Wald modeling (`~ patient_id + timepoint`) shows moderate directional `CD19` RNA reduction at relapse (`log2FC = -0.5262`, 95% CI `[-1.0617, 0.0093]`, raw `p = 0.0541`, BH `FDR = 0.1624`), while `MS4A1` (`log2FC = +0.2935`, `FDR = 0.4601`) and `CD22` (`log2FC = +0.1774`, `FDR = 0.4601`) show non-significant directional increases.
+Metadata verification of `GSE130116` (`10x` scRNA-seq) identified **`n = {int(ball_cd19['paired_sample_size'])}` matched longitudinal patient pairs** (`ETV001–ETV005` `ETV6-RUNX1` and `PH001–PH002` `Ph+`) with paired `diagnosis` and `relapse` B-lineage raw count pseudobulks (sorted as a `1:5 CD19+ / CD19-CD45+` mixture, not `CD19`-only FACS). Paired `pydeseq2` Wald modeling (`~ patient_id + timepoint`) shows `CD19` RNA shift at relapse (`log2FC = {float(ball_cd19['log2_fold_change']):+.4f}`, 95% CI `[{float(ball_cd19['ci_95_lower']):.4f}, {float(ball_cd19['ci_95_upper']):.4f}]`, raw `p = {float(ball_cd19['p_value']):.4f}`, BH `FDR = {float(ball_cd19['fdr_bh']):.4f}`), while `MS4A1` (`log2FC = {float(ball_ms4a1['log2_fold_change']):+.4f}`, `FDR = {float(ball_ms4a1['fdr_bh']):.4f}`) and `CD22` (`log2FC = {float(ball_cd22['log2_fold_change']):+.4f}`, `FDR = {float(ball_cd22['fdr_bh']):.4f}`) show their respective longitudinal shifts.
 
 {dataframe_to_markdown(ball_disp)}
 
@@ -1483,8 +1533,8 @@ Normal-tissue off-tumor risk separates **GTEx v10** median RNA expression (TPM) 
 
 ## 11. Statistical limitations
 
-1. **RNA ≠ Surface Protein:** None of the active malignant (`GSE182434`, `GSE32018`, `GSE130116`) or normal developmental (`Jardine_2021`, `King_2021`) cohorts provide matched surface-protein CITE-seq ADT or flow-cytometric MFI; RNA drop-out and low detection do not prove epitope loss.
-2. **Sample Size & Paired Power:** `GSE182434` GCB (`n=1` donor), `King_2021` ages 5/9 (`n=1` each), and `Jardine_2021` (`pooled`) cannot support population-level variance estimation. `GSE130116` paired DESeq2 (`n=7` patient pairs) has limited statistical power (`CD19` raw `p = 0.0541`, BH `FDR = 0.1624`) and must not be overinterpreted as null evidence against clinical relapse escape.
+1. **RNA ≠ Surface Protein:** Primary malignant cohorts (`GSE182434`, `GSE32018`, `GSE130116`) and `King_2021_Tonsil` lack matched surface-protein CITE-seq ADT; only `Jardine_2021_Fetal_BM` and complementary B-ALL cohort `GSE153358` provide measured CITE-seq ADT for `CD19`, `CD20`, and `CD22`. RNA drop-out and low detection never prove epitope loss.
+2. **Sample Size & Paired Power:** `GSE182434` GCB (`n=1` donor), `King_2021` ages 5/9 (`n=1` each), and `Jardine_2021` (`pooled`) cannot support population-level variance estimation. `GSE130116` paired DESeq2 (`n={int(ball_cd19['paired_sample_size'])}` patient pairs) has limited statistical power (`CD19` raw `p = {float(ball_cd19['p_value']):.4f}`, BH `FDR = {float(ball_cd19['fdr_bh']):.4f}`) and must not be overinterpreted as null evidence against clinical relapse escape.
 3. **Sorting & Platform Heterogeneity:** `GSE182434` is FACS-enriched for `CD19+CD20+` B cells; `GSE130116` mixes `CD19+` and `CD19-CD45+` blasts (`1:5`); `GSE32018` (`log2` ratio microarray) cannot be placed on the same numeric scale as scRNA-seq; and `Rscript`/`limma` is replaced by its Python Smyth empirical Bayes equivalent due to R not being installed in this runtime (`{sw_info['r_limma_environment']}`).
 4. **In Silico Saturation Limits:** All `32,300` AlphaMissense substitutions and `9,000` AlphaGenome SNVs are computationally enumerated (`is_observed_human_or_tumor_variant = False`) and do not establish tumour allele frequencies or CAR-T epitope escape.
 

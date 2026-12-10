@@ -2,13 +2,13 @@
   "pipeline_name": "CARTAtlas",
   "repository_url": "https://github.com/DarkGlass97/CARTAtlas",
   "analysis_name": "phase8_three_target_scientific_report",
-  "execution_date": "2026-12-08",
-  "timestamp_utc": "2026-12-08T19:50:31.849784+00:00",
+  "execution_date": "2026-12-10",
+  "timestamp_utc": "2026-12-10T09:23:24.383959+00:00",
   "organism": "Homo sapiens",
   "tax_id": 9606,
   "research_mode": "100% dry-lab computational research",
-  "git_commit": "ed37702ba37fc7f00904662152135a324680b0b7",
-  "git_branch": "main",
+  "git_commit": "82570d74d690c8f9baf6c605184b6f29c0eaa3d7",
+  "git_branch": "release/r1",
   "git_dirty": true,
   "python_version": "3.11.18",
   "software_versions": {
@@ -41,14 +41,14 @@
     {
       "path": "results/tables/phase4_lbcl_descriptive_summary.csv",
       "exists": true,
-      "size_bytes": 2176,
-      "sha256": "8b83304d51c6c2ebfd991fccc2b877326eb840eb3e97876a7b65b84b920f24dc"
+      "size_bytes": 2261,
+      "sha256": "8a8ae829ccb64e2eb337494ae92f4c95b5a7278abd7a350e2d0d1ab70b31bb22"
     },
     {
       "path": "results/tables/phase4_mcl_microarray_ebayes.csv",
       "exists": true,
-      "size_bytes": 8979,
-      "sha256": "31b54e7cd25704fee132742dc3c4d8c5090b85cece2be62eb8dcccdb6e5589d5"
+      "size_bytes": 9183,
+      "sha256": "6f930ba5a1611ab146dd1d218cf432516d3b158c2a1686f94d86fd813925b2d6"
     },
     {
       "path": "results/tables/phase4_rr_ball_paired_pseudobulk_stats.csv",
@@ -59,50 +59,50 @@
     {
       "path": "results/tables/phase4_rr_ball_pseudobulk_counts.csv",
       "exists": true,
-      "size_bytes": 2572,
-      "sha256": "0702f51d534a58ff46707ea73e5eb19eebe4cdc94d27d0145be871fba45543a6"
+      "size_bytes": 2488,
+      "sha256": "6bdb3ddc14660c1957a31602fc3cc31aa66aa027198cf73689e126e64b4562c7"
     },
     {
       "path": "results/tables/phase4_antigen_escape_treatment_shifts.csv",
       "exists": true,
-      "size_bytes": 2471,
-      "sha256": "bfb0d051c38849a83e67ff5456d3645896912510fff4847ec9d455104adfeb5d"
+      "size_bytes": 2475,
+      "sha256": "954dc6abf102eec798afd2d1b77f6198e9600d26b60f9532af5a58c743bed6fa"
     },
     {
       "path": "results/tables/phase5_rna_detection_summary.csv",
       "exists": true,
-      "size_bytes": 130716,
-      "sha256": "e41bb9e316c9849a1a1cd72f4a60bc1071cfd4e8130d51c2e1baa5649d156615"
+      "size_bytes": 117926,
+      "sha256": "c73434016ce3150b74b62a565ad2636e28387f1b29a17bfe74223ecae489d1bc"
     },
     {
       "path": "results/tables/phase5_coexpression_summary.csv",
       "exists": true,
-      "size_bytes": 126275,
-      "sha256": "a438a01e5ffe3dee9aa48a1a482dbb24ace69591e80cfb97401aebac6bf4c65c"
+      "size_bytes": 119467,
+      "sha256": "900e970aa747987ac8a0f82a2f015d18a2ba11f319f4cb862baed446e7ca6f19"
     },
     {
       "path": "results/tables/phase5_depth_and_threshold_sensitivity.csv",
       "exists": true,
-      "size_bytes": 211496,
-      "sha256": "e69606b2a1d7317a736d539a023027dad84de4f1b097c25bb41903e8c4328f3a"
+      "size_bytes": 200729,
+      "sha256": "40e5966c699f67d3c4a6dd15b690472bc3c65688684c98e2a2c0fa2434ef6317"
     },
     {
       "path": "results/tables/phase6_bcell_development_rna_summary.csv",
       "exists": true,
-      "size_bytes": 73817,
-      "sha256": "acd368d5c339def648695c14eac842ee3164979edeb5f2d884e945e9f6b94f1d"
+      "size_bytes": 116730,
+      "sha256": "a07ca167500b0ec89a7cade4a374504f303dacee213f80b800c2ea4dedf8be44"
     },
     {
       "path": "results/tables/phase6_bcell_development_protein_summary.csv",
       "exists": true,
-      "size_bytes": 65502,
-      "sha256": "3a275d1e1f9cb22c2f48aef5782499fd0a4db92e275b930c454cf321beec6dc6"
+      "size_bytes": 103979,
+      "sha256": "13d34f72ef0e5afc2562cfbbc075000d27558e905eb322b1631dc945fe89e416"
     },
     {
       "path": "results/tables/phase6_gse132509_pediatric_evaluation.csv",
       "exists": true,
-      "size_bytes": 869,
-      "sha256": "8c4af93c090102a3bfba946b2a078697d430963b3522c311654f3c1263c7bd19"
+      "size_bytes": 1029,
+      "sha256": "746ee012dcae9c87e550f59bda411f18a156e63027fe23db5c24ac280d984055"
     },
     {
       "path": "results/tables/phase6_safety_normal_tissue_profile.csv",
@@ -153,8 +153,8 @@
     {
       "path": "config/dataset_manifest.yaml",
       "exists": true,
-      "size_bytes": 23202,
-      "sha256": "e8bc93e36bcabc8f96f64f57036878830898475a4a17511483e1fe5ef49d40c0",
+      "size_bytes": 37940,
+      "sha256": "3d7dde00c4cd6c4b8d190c3ad86b3903340bd11c0e45bd1a3079d84cc8ba2294",
       "schema_version": "2.0"
     }
   ],

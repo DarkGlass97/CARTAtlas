@@ -2,23 +2,47 @@
   "pipeline_name": "CARTAtlas",
   "repository_url": "https://github.com/DarkGlass97/CARTAtlas",
   "analysis_name": "phase5_rna_detection_coexpression_and_selection_bias",
-  "timestamp_utc": "2026-12-08T19:13:09.195763+00:00",
+  "execution_date": "2026-12-10",
+  "timestamp_utc": "2026-12-10T08:22:43.215638+00:00",
   "organism": "Homo sapiens",
   "tax_id": 9606,
   "research_mode": "100% dry-lab computational research",
+  "git_commit": "82570d74d690c8f9baf6c605184b6f29c0eaa3d7",
+  "git_branch": "release/r1",
+  "git_dirty": true,
   "python_version": "3.11.18",
+  "software_versions": {
+    "python": "3.11.18",
+    "platform": "macOS-26.7.3-arm64-arm-64bit",
+    "r_limma_environment": "not_installed_python_smyth_ebayes_used",
+    "packages": {
+      "biopython": "1.88",
+      "pandas": "2.3.3",
+      "numpy": "2.4.6",
+      "scipy": "1.17.1",
+      "matplotlib": "3.11.2",
+      "anndata": "0.12.19",
+      "scanpy": "1.11.5",
+      "statsmodels": "0.15.0",
+      "pydeseq2": "0.5.4",
+      "pyyaml": "6.0.3",
+      "python-dotenv": "1.2.4",
+      "requests": "2.34.2",
+      "alphagenome": "2.1.0"
+    }
+  },
   "input_files": [
     {
-      "path": "data/processed/gse182434_lbcl_malignant_bcells.h5ad",
+      "path": "data/processed/gse182434_lbcl_malignant_bcells_reconstructed.h5ad",
       "exists": true,
-      "size_bytes": 84883418,
-      "sha256": "4764638a9a81a37caf3aa88cbfb6a82f1b9799cb2e120de6ecee49c517d31fae"
+      "size_bytes": 184943860,
+      "sha256": "c3cb8ba5d6f26c8de58af38bded93984cf6611552e7b95f4b02909012450d621"
     },
     {
-      "path": "data/processed/gse130116_rr_ball_bcells.h5ad",
+      "path": "data/processed/gse130116_rr_ball_bcells_reconstructed.h5ad",
       "exists": true,
-      "size_bytes": 334080701,
-      "sha256": "27cdf3baf6cb59bf658287ac7bb9b6c1424711134bfed3e8606fe6592705a29b"
+      "size_bytes": 745950959,
+      "sha256": "b50483b0ecbb0ae213925308e9192614dab01918d12fee664200f623ab49397e"
     }
   ],
   "config_versions": [
@@ -39,8 +63,8 @@
     {
       "path": "config/dataset_manifest.yaml",
       "exists": true,
-      "size_bytes": 20734,
-      "sha256": "6dde225d81a22030927ac6145410b9ef8cb699c942ea6c10e8c76e17e796b2f4",
+      "size_bytes": 37940,
+      "sha256": "3d7dde00c4cd6c4b8d190c3ad86b3903340bd11c0e45bd1a3079d84cc8ba2294",
       "schema_version": "2.0"
     }
   ],
@@ -98,29 +122,5 @@
     "phase5_coexpression_donor_metrics_csv": "results/tables/phase5_coexpression_donor_metrics.csv",
     "phase5_coexpression_summary_csv": "results/tables/phase5_coexpression_summary.csv",
     "phase5_depth_and_threshold_sensitivity_csv": "results/tables/phase5_depth_and_threshold_sensitivity.csv"
-  },
-  "execution_date": "2026-12-08",
-  "git_commit": "ed37702ba37fc7f00904662152135a324680b0b7",
-  "git_branch": "main",
-  "git_dirty": true,
-  "software_versions": {
-    "python": "3.11.18",
-    "platform": "macOS-26.7.3-arm64-arm-64bit",
-    "r_limma_environment": "not_installed_python_smyth_ebayes_used",
-    "packages": {
-      "biopython": "1.88",
-      "pandas": "2.3.3",
-      "numpy": "2.4.6",
-      "scipy": "1.17.1",
-      "matplotlib": "3.11.2",
-      "anndata": "0.12.19",
-      "scanpy": "1.11.5",
-      "statsmodels": "0.15.0",
-      "pydeseq2": "0.5.4",
-      "pyyaml": "6.0.3",
-      "python-dotenv": "1.2.4",
-      "requests": "2.34.2",
-      "alphagenome": "2.1.0"
-    }
   }
 }

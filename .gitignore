@@ -22,6 +22,16 @@ data/raw/**/*.csv
 data/raw/**/*.tsv
 data/raw/**/*.gz
 data/raw/GSE*/
+data/raw/ROIDER_2020_HEIDATA/
 data/raw/bcell_reference/
 !data/raw/ncbi_metadata.csv
 !data/raw/reference/*.csv
+
+# Defensive exclusions for raw archives, generated PDFs, and temporary logs
+*.tar
+*.zip
+*.h5
+results/figures/*.pdf
+*.log
+*.tmp
+*.bak

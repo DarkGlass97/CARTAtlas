@@ -782,6 +782,7 @@ def profile_bcell_development(
                         "tissue_origin": NOT_SAMPLED_STATUS,
                         "anatomical_compartment": stage_compartment,
                         "age_group": str(ds_age),
+                        "sorting_fraction": "not_applicable",
                         "stage": stage_name,
                         "stage_order": stage_order_map[stage_name],
                         "sampling_status": NOT_SAMPLED_STATUS,
@@ -811,7 +812,15 @@ def profile_bcell_development(
                 )
 
     summary_df = pd.DataFrame(summary_rows).sort_values(
-        ["source_dataset", "stage_order", "anatomical_compartment", "tissue_origin", "age_group", "gene_symbol"],
+        [
+            "source_dataset",
+            "stage_order",
+            "anatomical_compartment",
+            "tissue_origin",
+            "age_group",
+            "sorting_fraction",
+            "gene_symbol",
+        ],
         kind="mergesort",
     ).reset_index(drop=True)
 
@@ -821,6 +830,7 @@ def profile_bcell_development(
         "tissue_origin",
         "anatomical_compartment",
         "age_group",
+        "sorting_fraction",
         "stage",
         "stage_order",
         "sampling_status",
@@ -846,6 +856,7 @@ def profile_bcell_development(
         "tissue_origin",
         "anatomical_compartment",
         "age_group",
+        "sorting_fraction",
         "stage",
         "stage_order",
         "sampling_status",
@@ -893,14 +904,18 @@ def evaluate_gse132509_pediatric_reference(
             "dataset_accession": "GSE132509",
             "cohort_fraction": "healthy_pediatric_PBMMC_controls",
             "n_samples": 3,
-            "tissue_origin": "peripheral_blood_mononuclear_cells",
+            "tissue_origin": "bone_marrow_mononuclear_cells",
             "age_group": "pediatric_healthy_control",
             "inclusion_status": inclusion,
             "data_version": version,
-            "developmental_utility": "potential_supplementary_pediatric_mature_B_reference_pending_download",
+            "developmental_utility": (
+                "supplementary_pediatric_pbmmc_reference_mixed_b_monocyte_cluster_without_b_substage_labels"
+                if inclusion != "pending_download"
+                else "potential_supplementary_pediatric_mature_B_reference_pending_download"
+            ),
             "eligible_for_active_trajectory": inclusion == "included",
             "paired_relapse_validation_cohort": False,
-            "separation_rule": "Strictly separated from 8 pediatric leukemia samples; PBMMCs do not supply early bone-marrow Pro-B/Pre-B progenitors.",
+            "separation_rule": "Healthy pediatric bone marrow mononuclear cells (PBMMC_1..3, n=6,897 QC cells; Caron et al., Sci Rep 2020 PMID:32415257) strictly separated from leukemia samples; author annotation groups B cells with monocytes ('B cells + Mono') without Pro-B/Pre-B sub-stage labels.",
         },
         {
             "dataset_accession": "GSE132509",
@@ -972,75 +987,97 @@ def generate_phase6_bcell_development_outputs(
     raw_ref_dir: Path | None = None,
     processed_dir: Path | None = None,
     output_dir: Path | None = None,
-    generate_figure: bool = True,
+    generate_figure: bool = False,
 ) -> dict[str, Any]:
-    """Run Phase 6 stratified B-cell development pipeline across approved references without pooling."""
-    ref_dir = raw_ref_dir or (PROJECT_ROOT / "data" / "raw" / "bcell_reference")
+    """Run Phase 6 stratified B-cell development pipeline across reconstructed references without pooling."""
+    _ = raw_ref_dir  # Legacy raw path retained for signature compatibility; reconstructed H5ADs required (CRIT-02)
     proc_dir = processed_dir or (PROJECT_ROOT / "data" / "processed")
     out_dir = output_dir or DEFAULT_TABLES_DIR
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    # 1. Jardine et al. 2021 Fetal Bone Marrow (single pooled donor -> single_donor_or_pooled_descriptive_only; 0 ADT targets)
-    j_path = ref_dir / "jardine2021_fetal_bm_citeseq.h5ad"
-    j_expr, j_obs, j_adt = _slice_reference_h5ad_three_targets(
-        j_path,
-        stage_source_col="cell.labels",
-        stage_map=JARDINE_STAGE_MAP,
-        donor_col="donor_id",
-        tissue_name="bone_marrow",
-        source_dataset_label="Jardine_2021_Fetal_BM",
-        age_group_col="development_stage",
-        default_age_group="fifth LMP month stage",
-        donor_prefix="Jardine2021_",
+    # 1. Jardine et al. 2021 Fetal Bone Marrow B-lineage reconstructed RNA + CITE-seq ADT
+    j_path = proc_dir / "jardine2021_fetal_bm_blineage_reconstructed.h5ad"
+    j_adata = load_reconstructed_reference_anndata(j_path, dataset_id="Jardine_2021_Fetal_BM")
+    _, j_norm_rna = extract_three_target_rna_matrices(j_adata, raw_layer="raw_counts")
+    _, j_norm_adt, _ = extract_jardine_target_adt(j_adata)
+    j_adt_for_prof = j_norm_adt.rename(columns={"CD20": "MS4A1"})
+
+    j_obs = j_adata.obs.copy()
+    j_obs.index = j_obs.index.astype(str)
+    j_obs["bcell_stage"] = j_obs["cell.labels"].astype(str).map(JARDINE_STAGE_MAP)
+    j_obs["source_dataset"] = "Jardine_2021_Fetal_BM"
+    j_obs["tissue_origin"] = "bone_marrow"
+    j_obs["donor_id"] = [f"Jardine2021_{d}" for d in j_obs["donor_id"].astype(str)]
+    j_obs["age_group"] = (
+        j_obs["age_group"].astype(str)
+        if "age_group" in j_obs.columns
+        else "fifth LMP month stage"
     )
     j_res = profile_bcell_development(
-        expression_df=j_expr,
+        expression_df=j_norm_rna,
         metadata_df=j_obs,
-        surface_protein_df=j_adt,
+        surface_protein_df=j_adt_for_prof,
         source_dataset="Jardine_2021_Fetal_BM",
+        unknown_stage_policy="exclude",
         dataset_limitations=(
             "Fetal bone marrow (5th LMP month); donor_id='pooled' yields single pooled-donor descriptive "
-            "values only; 0 CITE-seq ADT protein channels present in CELLxGENE file; "
-            "unsplit pre B / pre-pro B excluded from strict canonical stage mapping."
+            "values only; measured CITE-seq ADT channels present for CD19, CD20 (MS4A1), and CD22; "
+            "unsplit Pre-Pro-B and Pre-B stages preserved separately in results/phase9c_normal_bcell_atlas/."
         ),
     )
 
-    # 2. King et al. 2021 Pediatric Tonsil (7 donors BCP2..9 across 3yo, 5yo, 6yo, 9yo age stages)
-    k_path = ref_dir / "king2021_tonsil_bcells.h5ad"
-    k_expr, k_obs, k_adt = _slice_reference_h5ad_three_targets(
-        k_path,
-        stage_source_col="author_cell_type",
-        stage_map=KING_STAGE_MAP,
-        donor_col="donor_id",
-        tissue_name="tonsil",
-        source_dataset_label="King_2021_Tonsil",
-        age_group_col="development_stage",
-        donor_prefix="King2021_",
+    # 2. King et al. 2021 Pediatric Tonsil reconstructed RNA (7 donors; Total vs MBC_enriched stratified)
+    k_path = proc_dir / "king2021_tonsil_bcells_reconstructed.h5ad"
+    k_adata = load_reconstructed_reference_anndata(k_path, dataset_id="King_2021_Tonsil")
+    _, k_norm_rna = extract_three_target_rna_matrices(k_adata, raw_layer="raw_counts")
+
+    k_obs = k_adata.obs.copy()
+    k_obs.index = k_obs.index.astype(str)
+    k_obs["bcell_stage"] = k_obs["author_cell_type"].astype(str).map(KING_STAGE_MAP)
+    k_obs["source_dataset"] = "King_2021_Tonsil"
+    k_obs["tissue_origin"] = "tonsil"
+    k_obs["donor_id"] = [f"King2021_{d}" for d in k_obs["donor_id"].astype(str)]
+    k_obs["age_group"] = (
+        k_obs["age_group"].astype(str)
+        if "age_group" in k_obs.columns
+        else "pediatric_unspecified"
     )
     k_res = profile_bcell_development(
-        expression_df=k_expr,
+        expression_df=k_norm_rna,
         metadata_df=k_obs,
-        surface_protein_df=k_adt,
+        surface_protein_df=None,
         source_dataset="King_2021_Tonsil",
+        unknown_stage_policy="exclude",
         dataset_limitations=(
             "Pediatric tonsil secondary lymphoid compartment (ages 3, 5, 6, 9 years); "
+            "Total vs MBC_enriched sorting fractions kept strictly separate; "
             "age-stratified subgroups with n=1 donor (5-year-old, 9-year-old) are flagged descriptive-only; "
             "no CITE-seq ADT measurements available; never pooled with fetal bone marrow."
         ),
     )
 
-    # 3. GSE182434 Normal Tonsil T2 Control (single donor, FACS CD19+/CD20+ sorted)
-    g_path = proc_dir / "gse182434_normal_bcell_atlas.h5ad"
+    # 3. GSE182434 Normal Tonsil T2 Control (reconstructed H5AD; single donor, FACS CD19+/CD20+ sorted)
+    g_path = proc_dir / "gse182434_lbcl_reconstructed.h5ad"
+    if not g_path.exists():
+        raise FileNotFoundError(f"Missing reconstructed GSE182434 H5AD: {g_path}")
     g_adata = ad.read_h5ad(g_path)
+    validate_data_contract(g_adata, require_raw_counts=True)
     t2_mask = (
         (g_adata.obs["donor_id"].astype(str) == "T2")
-        & (g_adata.obs["bcell_stage"].astype(str).isin(CANONICAL_BCELL_STAGES))
+        & (g_adata.obs["published_cell_type"].astype(str) == "Plasma cells")
     ).to_numpy()
     g_sub = g_adata[t2_mask].copy()
-    g_sub.obs["source_dataset"] = "GSE182434_Tonsil_T2"
-    g_sub.obs["age_group"] = "adult_or_unspecified_tonsil_control"
+    _, g_norm_rna = extract_three_target_rna_matrices(g_sub, raw_layer="raw_counts")
+    g_obs = g_sub.obs.copy()
+    g_obs.index = g_obs.index.astype(str)
+    g_obs["bcell_stage"] = "Plasma Cell"
+    g_obs["source_dataset"] = "GSE182434_Tonsil_T2"
+    g_obs["tissue_origin"] = "tonsil"
+    g_obs["age_group"] = "adult_or_unspecified_tonsil_control"
     g_res = profile_bcell_development(
-        adata=g_sub,
+        expression_df=g_norm_rna,
+        metadata_df=g_obs,
+        surface_protein_df=None,
         source_dataset="GSE182434_Tonsil_T2",
         dataset_limitations=(
             "Single tonsil control donor (T2, Plasma Cell n=20 cells, FACS-sorted CD19+/CD20+); "
@@ -1077,6 +1114,31 @@ def generate_phase6_bcell_development_outputs(
     prot_all.to_csv(prot_path, index=False)
     gse132509_df.to_csv(eval_path, index=False)
 
+    prov_path = out_dir / "phase6_development_safety_provenance.json"
+    record_analysis_provenance(
+        analysis_name="phase6_bcell_development_reconstructed_atlas",
+        output_path=prov_path,
+        input_files=[j_path, k_path, g_path],
+        config_files=[
+            DEFAULT_CONFIG_DIR / "target_panels.yaml",
+            DEFAULT_CONFIG_DIR / "bcell_atlas_markers.yaml",
+            DEFAULT_CONFIG_DIR / "normal_bcell_atlas_manifest.yaml",
+        ],
+        parameters={
+            "approved_targets": list(APPROVED_TARGET_GENES),
+            "raw_layer": "raw_counts",
+            "reconstructed_inputs_only": True,
+            "sorting_fraction_stratified": True,
+        },
+        datasets=["Jardine_2021_Fetal_BM", "King_2021_Tonsil", "GSE182434"],
+        extra_metadata={
+            "donor_metrics_csv": str(donor_path.relative_to(PROJECT_ROOT)) if donor_path.is_relative_to(PROJECT_ROOT) else str(donor_path),
+            "rna_summary_csv": str(rna_path.relative_to(PROJECT_ROOT)) if rna_path.is_relative_to(PROJECT_ROOT) else str(rna_path),
+            "protein_summary_csv": str(prot_path.relative_to(PROJECT_ROOT)) if prot_path.is_relative_to(PROJECT_ROOT) else str(prot_path),
+            "gse132509_eval_csv": str(eval_path.relative_to(PROJECT_ROOT)) if eval_path.is_relative_to(PROJECT_ROOT) else str(eval_path),
+        },
+    )
+
     fig_path: Path | None = None
     if generate_figure:
         from src.visualize import plot_bcell_development_atlas
@@ -1089,6 +1151,7 @@ def generate_phase6_bcell_development_outputs(
         "rna_summary_path": rna_path,
         "protein_summary_path": prot_path,
         "gse132509_eval_path": eval_path,
+        "provenance_path": prov_path,
         "figure_path": fig_path,
         "summary_df": sum_all,
         "rna_summary_df": rna_all,
@@ -1598,8 +1661,10 @@ def _summarize_rna_donor_and_dataset(
                 "detected_cells": det_cells_total,
                 "cell_level_detection_fraction": cell_det_frac,
                 "donor_median_detection_fraction": float(np.median(donor_det_fracs)),
-                "donor_iqr_detection_fraction": float(
-                    np.percentile(donor_det_fracs, 75) - np.percentile(donor_det_fracs, 25)
+                "donor_iqr_detection_fraction": (
+                    float(np.percentile(donor_det_fracs, 75) - np.percentile(donor_det_fracs, 25))
+                    if n_donors > 1
+                    else np.nan
                 ),
                 "donor_mean_raw_counts": float(np.mean(donor_raw_means)),
                 "donor_median_raw_counts": float(np.median(donor_raw_means)),
@@ -1751,7 +1816,72 @@ def _build_king_sorting_and_paired_tables(
     paired_df = pd.DataFrame(paired_rows).sort_values(
         ["donor_id", "gene_symbol"], kind="mergesort"
     ).reset_index(drop=True)
+    if not paired_df.empty:
+        paired_df["comparison_scope"] = "donor_aggregate_all_stages_pooled_see_stage_stratified"
     return sorting_df, paired_df
+
+
+def _build_king_stage_stratified_paired_table(
+    king_donor_df: pd.DataFrame,
+    eligible_donors: list[str],
+    excluded_donors: list[str],
+) -> pd.DataFrame:
+    """Compute within-stage paired Total vs MBC_enriched comparison for eligible King donors (F-02)."""
+    rows: list[dict[str, Any]] = []
+    stage_meta = (
+        king_donor_df[["original_stage", "canonical_stage", "stage_order"]]
+        .drop_duplicates()
+        .sort_values(["stage_order", "original_stage"], kind="mergesort")
+    )
+    for donor_id in eligible_donors:
+        d_sub = king_donor_df[king_donor_df["donor_id"] == donor_id]
+        for _, srow in stage_meta.iterrows():
+            orig_st = str(srow["original_stage"])
+            canon_st = str(srow["canonical_stage"])
+            s_ord = int(srow["stage_order"])
+            for gene in APPROVED_TARGET_GENES:
+                tot_rows = d_sub[
+                    (d_sub["sorting_fraction"] == "Total")
+                    & (d_sub["original_stage"] == orig_st)
+                    & (d_sub["gene_symbol"] == gene)
+                ]
+                mbc_rows = d_sub[
+                    (d_sub["sorting_fraction"] == "MBC_enriched")
+                    & (d_sub["original_stage"] == orig_st)
+                    & (d_sub["gene_symbol"] == gene)
+                ]
+                if tot_rows.empty or mbc_rows.empty:
+                    continue
+                tot_cells = int(tot_rows["total_cells"].sum())
+                mbc_cells = int(mbc_rows["total_cells"].sum())
+                tot_det = int(tot_rows["detected_cells"].sum())
+                mbc_det = int(mbc_rows["detected_cells"].sum())
+                tot_frac = float(tot_det / tot_cells) if tot_cells > 0 else np.nan
+                mbc_frac = float(mbc_det / mbc_cells) if mbc_cells > 0 else np.nan
+                rows.append(
+                    {
+                        "dataset_id": "King_2021_Tonsil",
+                        "donor_id": donor_id,
+                        "original_stage": orig_st,
+                        "canonical_stage": canon_st,
+                        "stage_order": s_ord,
+                        "gene_symbol": gene,
+                        "eligible_paired_donors": len(eligible_donors),
+                        "excluded_unpaired_donors": "; ".join(excluded_donors),
+                        "total_fraction_cells": tot_cells,
+                        "mbc_enriched_cells": mbc_cells,
+                        "total_detection_fraction": tot_frac,
+                        "mbc_enriched_detection_fraction": mbc_frac,
+                        "delta_detection_fraction_mbc_minus_total": float(mbc_frac - tot_frac),
+                        "comparison_scope": "stage_stratified_paired_fractions",
+                        "biological_equivalence_assumed": False,
+                    }
+                )
+    if not rows:
+        return pd.DataFrame()
+    return pd.DataFrame(rows).sort_values(
+        ["stage_order", "original_stage", "donor_id", "gene_symbol"], kind="mergesort"
+    ).reset_index(drop=True)
 
 
 def integrate_normal_bcell_atlas(
@@ -1820,6 +1950,17 @@ def integrate_normal_bcell_atlas(
     target_rna_df = pd.concat([j_summary_df, k_summary_df], ignore_index=True)
     jardine_adt_df = _summarize_jardine_adt(j_meta, j_raw_adt, j_norm_adt)
     king_sorting_df, king_paired_df = _build_king_sorting_and_paired_tables(k_meta, k_donor_df)
+    eligible_for_stage = (
+        sorted(king_paired_df["donor_id"].unique().tolist()) if not king_paired_df.empty else []
+    )
+    excluded_for_stage = (
+        king_paired_df["excluded_unpaired_donors"].iloc[0].split("; ")
+        if not king_paired_df.empty and str(king_paired_df["excluded_unpaired_donors"].iloc[0])
+        else []
+    )
+    king_paired_stage_df = _build_king_stage_stratified_paired_table(
+        k_donor_df, eligible_for_stage, excluded_for_stage
+    )
     crosswalk_df = build_stage_crosswalk_table()
 
     # Dataset stage composition table
@@ -1897,6 +2038,7 @@ def integrate_normal_bcell_atlas(
     donor_out = out_dir / "donor_level_rna_summary.csv"
     king_sort_out = out_dir / "king_sorting_fraction_summary.csv"
     king_paired_out = out_dir / "king_paired_fraction_comparison.csv"
+    king_paired_stage_out = out_dir / "king_paired_stage_stratified_comparison.csv"
     adt_out = out_dir / "jardine_target_adt_summary.csv"
     modality_out = out_dir / "dataset_modality_metadata.csv"
     report_out = out_dir / "normal_bcell_atlas_coverage_report.md"
@@ -1908,6 +2050,7 @@ def integrate_normal_bcell_atlas(
     _atomic_write_csv(donor_rna_df, donor_out)
     _atomic_write_csv(king_sorting_df, king_sort_out)
     _atomic_write_csv(king_paired_df, king_paired_out)
+    _atomic_write_csv(king_paired_stage_df, king_paired_stage_out)
     _atomic_write_csv(jardine_adt_df, adt_out)
     _atomic_write_csv(modality_df, modality_out)
 
@@ -1939,6 +2082,7 @@ def integrate_normal_bcell_atlas(
         "donor_rna_summary_df": donor_rna_df,
         "king_sorting_fraction_df": king_sorting_df,
         "king_paired_fraction_df": king_paired_df,
+        "king_paired_stage_stratified_df": king_paired_stage_df,
         "jardine_adt_summary_df": jardine_adt_df,
         "modality_metadata_df": modality_df,
         "output_paths": {
@@ -1949,6 +2093,7 @@ def integrate_normal_bcell_atlas(
             "donor_level_rna_summary": donor_out,
             "king_sorting_fraction_summary": king_sort_out,
             "king_paired_fraction_comparison": king_paired_out,
+            "king_paired_stage_stratified_comparison": king_paired_stage_out,
             "jardine_target_adt_summary": adt_out,
             "dataset_modality_metadata": modality_out,
             "coverage_report": report_out,

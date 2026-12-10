@@ -1,0 +1,151 @@
+dataset_id,donor_id,original_stage,canonical_stage,stage_order,gene_symbol,eligible_paired_donors,excluded_unpaired_donors,total_fraction_cells,mbc_enriched_cells,total_detection_fraction,mbc_enriched_detection_fraction,delta_detection_fraction_mbc_minus_total,comparison_scope,biological_equivalence_assumed
+King_2021_Tonsil,BCP3,Naive,Mature Naive B,1,CD19,6,BCP2,461,122,0.9045553145336226,0.9016393442622951,-0.002915970271327506,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP3,Naive,Mature Naive B,1,CD22,6,BCP2,461,122,0.754880694143167,0.8032786885245902,0.048397994381423115,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP3,Naive,Mature Naive B,1,MS4A1,6,BCP2,461,122,1.0,1.0,0.0,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP4,Naive,Mature Naive B,1,CD19,6,BCP2,157,235,0.910828025477707,0.9702127659574468,0.05938474047973974,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP4,Naive,Mature Naive B,1,CD22,6,BCP2,157,235,0.7770700636942676,0.7829787234042553,0.005908659709987774,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP4,Naive,Mature Naive B,1,MS4A1,6,BCP2,157,235,0.9808917197452229,0.9957446808510638,0.01485296110584089,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP5,Naive,Mature Naive B,1,CD19,6,BCP2,2022,526,0.5791295746785361,0.8460076045627376,0.2668780298842015,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP5,Naive,Mature Naive B,1,CD22,6,BCP2,2022,526,0.4446092977250247,0.720532319391635,0.27592302166661026,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP5,Naive,Mature Naive B,1,MS4A1,6,BCP2,2022,526,0.9332344213649851,0.9923954372623575,0.05916101589737233,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP6,Naive,Mature Naive B,1,CD19,6,BCP2,977,301,0.8055271238485159,0.7674418604651163,-0.03808526338339957,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP6,Naive,Mature Naive B,1,CD22,6,BCP2,977,301,0.6724667349027635,0.6710963455149501,-0.00137038938781342,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP6,Naive,Mature Naive B,1,MS4A1,6,BCP2,977,301,0.9959058341862845,0.9800664451827242,-0.0158393890035603,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP8,Naive,Mature Naive B,1,CD19,6,BCP2,421,160,0.9121140142517815,0.88125,-0.030864014251781535,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP8,Naive,Mature Naive B,1,CD22,6,BCP2,421,160,0.6864608076009501,0.65,-0.03646080760095005,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP8,Naive,Mature Naive B,1,MS4A1,6,BCP2,421,160,1.0,0.98125,-0.018750000000000044,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP9,Naive,Mature Naive B,1,CD19,6,BCP2,563,273,0.822380106571936,0.8205128205128205,-0.0018672860591155693,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP9,Naive,Mature Naive B,1,CD22,6,BCP2,563,273,0.7282415630550622,0.663003663003663,-0.06523790005139918,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP9,Naive,Mature Naive B,1,MS4A1,6,BCP2,563,273,0.9982238010657194,0.9926739926739927,-0.005549808391726696,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP3,Activated,Activated B,2,CD19,6,BCP2,144,9,0.8958333333333334,1.0,0.10416666666666663,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP3,Activated,Activated B,2,CD22,6,BCP2,144,9,0.7083333333333334,0.5555555555555556,-0.1527777777777778,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP3,Activated,Activated B,2,MS4A1,6,BCP2,144,9,1.0,1.0,0.0,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP4,Activated,Activated B,2,CD19,6,BCP2,23,6,1.0,1.0,0.0,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP4,Activated,Activated B,2,CD22,6,BCP2,23,6,0.782608695652174,0.6666666666666666,-0.11594202898550732,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP4,Activated,Activated B,2,MS4A1,6,BCP2,23,6,1.0,1.0,0.0,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP5,Activated,Activated B,2,CD19,6,BCP2,545,5,0.5541284403669725,0.4,-0.15412844036697249,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP5,Activated,Activated B,2,CD22,6,BCP2,545,5,0.41467889908256883,1.0,0.5853211009174312,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP5,Activated,Activated B,2,MS4A1,6,BCP2,545,5,0.9339449541284404,1.0,0.06605504587155964,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP6,Activated,Activated B,2,CD19,6,BCP2,82,6,0.7682926829268293,0.5,-0.2682926829268293,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP6,Activated,Activated B,2,CD22,6,BCP2,82,6,0.6341463414634146,0.3333333333333333,-0.3008130081300813,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP6,Activated,Activated B,2,MS4A1,6,BCP2,82,6,1.0,1.0,0.0,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP8,Activated,Activated B,2,CD19,6,BCP2,95,1,0.8526315789473684,1.0,0.1473684210526316,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP8,Activated,Activated B,2,CD22,6,BCP2,95,1,0.6631578947368421,1.0,0.33684210526315794,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP8,Activated,Activated B,2,MS4A1,6,BCP2,95,1,1.0,1.0,0.0,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP9,Activated,Activated B,2,CD19,6,BCP2,165,8,0.8363636363636363,0.75,-0.08636363636363631,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP9,Activated,Activated B,2,CD22,6,BCP2,165,8,0.6484848484848484,0.875,0.22651515151515156,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP9,Activated,Activated B,2,MS4A1,6,BCP2,165,8,1.0,1.0,0.0,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP3,preGC,Pre-GC,3,CD19,6,BCP2,54,1,0.8703703703703703,1.0,0.12962962962962965,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP3,preGC,Pre-GC,3,CD22,6,BCP2,54,1,0.7962962962962963,1.0,0.20370370370370372,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP3,preGC,Pre-GC,3,MS4A1,6,BCP2,54,1,1.0,1.0,0.0,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP5,preGC,Pre-GC,3,CD19,6,BCP2,240,2,0.5833333333333334,0.5,-0.08333333333333337,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP5,preGC,Pre-GC,3,CD22,6,BCP2,240,2,0.49166666666666664,0.5,0.00833333333333336,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP5,preGC,Pre-GC,3,MS4A1,6,BCP2,240,2,0.9583333333333334,1.0,0.04166666666666663,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP6,preGC,Pre-GC,3,CD19,6,BCP2,129,2,0.7829457364341085,1.0,0.21705426356589153,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP6,preGC,Pre-GC,3,CD22,6,BCP2,129,2,0.6356589147286822,1.0,0.3643410852713178,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP6,preGC,Pre-GC,3,MS4A1,6,BCP2,129,2,1.0,1.0,0.0,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP8,preGC,Pre-GC,3,CD19,6,BCP2,56,2,0.7678571428571429,1.0,0.2321428571428571,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP8,preGC,Pre-GC,3,CD22,6,BCP2,56,2,0.8035714285714286,1.0,0.1964285714285714,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP8,preGC,Pre-GC,3,MS4A1,6,BCP2,56,2,1.0,1.0,0.0,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP9,preGC,Pre-GC,3,CD19,6,BCP2,79,1,0.8987341772151899,1.0,0.10126582278481011,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP9,preGC,Pre-GC,3,CD22,6,BCP2,79,1,0.7721518987341772,1.0,0.22784810126582278,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP9,preGC,Pre-GC,3,MS4A1,6,BCP2,79,1,1.0,1.0,0.0,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP3,Cycling,Germinal Center B,4,CD19,6,BCP2,182,1,0.9395604395604396,1.0,0.06043956043956045,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP3,Cycling,Germinal Center B,4,CD22,6,BCP2,182,1,0.9120879120879121,1.0,0.08791208791208793,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP3,Cycling,Germinal Center B,4,MS4A1,6,BCP2,182,1,0.989010989010989,1.0,0.01098901098901095,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP4,Cycling,Germinal Center B,4,CD19,6,BCP2,82,1,0.8536585365853658,1.0,0.14634146341463417,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP4,Cycling,Germinal Center B,4,CD22,6,BCP2,82,1,0.8658536585365854,1.0,0.13414634146341464,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP4,Cycling,Germinal Center B,4,MS4A1,6,BCP2,82,1,0.926829268292683,1.0,0.07317073170731703,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP5,Cycling,Germinal Center B,4,CD19,6,BCP2,3493,4,0.7148582880045806,0.75,0.03514171199541938,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP5,Cycling,Germinal Center B,4,CD22,6,BCP2,3493,4,0.7168622960206127,0.75,0.03313770397938731,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP5,Cycling,Germinal Center B,4,MS4A1,6,BCP2,3493,4,0.9269968508445462,0.75,-0.1769968508445462,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP6,Cycling,Germinal Center B,4,CD19,6,BCP2,658,3,0.6504559270516718,1.0,0.34954407294832823,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP6,Cycling,Germinal Center B,4,CD22,6,BCP2,658,3,0.7036474164133738,1.0,0.2963525835866262,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP6,Cycling,Germinal Center B,4,MS4A1,6,BCP2,658,3,0.925531914893617,1.0,0.07446808510638303,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP8,Cycling,Germinal Center B,4,CD19,6,BCP2,761,1,0.8948751642575559,1.0,0.10512483574244413,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP8,Cycling,Germinal Center B,4,CD22,6,BCP2,761,1,0.8896189224704336,1.0,0.11038107752956638,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP8,Cycling,Germinal Center B,4,MS4A1,6,BCP2,761,1,0.9816031537450722,1.0,0.018396846254927768,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP9,Cycling,Germinal Center B,4,CD19,6,BCP2,654,1,0.8792048929663608,0.0,-0.8792048929663608,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP9,Cycling,Germinal Center B,4,CD22,6,BCP2,654,1,0.8669724770642202,0.0,-0.8669724770642202,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP9,Cycling,Germinal Center B,4,MS4A1,6,BCP2,654,1,0.9510703363914373,1.0,0.04892966360856266,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP3,DZ GC,Germinal Center B,4,CD19,6,BCP2,90,3,0.9111111111111111,0.3333333333333333,-0.5777777777777777,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP3,DZ GC,Germinal Center B,4,CD22,6,BCP2,90,3,0.8,0.3333333333333333,-0.46666666666666673,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP3,DZ GC,Germinal Center B,4,MS4A1,6,BCP2,90,3,0.9777777777777777,1.0,0.022222222222222254,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP4,DZ GC,Germinal Center B,4,CD19,6,BCP2,49,5,0.8979591836734694,0.6,-0.2979591836734694,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP4,DZ GC,Germinal Center B,4,CD22,6,BCP2,49,5,0.9183673469387755,0.4,-0.5183673469387755,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP4,DZ GC,Germinal Center B,4,MS4A1,6,BCP2,49,5,0.9591836734693877,0.8,-0.15918367346938767,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP5,DZ GC,Germinal Center B,4,CD19,6,BCP2,1003,23,0.6011964107676969,0.9565217391304348,0.3553253283627379,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP5,DZ GC,Germinal Center B,4,CD22,6,BCP2,1003,23,0.6291126620139581,1.0,0.3708873379860419,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP5,DZ GC,Germinal Center B,4,MS4A1,6,BCP2,1003,23,0.843469591226321,1.0,0.15653040877367896,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP6,DZ GC,Germinal Center B,4,CD19,6,BCP2,144,4,0.6736111111111112,0.75,0.07638888888888884,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP6,DZ GC,Germinal Center B,4,CD22,6,BCP2,144,4,0.6458333333333334,1.0,0.35416666666666663,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP6,DZ GC,Germinal Center B,4,MS4A1,6,BCP2,144,4,0.9652777777777778,1.0,0.03472222222222221,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP8,DZ GC,Germinal Center B,4,CD19,6,BCP2,197,8,0.8730964467005076,1.0,0.12690355329949243,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP8,DZ GC,Germinal Center B,4,CD22,6,BCP2,197,8,0.7563451776649747,1.0,0.24365482233502533,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP8,DZ GC,Germinal Center B,4,MS4A1,6,BCP2,197,8,1.0,1.0,0.0,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP9,DZ GC,Germinal Center B,4,CD19,6,BCP2,213,8,0.8779342723004695,0.25,-0.6279342723004695,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP9,DZ GC,Germinal Center B,4,CD22,6,BCP2,213,8,0.8309859154929577,0.5,-0.33098591549295775,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP9,DZ GC,Germinal Center B,4,MS4A1,6,BCP2,213,8,0.9859154929577465,0.5,-0.4859154929577465,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP3,GC,Germinal Center B,4,CD19,6,BCP2,123,4,0.9512195121951219,0.5,-0.4512195121951219,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP3,GC,Germinal Center B,4,CD22,6,BCP2,123,4,0.983739837398374,0.75,-0.233739837398374,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP3,GC,Germinal Center B,4,MS4A1,6,BCP2,123,4,1.0,1.0,0.0,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP4,GC,Germinal Center B,4,CD19,6,BCP2,76,4,0.9342105263157895,1.0,0.06578947368421051,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP4,GC,Germinal Center B,4,CD22,6,BCP2,76,4,0.9605263157894737,1.0,0.03947368421052633,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP4,GC,Germinal Center B,4,MS4A1,6,BCP2,76,4,0.9868421052631579,1.0,0.013157894736842146,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP5,GC,Germinal Center B,4,CD19,6,BCP2,2142,57,0.696078431372549,0.8245614035087719,0.12848297213622295,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP5,GC,Germinal Center B,4,CD22,6,BCP2,2142,57,0.7535014005602241,0.8421052631578947,0.08860386259767061,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP5,GC,Germinal Center B,4,MS4A1,6,BCP2,2142,57,0.9747899159663865,0.9824561403508771,0.007666224384490605,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP6,GC,Germinal Center B,4,CD19,6,BCP2,208,16,0.8317307692307693,0.9375,0.10576923076923073,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP6,GC,Germinal Center B,4,CD22,6,BCP2,208,16,0.8461538461538461,0.875,0.028846153846153855,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP6,GC,Germinal Center B,4,MS4A1,6,BCP2,208,16,1.0,1.0,0.0,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP8,GC,Germinal Center B,4,CD19,6,BCP2,472,14,0.940677966101695,0.9285714285714286,-0.01210653753026636,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP8,GC,Germinal Center B,4,CD22,6,BCP2,472,14,0.9491525423728814,0.8571428571428571,-0.09200968523002429,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP8,GC,Germinal Center B,4,MS4A1,6,BCP2,472,14,1.0,1.0,0.0,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP9,GC,Germinal Center B,4,CD19,6,BCP2,362,17,0.9502762430939227,0.7058823529411765,-0.24439389015274615,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP9,GC,Germinal Center B,4,CD22,6,BCP2,362,17,0.9585635359116023,0.5882352941176471,-0.3703282417939552,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP9,GC,Germinal Center B,4,MS4A1,6,BCP2,362,17,0.9972375690607734,0.8823529411764706,-0.11488462788430287,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP6,LZ GC,Germinal Center B,4,CD19,6,BCP2,33,1,0.7878787878787878,0.0,-0.7878787878787878,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP6,LZ GC,Germinal Center B,4,CD22,6,BCP2,33,1,0.6666666666666666,0.0,-0.6666666666666666,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP6,LZ GC,Germinal Center B,4,MS4A1,6,BCP2,33,1,1.0,1.0,0.0,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP3,MBC,Memory B,5,CD19,6,BCP2,176,3,0.8863636363636364,1.0,0.11363636363636365,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP3,MBC,Memory B,5,CD22,6,BCP2,176,3,0.7102272727272727,0.3333333333333333,-0.3768939393939394,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP3,MBC,Memory B,5,MS4A1,6,BCP2,176,3,0.9943181818181818,1.0,0.005681818181818232,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP4,MBC,Memory B,5,CD19,6,BCP2,55,2,0.9454545454545454,1.0,0.054545454545454564,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP4,MBC,Memory B,5,CD22,6,BCP2,55,2,0.8181818181818182,0.5,-0.31818181818181823,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP4,MBC,Memory B,5,MS4A1,6,BCP2,55,2,1.0,1.0,0.0,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP5,MBC,Memory B,5,CD19,6,BCP2,714,4,0.5658263305322129,1.0,0.4341736694677871,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP5,MBC,Memory B,5,CD22,6,BCP2,714,4,0.41456582633053224,1.0,0.5854341736694677,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP5,MBC,Memory B,5,MS4A1,6,BCP2,714,4,0.9509803921568627,1.0,0.0490196078431373,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP6,MBC,Memory B,5,CD19,6,BCP2,416,1,0.7668269230769231,1.0,0.23317307692307687,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP6,MBC,Memory B,5,CD22,6,BCP2,416,1,0.5480769230769231,1.0,0.45192307692307687,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP6,MBC,Memory B,5,MS4A1,6,BCP2,416,1,0.9903846153846154,1.0,0.009615384615384581,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP8,MBC,Memory B,5,CD19,6,BCP2,168,1,0.9107142857142857,1.0,0.0892857142857143,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP8,MBC,Memory B,5,CD22,6,BCP2,168,1,0.6607142857142857,1.0,0.3392857142857143,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP8,MBC,Memory B,5,MS4A1,6,BCP2,168,1,1.0,1.0,0.0,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP9,MBC,Memory B,5,CD19,6,BCP2,457,1,0.838074398249453,1.0,0.16192560175054704,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP9,MBC,Memory B,5,CD22,6,BCP2,457,1,0.6345733041575492,0.0,-0.6345733041575492,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP9,MBC,Memory B,5,MS4A1,6,BCP2,457,1,0.9978118161925602,1.0,0.002188183807439792,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP3,prePB,Pre-PB,6,CD19,6,BCP2,12,3,1.0,1.0,0.0,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP3,prePB,Pre-PB,6,CD22,6,BCP2,12,3,1.0,1.0,0.0,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP3,prePB,Pre-PB,6,MS4A1,6,BCP2,12,3,1.0,1.0,0.0,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP5,prePB,Pre-PB,6,CD19,6,BCP2,95,3,0.7789473684210526,0.6666666666666666,-0.11228070175438598,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP5,prePB,Pre-PB,6,CD22,6,BCP2,95,3,0.7894736842105263,0.6666666666666666,-0.1228070175438597,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP5,prePB,Pre-PB,6,MS4A1,6,BCP2,95,3,0.9894736842105263,1.0,0.010526315789473717,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP3,Plasmablast,Plasmablast,7,CD19,6,BCP2,39,11,0.717948717948718,0.9090909090909091,0.1911421911421911,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP3,Plasmablast,Plasmablast,7,CD22,6,BCP2,39,11,0.5128205128205128,0.36363636363636365,-0.14918414918414913,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP3,Plasmablast,Plasmablast,7,MS4A1,6,BCP2,39,11,0.5384615384615384,0.6363636363636364,0.09790209790209792,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP4,Plasmablast,Plasmablast,7,CD19,6,BCP2,17,5,0.6470588235294118,0.8,0.15294117647058825,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP4,Plasmablast,Plasmablast,7,CD22,6,BCP2,17,5,0.47058823529411764,0.6,0.12941176470588234,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP4,Plasmablast,Plasmablast,7,MS4A1,6,BCP2,17,5,0.35294117647058826,0.6,0.24705882352941172,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP5,Plasmablast,Plasmablast,7,CD19,6,BCP2,976,35,0.4354508196721312,0.7142857142857143,0.27883489461358313,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP5,Plasmablast,Plasmablast,7,CD22,6,BCP2,976,35,0.32172131147540983,0.37142857142857144,0.04970725995316161,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP5,Plasmablast,Plasmablast,7,MS4A1,6,BCP2,976,35,0.4774590163934426,0.8,0.3225409836065574,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP6,Plasmablast,Plasmablast,7,CD19,6,BCP2,52,11,0.5,0.5454545454545454,0.045454545454545414,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP6,Plasmablast,Plasmablast,7,CD22,6,BCP2,52,11,0.3076923076923077,0.09090909090909091,-0.2167832167832168,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP6,Plasmablast,Plasmablast,7,MS4A1,6,BCP2,52,11,0.36538461538461536,0.5454545454545454,0.18006993006993005,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP8,Plasmablast,Plasmablast,7,CD19,6,BCP2,126,9,0.753968253968254,0.7777777777777778,0.023809523809523836,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP8,Plasmablast,Plasmablast,7,CD22,6,BCP2,126,9,0.46825396825396826,0.1111111111111111,-0.35714285714285715,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP8,Plasmablast,Plasmablast,7,MS4A1,6,BCP2,126,9,0.5793650793650794,0.6666666666666666,0.08730158730158721,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP9,Plasmablast,Plasmablast,7,CD19,6,BCP2,228,8,0.5614035087719298,0.5,-0.06140350877192979,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP9,Plasmablast,Plasmablast,7,CD22,6,BCP2,228,8,0.3157894736842105,0.125,-0.1907894736842105,stage_stratified_paired_fractions,False
+King_2021_Tonsil,BCP9,Plasmablast,Plasmablast,7,MS4A1,6,BCP2,228,8,0.4649122807017544,0.625,0.1600877192982456,stage_stratified_paired_fractions,False

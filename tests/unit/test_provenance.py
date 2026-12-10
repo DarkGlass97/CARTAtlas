@@ -44,8 +44,9 @@ class TestDatasetManifestAndProvenance(unittest.TestCase):
         self.assertEqual(datasets["GSE32018"]["pmid"], "21937691")
         self.assertIn("PIM2", datasets["GSE32018"]["publication"])
 
-        # GSE132509 must be pending_download and blocked from active analysis
-        self.assertEqual(datasets["GSE132509"]["inclusion_status"], "pending_download")
+        # GSE132509 downloaded in Stage 4 with corrected PMID 32415257 and remains reference_only (blocked from active relapse quantification)
+        self.assertEqual(datasets["GSE132509"]["inclusion_status"], "reference_only")
+        self.assertEqual(datasets["GSE132509"]["pmid"], "32415257")
         with self.assertRaises(ValueError):
             validate_dataset_for_role("GSE132509", analytical_role="malignant_bcell_quantification")
 
@@ -145,7 +146,7 @@ class TestDatasetManifestAndProvenance(unittest.TestCase):
         self.assertEqual(res_partial["mismatches"], [])
         if not res_partial["missing_files"]:
             res = verify_source_file_checksums(strict=True)
-            self.assertEqual(res["verified_count"], 25)
+            self.assertEqual(res["verified_count"], 48)
 
         # Deterministic synthetic strict=True pass in a TemporaryDirectory (always executes in offline CI)
         manifest = load_dataset_manifest()
@@ -167,6 +168,7 @@ class TestDatasetManifestAndProvenance(unittest.TestCase):
                 }
             ]
             syn_manifest["reference_atlases"] = {}
+            syn_manifest["complementary_stage4_datasets"] = {}
             syn_res = verify_source_file_checksums(manifest=syn_manifest, project_root=tmp_root, strict=True)
             self.assertEqual(syn_res["verified_count"], 1)
 

@@ -925,14 +925,19 @@ def analyze_sequencing_depth_sensitivity(
             for sym in validated_genes:
                 if sym not in detect_df.columns:
                     continue
-                all_vals = detect_df.loc[s_work.index, sym].to_numpy(dtype=float)
-                all_det = (all_vals > t_val).astype(float)
-                if np.all(all_det == all_det[0]) or len(unique_depths) <= 1:
-                    sp_r, sp_p = np.nan, np.nan
-                else:
-                    sp = stats.spearmanr(depths, all_det)
-                    sp_r = float(sp.statistic) if np.isfinite(sp.statistic) else np.nan
-                    sp_p = float(sp.pvalue) if np.isfinite(sp.pvalue) else np.nan
+                # Within-donor Spearman correlation only (avoids cell-level pseudoreplication across donors; HIGH-02)
+                donor_rs: list[float] = []
+                for _, d_meta in s_work.groupby(donor_col, sort=False):
+                    d_depths = d_meta["_total_umi"].to_numpy(dtype=float)
+                    d_vals = detect_df.loc[d_meta.index, sym].to_numpy(dtype=float)
+                    d_det = (d_vals > t_val).astype(float)
+                    if len(np.unique(d_depths[np.isfinite(d_depths)])) > 1 and not np.all(d_det == d_det[0]):
+                        sp = stats.spearmanr(d_depths, d_det)
+                        if np.isfinite(sp.statistic):
+                            donor_rs.append(float(sp.statistic))
+                sp_r = float(np.median(donor_rs)) if donor_rs else np.nan
+                sp_p = np.nan
+                n_donors_stratum = int(s_meta[donor_col].nunique())
 
                 for bin_name, b_meta in s_work.groupby("_depth_bin", sort=False):
                     b_ids = b_meta.index
@@ -971,6 +976,9 @@ def analyze_sequencing_depth_sensitivity(
                             "max_total_umi": float(np.max(b_depths)),
                             "depth_detection_spearman_r": sp_r,
                             "depth_detection_spearman_p": sp_p,
+                            "p_value_status": "omitted_cell_level_pseudoreplication_avoided",
+                            "biological_unit_of_observation": "donor",
+                            "n_donors_in_stratum": n_donors_stratum,
                             "rna_detection_limitations": limitations_str,
                         }
                     )
@@ -1461,10 +1469,18 @@ def generate_phase5_validated_outputs(
     out_dir = output_dir or DEFAULT_TABLES_DIR
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    lbcl_path = proc_dir / "gse182434_lbcl_malignant_bcells.h5ad"
-    ball_path = proc_dir / "gse130116_rr_ball_bcells.h5ad"
+    from src.qc.data_contract import validate_data_contract
+
+    lbcl_path = proc_dir / "gse182434_lbcl_malignant_bcells_reconstructed.h5ad"
+    ball_path = proc_dir / "gse130116_rr_ball_bcells_reconstructed.h5ad"
+    if not lbcl_path.exists():
+        raise FileNotFoundError(f"Missing reconstructed LBCL H5AD: {lbcl_path}")
+    if not ball_path.exists():
+        raise FileNotFoundError(f"Missing reconstructed B-ALL B-cell H5AD: {ball_path}")
     lbcl_adata = ad.read_h5ad(lbcl_path)
     ball_adata = ad.read_h5ad(ball_path)
+    validate_data_contract(lbcl_adata, require_raw_counts=True)
+    validate_data_contract(ball_adata, require_raw_counts=True)
 
     # A. Single-target RNA detection (raw counts > 0, 1, 4 UMIs; plus normalized log1p > 0.0, 0.5)
     det_results = [
@@ -1472,6 +1488,8 @@ def generate_phase5_validated_outputs(
             "LBCL",
             adata=lbcl_adata,
             dataset_accession="GSE182434",
+            subtype_col="published_coo",
+            raw_counts_layer="raw_counts",
             detection_basis="raw_counts",
             sensitivity_thresholds=[0.0, 1.0, 4.0],
             require_manifest=True,
@@ -1480,6 +1498,8 @@ def generate_phase5_validated_outputs(
             "LBCL",
             adata=lbcl_adata,
             dataset_accession="GSE182434",
+            subtype_col="published_coo",
+            raw_counts_layer="raw_counts",
             detection_basis="normalized_expression",
             sensitivity_thresholds=[0.0, 0.5],
             require_manifest=True,
@@ -1488,6 +1508,7 @@ def generate_phase5_validated_outputs(
             "R/R B-ALL",
             adata=ball_adata,
             dataset_accession="GSE130116",
+            raw_counts_layer="raw_counts",
             detection_basis="raw_counts",
             sensitivity_thresholds=[0.0, 1.0, 4.0],
             require_manifest=True,
@@ -1496,6 +1517,7 @@ def generate_phase5_validated_outputs(
             "R/R B-ALL",
             adata=ball_adata,
             dataset_accession="GSE130116",
+            raw_counts_layer="raw_counts",
             detection_basis="normalized_expression",
             sensitivity_thresholds=[0.0, 0.5],
             require_manifest=True,
@@ -1515,6 +1537,8 @@ def generate_phase5_validated_outputs(
                 "LBCL",
                 adata=lbcl_adata,
                 dataset_accession="GSE182434",
+                subtype_col="published_coo",
+                raw_counts_layer="raw_counts",
                 detection_basis="raw_counts",
                 thresholds=(0.0, 1.0, 4.0),
                 require_manifest=True,
@@ -1523,6 +1547,7 @@ def generate_phase5_validated_outputs(
                 "R/R B-ALL",
                 adata=ball_adata,
                 dataset_accession="GSE130116",
+                raw_counts_layer="raw_counts",
                 detection_basis="raw_counts",
                 thresholds=(0.0, 1.0, 4.0),
                 require_manifest=True,
@@ -1539,6 +1564,8 @@ def generate_phase5_validated_outputs(
             "LBCL",
             adata=lbcl_adata,
             dataset_accession="GSE182434",
+            subtype_col="published_coo",
+            raw_counts_layer="raw_counts",
             detection_basis="raw_counts",
             sensitivity_thresholds=[0.0, 1.0],
             require_manifest=True,
@@ -1547,6 +1574,7 @@ def generate_phase5_validated_outputs(
             "R/R B-ALL",
             adata=ball_adata,
             dataset_accession="GSE130116",
+            raw_counts_layer="raw_counts",
             detection_basis="raw_counts",
             sensitivity_thresholds=[0.0, 1.0],
             require_manifest=True,

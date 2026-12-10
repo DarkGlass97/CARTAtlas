@@ -2,64 +2,15 @@
   "pipeline_name": "CARTAtlas",
   "repository_url": "https://github.com/DarkGlass97/CARTAtlas",
   "analysis_name": "phase4_statistical_engine_validation",
-  "timestamp_utc": "2026-12-08T19:05:52.480334+00:00",
+  "execution_date": "2026-12-10",
+  "timestamp_utc": "2026-12-10T08:22:37.073771+00:00",
   "organism": "Homo sapiens",
   "tax_id": 9606,
   "research_mode": "100% dry-lab computational research",
-  "python_version": "3.11.18",
-  "input_files": [
-    {
-      "path": "data/processed/gse32018_mcl_bulk.h5ad",
-      "exists": true,
-      "size_bytes": 3805257,
-      "sha256": "8b4b0d9eec058e8fc02e600dde897e20a5ab37493b35a03e50204437e83ed3c2"
-    },
-    {
-      "path": "data/processed/gse130116_rr_ball_bcells.h5ad",
-      "exists": true,
-      "size_bytes": 334080701,
-      "sha256": "27cdf3baf6cb59bf658287ac7bb9b6c1424711134bfed3e8606fe6592705a29b"
-    },
-    {
-      "path": "data/processed/gse182434_lbcl_malignant_bcells.h5ad",
-      "exists": true,
-      "size_bytes": 84883418,
-      "sha256": "4764638a9a81a37caf3aa88cbfb6a82f1b9799cb2e120de6ecee49c517d31fae"
-    }
-  ],
-  "config_versions": [],
-  "parameters": {
-    "approved_targets": [
-      "CD19",
-      "MS4A1",
-      "CD22"
-    ],
-    "mcl_method": "smyth_ebayes_moderated_t_python_limma_equivalent",
-    "rr_ball_primary_method": "pydeseq2_paired_pseudobulk_wald (~ patient_id + timepoint)",
-    "rr_ball_matched_patients": [
-      "ETV001",
-      "ETV002",
-      "ETV003",
-      "ETV004",
-      "ETV005",
-      "PH001",
-      "PH002"
-    ],
-    "lbcl_inferential_status": "descriptive_only_insufficient_sample_size",
-    "fdr_scope": "predefined_testing_family_within_3_approved_targets"
-  },
-  "datasets": [],
-  "evidence_gap_disclaimers": [
-    "RNA expression does not prove surface protein density or CAR recognition",
-    "Native R/limma and R/edgeR are not installed in this environment; Smyth (2004) empirical Bayes variance moderation is implemented in pure Python and paired count modeling uses PyDESeq2 0.5.4.",
-    "GSE182434 DLBCL cohort has GCB n=1 vs ABC n=3; subtype inferential testing is withheld and only descriptive summaries are reported.",
-    "MCL Agilent log2-ratio means are never compared directly against scRNA-seq mean expression."
-  ],
-  "extra_metadata": {},
-  "execution_date": "2026-12-08",
-  "git_commit": "ed37702ba37fc7f00904662152135a324680b0b7",
-  "git_branch": "main",
+  "git_commit": "82570d74d690c8f9baf6c605184b6f29c0eaa3d7",
+  "git_branch": "release/r1",
   "git_dirty": true,
+  "python_version": "3.11.18",
   "software_versions": {
     "python": "3.11.18",
     "platform": "macOS-26.7.3-arm64-arm-64bit",
@@ -79,5 +30,54 @@
       "requests": "2.34.2",
       "alphagenome": "2.1.0"
     }
-  }
+  },
+  "input_files": [
+    {
+      "path": "data/processed/gse32018_mcl_bulk_reconstructed.h5ad",
+      "exists": true,
+      "size_bytes": 7916432,
+      "sha256": "7c023212e14a96c14686fe5d13a6ce082389fea2f0b97e95759325135ac85a05"
+    },
+    {
+      "path": "data/processed/gse130116_rr_ball_bcells_reconstructed.h5ad",
+      "exists": true,
+      "size_bytes": 745950959,
+      "sha256": "b50483b0ecbb0ae213925308e9192614dab01918d12fee664200f623ab49397e"
+    },
+    {
+      "path": "data/processed/gse182434_lbcl_malignant_bcells_reconstructed.h5ad",
+      "exists": true,
+      "size_bytes": 184943860,
+      "sha256": "c3cb8ba5d6f26c8de58af38bded93984cf6611552e7b95f4b02909012450d621"
+    }
+  ],
+  "config_versions": [],
+  "parameters": {
+    "approved_targets": [
+      "CD19",
+      "MS4A1",
+      "CD22"
+    ],
+    "mcl_method": "python_smyth2004_ebayes_unbenchmarked_against_r_limma",
+    "rr_ball_primary_method": "pydeseq2_paired_pseudobulk_wald (~ patient_id + timepoint)",
+    "rr_ball_matched_patients": [
+      "ETV001",
+      "ETV002",
+      "ETV003",
+      "ETV004",
+      "ETV005",
+      "PH001",
+      "PH002"
+    ],
+    "lbcl_inferential_status": "descriptive_only_insufficient_sample_size",
+    "fdr_scope": "predefined_testing_family_within_3_approved_targets"
+  },
+  "datasets": [],
+  "evidence_gap_disclaimers": [
+    "RNA expression does not prove surface protein density or CAR recognition",
+    "Native R/limma and R/edgeR are not installed in this environment; Smyth (2004) empirical Bayes variance moderation is implemented in pure Python (unbenchmarked against R limma) and paired count modeling uses PyDESeq2 0.5.4.",
+    "GSE182434 DLBCL cohort has GCB n=1 vs ABC n=3; subtype inferential testing is withheld and only descriptive summaries are reported.",
+    "MCL Agilent log2-ratio means are never compared directly against scRNA-seq mean expression."
+  ],
+  "extra_metadata": {}
 }
