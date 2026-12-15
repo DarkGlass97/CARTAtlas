@@ -74,8 +74,11 @@
 
 ## 5. Exact Source URLs & Verified SHA-256 Checksums
 
-All `48` raw source files registered in `config/dataset_manifest.yaml` are indexed by portable repository-relative paths and verified against their SHA-256 digests (`data/raw/GSE182434/*`, `data/raw/GSE32018/*`, `data/raw/GSE184031/*`, `data/raw/GSE130116/*`, `data/raw/GSE132509/*`, `data/raw/GSE153358/*`, `data/raw/GSE303064/*`, `data/raw/GSE153697/*`, `data/raw/ROIDER_2020_HEIDATA/*`, `data/raw/bcell_reference/*`, and `data/raw/reference/*`). Run offline verification at any time with:
+All `48` raw source files registered in `config/dataset_manifest.yaml` were verified against their SHA-256 digests during Stage 4 ingestion (`48/48` matched) using portable repository-relative paths. For storage minimization, publicly recoverable large raw archives (`data/raw/GSE*`, `data/raw/ROIDER_2020_HEIDATA`, and `data/raw/bcell_reference`) were removed locally in Stage 5C and are excluded from Git via `.gitignore`; their exact source URLs, filenames, byte sizes, licenses, and SHA-256 checksums are preserved in `config/dataset_manifest.yaml` and `docs/release/stage5c_raw_source_inventory.csv`.
+
+Run offline checksum verification for locally retained reference files (`strict=False`), or verify all `48` registered source files after re-downloading raw archives via `src/data_acquisition/geo_downloader.py` (`strict=True`):
 
 ```bash
+python -c "from src.provenance import verify_source_file_checksums; print(verify_source_file_checksums(strict=False)['verified_count'])"
 python -c "from src.provenance import verify_source_file_checksums; print(verify_source_file_checksums(strict=True)['verified_count'])"
 ```

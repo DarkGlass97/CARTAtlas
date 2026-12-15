@@ -1,6 +1,6 @@
 # Phase 9C-2 — Independent Post-Implementation Audit
 
-**Repository:** `/Users/kayfur9705/bioinfo/projects/CARTAtlas`  
+**Repository:** `<REPO_ROOT>`  
 **Audited Branch:** `phase9-release-remediation`  
 **Audited HEAD SHA:** `891d5e4bfd16f58201b33588d1a4626536b204d0` (`massive changes`)  
 **Parent / `main` SHA:** `ed37702ba37fc7f00904662152135a324680b0b7`  

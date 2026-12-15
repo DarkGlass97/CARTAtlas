@@ -2,8 +2,8 @@
 
 **Project:** CARTAtlas  
 **Repository:** https://github.com/DarkGlass97/CARTAtlas  
-**Report Date:** 2026-12-10  
-**Git Commit:** `82570d74d690c8f9baf6c605184b6f29c0eaa3d7` | **Python:** `3.11.18` | **R/limma Environment:** `not_installed_python_smyth_ebayes_used`
+**Report Date:** 2026-12-15  
+**Git Commit:** `c82ce4aec48bd5a8b4a7fe05ed7dd5012731f105` | **Python:** `3.11.18` | **R/limma Environment:** `not_installed_python_smyth_ebayes_used`
 
 > **Mandatory Scientific & Epistemic Disclaimers:**  
 > 1. CARTAtlas is strictly for dry-lab research and educational use only and is not a clinical decision-support system.  
@@ -478,7 +478,7 @@ Normal-tissue off-tumor risk separates **GTEx v10** median RNA expression (TPM) 
 
 ## 12. Reproducibility and provenance
 
-- **Code Version:** Git `82570d74d690c8f9baf6c605184b6f29c0eaa3d7` (`branch=release/r1`, `dirty=True`)
+- **Code Version:** Git `c82ce4aec48bd5a8b4a7fe05ed7dd5012731f105` (`branch=main`, `dirty=True`)
 - **Software Environment:** Python `3.11.18` | `biopython=1.88` | `pandas=2.3.3` | `scipy=1.17.1` | `scanpy=1.11.5` | `anndata=0.12.19` | `pydeseq2=0.5.4` | `alphagenome=2.1.0` | `R/limma=not_installed_python_smyth_ebayes_used`
 - **Provenance Logs:** Portable repository-relative paths and SHA-256 checksums are recorded in `results/tables/phase4_statistics_provenance.json`, `results/tables/phase5_rna_detection_coexpression_provenance.json`, `results/tables/phase6_development_safety_provenance.json`, `results/tables/phase7_antigen_escape_provenance.json`, and `results/reports/cartatlas_three_target_scientific_report_provenance.json`.
 - **Offline Verification Command:** `MPLCONFIGDIR=/tmp/mpl python -m unittest discover -s tests -v`

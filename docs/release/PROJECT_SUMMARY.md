@@ -1,7 +1,8 @@
 # CARTAtlas — Release Preparation Project Summary
 
 **Repository:** `DarkGlass97/CARTAtlas`  
-**Active Branch:** `release/r1` (branched from `phase9-release-remediation`)  
+**Active Branch:** `main` (single consolidated primary branch per [`docs/audit/GIT_BRANCH_AUDIT.md`](../audit/GIT_BRANCH_AUDIT.md))  
+**Release Status:** `READY_FOR_RELEASE`  
 **Primary Biological Scope:** `CD19`, `MS4A1` (`CD20`), and `CD22`  
 **Conditional Secondary Expression Layer (Gated & Isolated):** `TNFRSF13C` (`BAFF-R`), `CD79B`, `ROR1`, `CD37`
 
@@ -10,41 +11,44 @@
 ## 1. Stage-by-Stage Work Completed
 
 | Stage | Status | Summary of Work & Deliverables |
-|---|---|---|
-| **Phase 0** (Read-Only Verification) | Complete (`6eac4ac` on `phase9-release-remediation`) | Verified macOS arm64 environment (8 CPUs, 8 GB RAM, `18Gi` free disk), Python `3.11.18` stack, SHA-256 hashes, local `.h5ad` baseline, and specific audit items `E1`–`E8` (`audit/PHASE0_REPORT.md`). |
-| **Stage 1** (Verify & Fix Open Findings) | Complete (`89e0193`, `c995b39`, pushed to `origin/release/r1`) | Created `release/r1`; added root MIT `LICENSE` (`2026 DarkGlass97`); superseded pre-audit pass claims in `docs/FINAL_VALIDATION_REPORT.md` & `docs/REVISION_SUMMARY.md`; fixed `MOD-01` (`docs/release/STAGE_1_REPORT.md`). |
+| :--- | :--- | :--- |
+| **Phase 0** (Read-Only Verification) | Complete (`6eac4ac`) | Verified macOS arm64 environment, Python `3.11.18` stack, SHA-256 hashes, local `.h5ad` baseline, and audit items `E1`–`E8`; temporary `audit/` scratch directory removed during Stage 6 release cleanup. |
+| **Stage 1** (Verify & Fix Open Findings) | Complete (`89e0193`, `c995b39`) | Added root MIT `LICENSE` (`2026 DarkGlass97`); superseded pre-audit pass claims in `docs/FINAL_VALIDATION_REPORT.md` & `docs/REVISION_SUMMARY.md`; fixed `MOD-01` (`docs/release/STAGE_1_REPORT.md`). |
 | **Stage 2** (Clinical Evidence Table) | Complete (`82570d7`) | Queried NCBI PubMed E-utilities and ClinicalTrials.gov API v2 across LBCL, MCL, and R/R B-ALL; built 4-tier evidence table (`docs/release/stage2_clinical_evidence_table.csv`, `docs/release/STAGE_2_REPORT.md`); proposed `TNFRSF13C`, `CD79B`, `ROR1`, `CD37`. |
 | **Stage 3** (Data Discovery & Adequacy) | Complete (`docs/release/STAGE_3_DATA_DISCOVERY_REPORT.md`) | Screened public human cohorts and built `docs/release/stage3_dataset_inventory.csv`, `stage3_dataset_selection_matrix.csv`, and `stage3_target_data_eligibility.csv` gating secondary disease-target pairs. |
 | **Stage 4** (Integration, Remediation & Figures) | Complete & `APPROVED` (`docs/release/STAGE_4_FINAL_ACCEPTANCE_REVIEW.md`) | Remediated `CRIT-01`–`CRIT-03`, `HIGH-01`–`HIGH-05`, `F-02`, and `F-04`; ingested/reconstructed `GSE153358`, `GSE303064`, `GSE153697`, `GSE132509`, and `ROIDER_2020_HEIDATA` (`48/48` raw source SHA-256s verified); fixed King `Total` vs `MBC_enriched` collision; removed `CELLXGENE_BONEMARROWMAP`; deleted all `10` PDFs and `12` obsolete/duplicate PNGs leaving `10` final PNGs. |
-| **Stage 5** (Repository Cleanup & Readiness) | Complete (uncommitted on `release/r1`, `docs/release/STAGE_5_REPOSITORY_CLEANUP_REPORT.md`) | Archived `25` legacy pre-Phase-4 outputs to `archive/legacy_pre_phase4/` with path-sanitized provenance JSONs (`archive/ARCHIVE_MANIFEST.md`); deleted `7` `.DS_Store` files; hardened `.gitignore`; fixed `GSE153697`/`ROIDER_2020` manifest citations; audited all `10` remaining PNGs; aligned docs (`README.md`, `DATA_PROVENANCE.md`, `PROCESSING_WORKFLOW.md`, `QC_REPORTING.md`, `LICENSING_AND_DATA_TERMS.md`, `PROJECT_SUMMARY.md`). |
-| **Stage 6** (Final Scientific Report & Release) | Pending | Final integrated scientific report review, any optional non-blocking figure label polish, final CI verification, PR/release tagging after owner review. |
+| **Stage 5** (Repository Cleanup & Readiness) | Complete (`b88bd5f`, `docs/release/STAGE_5_REPOSITORY_CLEANUP_REPORT.md`) | Archived `25` legacy pre-Phase-4 outputs with path-sanitized provenance JSONs (`archive/ARCHIVE_MANIFEST.md`); deleted `.DS_Store` files; hardened `.gitignore`; fixed `GSE153697`/`ROIDER_2020` manifest citations; audited all `10` remaining PNGs; aligned core docs. |
+| **Stage 5B** (Storage Minimization & Figure Correction) | Complete (`b88bd5f`, `docs/release/STAGE_5B_STORAGE_AND_FIGURE_CORRECTION_REPORT.md`) | Fixed measurement-aware rendering in `phase8_04` and `phase8_09` (omitting unsampled/unmeasured placeholders; added `tests/unit/test_stage5b_measurement_aware_figures.py`); deleted legacy H5ADs and `archive/legacy_pre_phase4/` while preserving SHA-256 records in `archive/archive_manifest.csv`. |
+| **Stage 5C** (Final Storage Audit & Traceability) | Complete (`b88bd5f`, `docs/release/STAGE_5C_FINAL_STORAGE_AUDIT.md`) | Audited all `48` raw source entries (`docs/release/stage5c_raw_source_inventory.csv`); removed publicly recoverable local raw archives to minimize disk footprint while preserving URLs, sizes, and SHA-256 checksums. |
+| **Branch Consolidation** | Complete (`docs/audit/GIT_BRANCH_AUDIT.md`) | Consolidated `release/r1` and `phase9-release-remediation` into a single primary `main` branch (`origin/main`), enabling `.github/workflows/ci.yml` triggers on `main`. |
+| **Stage 6** (Final Consistency & Release Cleanup) | Complete (current working tree on `main`) | Removed `8` unused secondary-target FASTA files in `data/raw/` and the obsolete `audit/` scratch directory; sanitized personal paths in historical `docs/audit/` reports; reconciled `config/dataset_manifest.yaml`, `docs/data/DATA_PROVENANCE.md`, `README.md`, `docs/FINAL_VALIDATION_REPORT.md`, `docs/REVISION_SUMMARY.md`, and `PROJECT_SUMMARY.md`; regenerated `results/reports/cartatlas_three_target_scientific_report.md` and validated all outputs and `130` offline tests. |
 
 ---
 
 ## 2. Audit Findings Status (`PHASE9_RELEASE_READINESS_AUDIT.md` & `PHASE9C2_INDEPENDENT_AUDIT.md`)
 
 | Finding | Severity | Status | Evidence (`file:line` / Deliverable) |
-|---|---|---|---|
+| :--- | :--- | :--- | :--- |
 | `CRIT-01` | CRITICAL | `FIXED` | `src/statistics.py` and `src/coexpression.py` read strictly reconstructed `.h5ad` files (`gse32018_mcl_bulk_reconstructed.h5ad`, `gse182434_lbcl_malignant_bcells_reconstructed.h5ad`, `gse130116_rr_ball_bcells_reconstructed.h5ad`) with `validate_data_contract()`. |
 | `CRIT-02` | CRITICAL | `FIXED` | `src/development_atlas.py::generate_phase6_bcell_development_outputs()` reads reconstructed Jardine (`CD19`/`CD20`/`CD22` CITE-seq ADT preserved in `obsm`), King (`Total` vs `MBC_enriched` stratified), and `GSE182434` T2 (`phase8_04` Panel B renders Jardine ADT). |
 | `CRIT-03` | CRITICAL | `FIXED` | `src/generate_report.py::generate_three_target_scientific_report()` computes MCL numbers dynamically from `phase4_mcl_microarray_ebayes.csv`. |
-| `CRIT-04` | CRITICAL | `FIXED` | All 7 legacy provenance JSONs were moved to `archive/legacy_pre_phase4/` and sanitized to portable repo-relative paths (`archive/archive_manifest.csv`); active Phase 4–8 and Stage 4 provenance JSONs contain zero personal paths. |
+| `CRIT-04` | CRITICAL | `FIXED` | Legacy provenance JSONs were sanitized and deleted in Stage 5B (checksums preserved in `archive/archive_manifest.csv`); historical `docs/audit/` personal paths sanitized in Stage 6; zero personal usernames remain in tracked files. |
 | `HIGH-01` | HIGH | `FIXED` | `src/statistics.py` explicitly records `python_smyth2004_ebayes_unbenchmarked_against_r_limma` (`Rscript`/`limma` absent in runtime). |
 | `HIGH-02` | HIGH | `FIXED` | `src/coexpression.py` (`analyze_sequencing_depth_sensitivity()`) omits invalid pooled cell-level p-values (`biological_unit_of_observation = donor`). |
 | `HIGH-03` | HIGH | `FIXED` | `src/generate_report.py` and `src/visualize.py` apply `detection_basis == "raw_counts"` filter cleanly. |
 | `HIGH-04` | HIGH | `FIXED` | `src/visualize.py::plot_phase8_disease_profiles()` queries `mcl_vs_normal_lymph_node` and `mcl_vs_reactive_tonsil` cleanly. |
 | `HIGH-05` | HIGH | `FIXED` | `src/visualize.py::plot_bcell_development_atlas()` orders columns by `stage_order`, stratifies `sorting_fraction` (`Total` vs `MBC_enriched`), and avoids text overlap. |
-| `HIGH-06` | HIGH | `FIXED` (root `LICENSE`) / `PENDING_STAGE_6` (remote CI check) | Root MIT `LICENSE` committed (`c995b39`); local offline suite (`126` tests) passes cleanly; remote GitHub Actions CI run on PR awaits Stage 6 push. |
+| `HIGH-06` | HIGH | `FIXED` | Root MIT `LICENSE` committed; `130` deterministic offline tests pass; repository consolidated on `main` (activating `.github/workflows/ci.yml`). |
 | `MOD-01` | MODERATE | `FIXED` | Non-existent `src/preprocessing.py` references replaced with `src/preprocessing/`. |
-| `MOD-02`–`MOD-07` | MODERATE | `MOSTLY_FIXED` (minor Stage 6 report/plot polish open) | Documentation aligned across `README.md` & `docs/`; minor visual polish items noted in `docs/release/STAGE_5_REPOSITORY_CLEANUP_REPORT.md` for Stage 6 without blocking acceptance. |
-| `9C2 F-01..F-05` | MEDIUM/LOW | `FIXED` (Stage 4) | Added `king_paired_stage_stratified_comparison.csv`, fixed `n<=1` IQR -> `NaN`, added `phase6_development_safety_provenance.json`, set `generate_figure=False` default on legacy Phase 6 call. |
+| `MOD-02`–`MOD-07` | MODERATE | `FIXED` | Stage 5B measurement-aware figure corrections and Stage 6 cross-document consistency reconciliation completed. |
+| `9C2 F-01..F-05` | MEDIUM/LOW | `FIXED` | Added `king_paired_stage_stratified_comparison.csv`, fixed `n<=1` IQR -> `NaN`, added `phase6_development_safety_provenance.json`, set `generate_figure=False` default on legacy Phase 6 call. |
 
 ---
 
 ## 3. Dataset Acceptance, Exclusion & Reference Summary (`config/dataset_manifest.yaml`)
 
 | Dataset / Source | Manifest Status | Decision Rationale |
-|---|---|---|
+| :--- | :--- | :--- |
 | `GSE182434` (LBCL scRNA-seq) | `included` (reconstructed) | `4` DLBCL (`3` ABC, `1` GCB; `3,353` malignant B cells) + Tonsil `T2` (`20` Plasma Cells); `FL` excluded; `CD19+/CD20+` FACS bias cross-checked via `ROIDER_2020_HEIDATA`. |
 | `GSE32018` (MCL bulk microarray) | `included` (reconstructed) | `24` MCL tumors vs `7` reactive lymph nodes and `6` reactive tonsils on `GPL6480` (`log2_ratio_normalized`, median probe collapse). |
 | `GSE130116` (R/R B-ALL scRNA-seq) | `included` (reconstructed) | `7` matched diagnosis/relapse patients + `4` healthy BM (`159,703` total / `28,073` B-lineage); `1:5` `CD19+:CD19-CD45+` sort flagged. |
@@ -60,9 +64,8 @@
 
 ---
 
-## 4. Final Test Count & Open Decisions for Stage 6
+## 4. Final Verification & Release Status
 
-- **Offline `unittest` suite (`MPLCONFIGDIR=/tmp/mpl python -m unittest discover -s tests -v`):** **`Ran 126 tests in 17.652s` — `OK`** (`0` failures, `0` errors, `0` skipped; re-verified after Stage 5 edits in `STAGE_5_REPOSITORY_CLEANUP_REPORT.md`).
-- **Open Owner Decisions Before Stage 6 Commit/Release:**
-  1. Confirm disposition of legacy local non-reconstructed `.h5ad` files (`12` files in `data/processed/`, already gitignored) and extra non-scope FASTAs (`data/raw/CD24_*`..`TNFRSF13C_*`, `all_*`), preserved intact during Stage 5.
-  2. Decide whether any minor visual label polish items (`phase8_07` row spacing, `phase8_08` CI/FDR annotations, `phase8_09` spleen label width, `stage4_02` MCL panel annotation position) should be updated in Stage 6 before finalizing the scientific report and release PR.
+- **Offline `unittest` suite (`MPLCONFIGDIR=/tmp/mpl python -m unittest discover -s tests`):** **`Ran 130 tests` — `OK`** (`0` failures, `0` errors, `0` skipped).
+- **Phase 8 Integration Validation (`run_phase8_full_validation()`):** **`status = passed`** (`22` CSVs, `5` provenance JSONs, `8` Phase 8 PNGs + `2` Stage 4 PNGs = `10` retained PNGs, `14` Markdown tables validated, `0` retired targets leaked).
+- **Release Verdict:** **`READY_FOR_RELEASE`** on `main`.

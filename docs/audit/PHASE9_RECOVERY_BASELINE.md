@@ -1,7 +1,7 @@
 # CARTAtlas — Phase 9A Repository Recovery and Baseline Freeze
 
 **Baseline Freeze Date:** 2026-12-09  
-**Repository Path:** `/Users/kayfur9705/bioinfo/projects/CARTAtlas`  
+**Repository Path:** `<REPO_ROOT>`  
 **Strict Biological Scope:** `CD19`, `MS4A1` (`CD20`), and `CD22` **ONLY**  
 **Baseline Verdict From Phase 9 Audit:** `NOT_READY_FOR_RELEASE` (`docs/audit/PHASE9_RELEASE_READINESS_AUDIT.md`)
 
@@ -83,17 +83,17 @@ All `27` modified tracked files were preserved intact on branch `phase9-release-
 
 ## 4. Tracked Local Absolute Paths (`git grep -n "/Users/"`)
 
-Scan of Git-tracked files identified **50 real workstation path occurrences** (`/Users/kayfur9705/bioinfo/projects/GenoQC/...`) across **7 Git-tracked legacy provenance JSON files**, plus 1 intentional negative-test fixture string:
+Scan of Git-tracked files identified **50 real workstation path occurrences** (`<LEGACY_REPO_ROOT>/...`) across **7 Git-tracked legacy provenance JSON files**, plus 1 intentional negative-test fixture string:
 
 | File (Git-Tracked) | Match Count | Path Pattern Observed | Remediation Context |
 | :--- | :---: | :--- | :--- |
-| `results/reports/genoqc_cart_research_report_provenance.json` | 4 | `/Users/kayfur9705/bioinfo/projects/GenoQC/config/*.yaml` | Legacy pre-rebrand provenance (`CRIT-04`) |
-| `results/tables/antigen_escape_provenance.json` | 5 | `/Users/kayfur9705/bioinfo/projects/GenoQC/...` | Legacy provenance (`CRIT-04`) |
-| `results/tables/bcell_development_atlas_provenance.json` | 5 | `/Users/kayfur9705/bioinfo/projects/GenoQC/...` | Legacy provenance (`CRIT-04`) |
-| `results/tables/coexpression_provenance.json` | 7 | `/Users/kayfur9705/bioinfo/projects/GenoQC/...` | Legacy provenance (`CRIT-04`) |
-| `results/tables/disease_analysis_provenance.json` | 9 | `/Users/kayfur9705/bioinfo/projects/GenoQC/...` | Legacy provenance (`CRIT-04`) |
-| `results/tables/safety_immunology_provenance.json` | 10 | `/Users/kayfur9705/bioinfo/projects/GenoQC/...` | Legacy provenance (`CRIT-04`) |
-| `results/tables/target_discovery_provenance.json` | 10 | `/Users/kayfur9705/bioinfo/projects/GenoQC/...` | Legacy 11-target provenance (`CRIT-04`) |
+| `results/reports/genoqc_cart_research_report_provenance.json` | 4 | `<LEGACY_REPO_ROOT>/config/*.yaml` | Legacy pre-rebrand provenance (`CRIT-04`) |
+| `results/tables/antigen_escape_provenance.json` | 5 | `<LEGACY_REPO_ROOT>/...` | Legacy provenance (`CRIT-04`) |
+| `results/tables/bcell_development_atlas_provenance.json` | 5 | `<LEGACY_REPO_ROOT>/...` | Legacy provenance (`CRIT-04`) |
+| `results/tables/coexpression_provenance.json` | 7 | `<LEGACY_REPO_ROOT>/...` | Legacy provenance (`CRIT-04`) |
+| `results/tables/disease_analysis_provenance.json` | 9 | `<LEGACY_REPO_ROOT>/...` | Legacy provenance (`CRIT-04`) |
+| `results/tables/safety_immunology_provenance.json` | 10 | `<LEGACY_REPO_ROOT>/...` | Legacy provenance (`CRIT-04`) |
+| `results/tables/target_discovery_provenance.json` | 10 | `<LEGACY_REPO_ROOT>/...` | Legacy 11-target provenance (`CRIT-04`) |
 | `tests/unit/test_provenance.py` (`line 175`) | 1 | `"/Users/someone/data/file.gz"` | Intentional negative test fixture (keep) |
 
 *(Note: Untracked files also contain two intentional portable-path guard/test regex literals at `src/validation.py:21` and `tests/unit/test_phase8_integration_validation.py:124`. Active Phase 4–8 provenance JSONs have 0 local `/Users/` paths.)*
@@ -108,7 +108,7 @@ Scan of Git-tracked files identified **50 real workstation path occurrences** (`
   - `CRIT-01`: Active `data/processed/*.h5ad` objects were produced by legacy pre-Phase-3 scripts (`layers["counts"]`, no `layers["raw_counts"]`, no `uns["data_contract"]`, no `uns["probe_mapping_audit"]`, no `obs["sorting_fraction"]`); Phase 3 adapters (`src/preprocessing/`) were tested only on synthetic fixtures and never executed on real data.
   - `CRIT-02`: `src/development_atlas.py::_extract_embedded_adt()` missed 198 measured CITE-seq ADT protein channels inside `jardine2021_fetal_bm_citeseq.h5ad` (`uns["antibody.X"]`, `uns["antibody_raw.X"]`, `uns["antibody_features"]`), including `CD19`, `CD20`, and `CD22`, leading to false `"0 CITE-seq ADT protein channels"` claims.
   - `CRIT-03`: Direct numerical contradiction in Report Section 6 (`src/generate_report.py:1414`) between prose (`CD19` vs tonsil `-1.07, FDR=0.044`, `MS4A1`/`CD22` `FDR=0.258`) and its embedded `phase4_mcl_microarray_ebayes.csv` table (`-1.463, FDR=0.01076`, `CD22` vs LN `FDR=0.02146`, etc.).
-  - `CRIT-04`: Unclean Git working tree (`dirty=True` in active provenance JSONs) plus `7` Git-tracked legacy provenance JSONs containing hardcoded `/Users/kayfur9705/bioinfo/projects/GenoQC/...` paths.
+  - `CRIT-04`: Unclean Git working tree (`dirty=True` in active provenance JSONs) plus `7` Git-tracked legacy provenance JSONs containing hardcoded `<LEGACY_REPO_ROOT>/...` paths.
 - **HIGH (6 — Release-Blocking):**
   - `HIGH-01`: Unbenchmarked `limma` equivalence claim (`src/statistics.py:496`, `README.md:35`) with `Rscript` absent and zero parity tests against Bioconductor `limma::eBayes`.
   - `HIGH-02`: Cell-level pseudoreplication in `src/coexpression.py:928-935` (`analyze_sequencing_depth_sensitivity`), reporting pooled-cell Spearman p-values across `1–5` donors (`p = 1.28e-51`, `2.06e-25`).

@@ -1,6 +1,6 @@
 # Phase 9C-2 — Normal B-Cell Developmental Atlas Integration
 
-**Repository:** `/Users/kayfur9705/bioinfo/projects/CARTAtlas`  
+**Repository:** `<REPO_ROOT>`  
 **Branch:** `phase9-release-remediation`  
 **Commit:** `ed37702ba37fc7f00904662152135a324680b0b7`  
 **Biological Scope:** Strictly `CD19`, `MS4A1` (`CD20`), and `CD22` ONLY (ADT: `CD19`, `CD20`, `CD22`)  

@@ -119,7 +119,7 @@ datasets:
       as a rational therapeutic approach in B-cell lymphoma', PMID: 21937691). Filtered
       strictly to 24 MCL tumors vs. 13 normal controls (7 lymph node + 6 reactive tonsil;
       37 samples analyzed across 19,528 unambiguously mapped HGNC genes); tested with
-      Welch t-test + BH FDR, never DESeq2.
+      Smyth (2004) empirical Bayes moderated t-test (python_smyth2004_ebayes_unbenchmarked_against_r_limma) + BH FDR, never DESeq2.
     source_files:
       - path: "data/raw/GSE32018/GSE32018_series_matrix.txt.gz"
         size_bytes: 28673921

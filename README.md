@@ -309,7 +309,7 @@ These primary-target testing families should not be interpreted as seven-target 
 ## 6. CLI Analysis & Validation Commands
 
 ```bash
-# Deterministic offline test suite
+# Deterministic offline test suite (130 tests)
 # Zero API keys or external downloads required; runs in CI
 MPLCONFIGDIR=/tmp/mpl python -m unittest discover -s tests -v
 
@@ -400,7 +400,7 @@ The manifest records cohort provenance and intended use. Disease-specific second
 - **Primary 3-Target Scientific Report:** [`results/reports/cartatlas_three_target_scientific_report.md`](results/reports/cartatlas_three_target_scientific_report.md) and its `_provenance.json`.
 - **Sequence QC:** `data/processed/genoqc_sequence_metrics.csv` and `results/tables/genoqc_summary_statistics.csv`.
 - **Primary disease, co-expression, developmental, safety, and variant-impact tables:** `results/tables/phase4_*.csv` through `phase7_*.csv`.
-- **Primary 10-Dimension Evidence Matrix:** The `src/target_discovery.py` CLI can generate:
+- **Primary 10-Dimension Evidence Matrix (on-demand CLI output):** Running `src/target_discovery.py` can generate on-demand (not pre-bundled in the release `results/` directory):
   - `results/tables/target_discovery_evidence_matrix.csv`
   - `results/tables/target_discovery_evidence_matrix.json`
   - `results/tables/target_discovery_provenance.json`
@@ -431,6 +431,8 @@ These outputs represent the conditional, disease-specific evidence and expressio
 
 ### 9.4 Release and provenance documentation
 
+- [`docs/release/PROJECT_SUMMARY.md`](docs/release/PROJECT_SUMMARY.md)
+- [`docs/release/STAGE_5C_FINAL_STORAGE_AUDIT.md`](docs/release/STAGE_5C_FINAL_STORAGE_AUDIT.md)
 - [`docs/release/STAGE_5B_STORAGE_AND_FIGURE_CORRECTION_REPORT.md`](docs/release/STAGE_5B_STORAGE_AND_FIGURE_CORRECTION_REPORT.md)
 - [`docs/release/STAGE_5_REPOSITORY_CLEANUP_REPORT.md`](docs/release/STAGE_5_REPOSITORY_CLEANUP_REPORT.md)
 - [`docs/release/STAGE_4_FINAL_ACCEPTANCE_REVIEW.md`](docs/release/STAGE_4_FINAL_ACCEPTANCE_REVIEW.md)
