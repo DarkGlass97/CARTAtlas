@@ -25,3 +25,13 @@
 | **AlphaMissense** (`AF-P15391`, `AF-P11836`, `AF-P20273`) | Google DeepMind / EMBL-EBI AlphaFold DB | AlphaMissense precomputed predictions shared under `CC BY 4.0` with academic/non-commercial caveats noted in upstream release | Full EBI source URLs & timestamps retained; `.csv.gz` variants excluded from Git via `.gitignore` |
 | **Google DeepMind AlphaGenome SDK & Atlas API** | Google DeepMind (`alphagenome==2.1.0`) | `alphagenome` Python SDK (`Apache-2.0`); **AlphaGenome Atlas API & AVI predictions strictly Research-Only / Non-Commercial / Non-Clinical ToS** (prohibits clinical diagnosis or treatment decision support) | Authenticated key loaded optionally via `.env` (gitignored); clinical non-decision disclaimer enforced in all reports and provenance logs |
 | **R / `limma` Parity Note** | CRAN / Bioconductor `limma` (`GPL (>= 2)`) | Not bundled or linked in this repository | Not installed in local runtime (`Rscript` absent); Python Smyth (2004) empirical Bayes equivalent (`scipy` / `numpy`) implemented natively under `CARTAtlas` |
+
+---
+
+## 3. Redistribution of Derived Tables & Repository Outputs
+
+- **Derived Summary Tables (`results/tables/*.csv`, `results/phase9c_normal_bcell_atlas/*.csv`):** Derived aggregate statistics and summary tables generated from NCBI RefSeq, GEO, heiDATA (`CC BY 4.0`), `Jardine 2021` / `King 2021` (`CC BY 4.0`), GTEx Open Access, HPA v26.0 (`CC BY-SA 3.0`), and AlphaMissense (`CC BY 4.0`) may be redistributed for academic/research use with upstream attribution and share-alike notice where applicable (`HPA`).
+- **Restricted / Non-Redistributed Assets:**
+  1. **`GSE303064` Raw FASTQs:** Controlled-access at Swedish National Data Service (`doi:10.48723/kfy8-5r05`) — **not** downloaded or redistributed; only public GEO processed matrices were used.
+  2. **AlphaGenome Atlas AVI Scores:** Governed by Google DeepMind Research-Only / Non-Commercial / Non-Clinical Terms of Service; clinical diagnosis or treatment decision support is strictly prohibited.
+  3. **Large Raw Archives & `.h5ad` Files:** Excluded from Git via `.gitignore` and not redistributed in the repository.

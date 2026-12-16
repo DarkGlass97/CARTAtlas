@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use CARTAtlas in dry-lab research, please cite this repository."
+title: "CARTAtlas: Dry-Lab CAR-T Target Discovery & Evidence Atlas"
+version: "1.0.0"
+date-released: "2026-12-16"
+license: "MIT"
+repository-code: "https://github.com/DarkGlass97/CARTAtlas"
+authors:
+  - alias: "DarkGlass97"
+keywords:
+  - CAR-T
+  - CD19
+  - MS4A1
+  - CD20
+  - CD22
+  - single-cell RNA-seq
+  - B-cell malignancies

@@ -3,13 +3,27 @@
 **Project:** CARTAtlas  
 **Repository:** https://github.com/DarkGlass97/CARTAtlas  
 **Report Date:** 2026-12-16  
-**Git Commit:** `5c8b26eda973925b0658e4bb56b3435eea1ec6a0` | **Python:** `3.11.18` | **R/limma Environment:** `not_installed_python_smyth_ebayes_used`
+**Git Commit:** `61128989655893459f7bef10ecd1bd8f6eaee3af` | **Python:** `3.11.18` | **R/limma Environment:** `not_installed_python_smyth_ebayes_used`
 
 > **Mandatory Scientific & Epistemic Disclaimers:**  
 > 1. CARTAtlas is strictly for dry-lab research and educational use only and is not a clinical decision-support system.  
 > 2. RNA expression does not prove surface protein density or CAR recognition.  
 > 3. Single-cell RNA co-detection does **not** prove surface protein co-expression or clinical superiority of dual-target CAR-T constructs.  
 > 4. Computational variant predictions (`AlphaMissense`, `AlphaGenome AVI`) reflect theoretically enumerated substitutions/SNVs (`predicted_structural_or_regulatory_impact`), **not** observed patient tumour variants or experimentally demonstrated antigen escape.
+
+---
+
+## Abstract
+
+CARTAtlas is a 100% dry-lab *Homo sapiens* (`tax_id: 9606`, `GRCh38`) computational atlas evaluating the three canonical CAR-T surface targets—`CD19`, `MS4A1` (`CD20`), and `CD22`—across Large B-Cell Lymphoma (`LBCL`), Mantle Cell Lymphoma (`MCL`), and Relapsed/Refractory B-Cell Precursor Acute Lymphoblastic Leukemia (`R/R B-ALL`), alongside normal human B-cell development and off-tumour tissue safety references. Across primary analyses, CARTAtlas integrates **`31,426` independent primary single cells** (`28,073` `GSE130116` B-ALL B-lineage cells + `3,353` `GSE182434` DLBCL malignant B cells) and **`52` independent primary donors/bulk samples** (`4` LBCL, `11` B-ALL/healthy BM, `37` `GSE32018` MCL/control bulk microarrays), complemented by Stage 4 cohorts totaling **`280,874` single cells** across all active tables (including `25,042` overlapping `GSE153358` cells). Normal B-cell references span `3,507` `Jardine 2021` fetal BM B-lineage cells (RNA + CITE-seq ADT) and `25,728` `King 2021` tonsil B cells (RNA only) in `results/phase9c_normal_bcell_atlas/`. All `3` MANE Select mRNA/CDS pairs pass `100%` `EXACT_MATCH` sequence QC, accompanied by `32,300` theoretically enumerated `AlphaMissense` substitutions and `9,000` `AlphaGenome AVI` SNVs.
+
+## Background
+
+CAR-T cell therapy has transformed outcomes in relapsed/refractory B-cell malignancies, yet target antigen heterogeneity, lineage-restricted normal B-cell aplasia, and post-treatment antigen modulation motivate systematic cross-disease comparison (`docs/release/stage2_clinical_evidence_table.csv`):
+
+- **LBCL / DLBCL:** `CD19`-directed CAR-T products (`axi-cel`, `tisa-cel`, `liso-cel`; e.g., Neelapu et al. *NEJM* 2017 `PMID: 29226797`, Abramson et al. *Lancet* 2020 `PMID: 32888407`) are FDA-approved; `MS4A1` (`CD20`, e.g., tandem `CD20-CD19` CAR-T, Tong et al. *Blood* 2020 `PMID: 32556247`, `NCT03097770`) and `CD22` (Frank et al. *Lancet* 2024 `PMID: 38996463`, `NCT06340737`) have clinical trial evidence.
+- **MCL:** `CD19`-directed `brexu-cel` (`ZUMA-2`, Wang et al. *NEJM* 2020 `PMID: 32242358`) and `liso-cel` are FDA-approved; `MS4A1` (`CD20`) has tandem `CD19/CD20` B-NHL evidence (`PMID: 32556247`, `NCT03097770`); `CD22` trial activity includes `NCT06340737`.
+- **R/R B-ALL:** `CD19`-directed `tisa-cel` (`ELIANA`, Maude et al. *NEJM* 2018 `PMID: 29385370`), `brexu-cel`, and `obe-cel` (`FELIX`, Roddie et al. *NEJM* 2024 `PMID: 39602653`) are FDA-approved; `CD22` CAR-T is clinically active (`Shah et al. J Clin Oncol 2020 PMID: 32286905`, `NCT06559189`); `MS4A1` (`CD20`) is investigational in tandem constructs (`NCT03097770`).
 
 ---
 
@@ -375,6 +389,8 @@ The legacy 11-target table totals **`82,593`** (`4,347` aa × `19`), resolving t
 | MS4A1 | 5643 | 0.2616 | 0.2759 | 0.8348 | AlphaGenome 1 (AG1 / v1) | 2.1.0 | 3000 | 51.76 | chr11:60455946:G>T | MERGED_SPLICING | False | predicted_structural_or_regulatory_impact |
 | CD22 | 16093 | 0.2715 | 0.2737 | 0.8843 | AlphaGenome 1 (AG1 / v1) | 2.1.0 | 3000 | 33.02 | chr19:35332075:G>T | MERGED_SPLICING | False | predicted_structural_or_regulatory_impact |
 
+> **AlphaGenome Window Disclosure (`MOD-02`):** Each gene's `3,000` `AlphaGenome AVI` SNVs (`9,000` total) saturate a **`1,000 bp` window** (`3` alternate alleles/bp) around the `GRCh38` transcript locus (`chr16:28931965-28932464` for `CD19`, `chr11:60455752-60456251` for `MS4A1`, `chr19:35331850-35332349` for `CD22`), rather than whole-gene saturation.
+
 > **Method Distinction (`phase8_05` Panel C vs. `phase8_08` Panel B):** In Section 7 and Figure 5 (`phase8_05` Panel C), `phase4_rr_ball_paired_pseudobulk_stats.csv` reports the **primary** longitudinal differential test (`PyDESeq2` paired pseudobulk Wald on summed raw counts, `~ patient_id + timepoint`: `CD19 log2FC = -0.526`, `p = 0.054`, `FDR = 0.162`). In Figure 8 (`phase8_08` Panel B), `phase4_antigen_escape_treatment_shifts.csv` reports an **exploratory** paired *t*-test on donor-level mean `log1p` normalized expression (`exploratory_paired_t_log_expr`: `CD19 delta = -0.106`, `p = 0.179`, `FDR = 0.299`, `CD22 delta = +0.058`, `p = 0.243`, `FDR = 0.299`, `MS4A1 delta = +0.113`, `p = 0.299`, `FDR = 0.299`).
 
 - ![Figure 8: Transcript Integrity & Exploratory Longitudinal Shifts](../figures/phase8_08_transcript_integrity_and_relapse_shifts.png)
@@ -383,7 +399,7 @@ The legacy 11-target table totals **`82,593`** (`4,347` aa × `19`), resolving t
 
 ## 10. Normal-tissue safety and limitations
 
-Normal-tissue off-tumor risk separates **GTEx v10** median RNA expression (TPM) from live **Human Protein Atlas v26.0** cell-type-level IHC staining (`12` compartment rows lack HPA protein IHC and carry `safety_inferred_from_missing_protein = False`). In `HPA_v26`, non-B parenchyma in `brain_cortex`, `heart_left_ventricle`, `lung`, `liver`, and `kidney_cortex` stain `not detected` across all 3 targets (including `brain_cortex` `CD22` despite `9.331` TPM in bulk GTEx RNA), whereas `colon_transverse` (`Mucosal lymphoid cells:medium` for `CD19`/`MS4A1`), `appendix` (`Enterocytes - Microvilli:low` for `CD19`), `ovary` (`Follicle cells:medium` for `CD22`), and `testis` (`Sertoli cells:medium` for `CD22`) show focal cell-type staining. Normal B-lineage depletion (Pro-B/Mature B aplasia and hypogammaglobulinemia) remains an expected on-target liability.
+Normal-tissue off-tumor risk separates **GTEx v10** median RNA expression (TPM; `9` locally curated measured tissues in `data/raw/reference/gtex_normal_tissue_tpm.csv`—remaining GTEx compartments are explicitly `tissue_not_sampled`) from live **Human Protein Atlas v26.0** cell-type-level IHC staining (`49` measured tissues; `12` compartment rows lack HPA protein IHC and carry `safety_inferred_from_missing_protein = False`). In `HPA_v26`, non-B parenchyma in `brain_cortex`, `heart_left_ventricle`, `lung`, `liver`, and `kidney_cortex` stain `not detected` across all 3 targets (including `brain_cortex` `CD22` despite `9.331` TPM in bulk GTEx RNA), whereas `colon_transverse` (`Mucosal lymphoid cells:medium` for `CD19`/`MS4A1`), `appendix` (`Enterocytes - Microvilli:low` for `CD19`), `skin 1` (`MS4A1` `Melanocytes:medium`, `Keratinocytes:low`), `rectum` (`CD19`/`MS4A1` `low`), `ovary` (`Follicle cells:medium` for `CD22`), and `testis` (`Sertoli cells:medium` for `CD22`) show focal cell-type staining. Normal B-lineage depletion (Pro-B/Mature B aplasia and hypogammaglobulinemia) remains an expected on-target liability.
 
 **10.1 Normal Tissue RNA (GTEx v10 Selected Compartments):**
 
@@ -474,15 +490,17 @@ Normal-tissue off-tumor risk separates **GTEx v10** median RNA expression (TPM) 
 ## 11. Statistical limitations
 
 1. **RNA ≠ Surface Protein:** Primary malignant cohorts (`GSE182434`, `GSE32018`, `GSE130116`) and `King_2021_Tonsil` lack matched surface-protein CITE-seq ADT; only `Jardine_2021_Fetal_BM` and complementary B-ALL cohort `GSE153358` provide measured CITE-seq ADT for `CD19`, `CD20`, and `CD22`. RNA drop-out and low detection never prove epitope loss.
-2. **Sample Size & Paired Power:** `GSE182434` GCB (`n=1` donor), `King_2021` ages 5/9 (`n=1` each), and `Jardine_2021` (`pooled`) cannot support population-level variance estimation. `GSE130116` paired DESeq2 (`n=7` patient pairs) has limited statistical power (`CD19` raw `p = 0.0541`, BH `FDR = 0.1624`) and must not be overinterpreted as null evidence against clinical relapse escape.
-3. **Sorting & Platform Heterogeneity:** `GSE182434` is FACS-enriched for `CD19+CD20+` B cells; `GSE130116` mixes `CD19+` and `CD19-CD45+` blasts (`1:5`); `GSE32018` (`log2` ratio microarray) cannot be placed on the same numeric scale as scRNA-seq; and `Rscript`/`limma` is replaced by its Python Smyth empirical Bayes equivalent due to R not being installed in this runtime (`not_installed_python_smyth_ebayes_used`).
-4. **In Silico Saturation Limits:** All `32,300` AlphaMissense substitutions and `9,000` AlphaGenome SNVs are computationally enumerated (`is_observed_human_or_tumor_variant = False`) and do not establish tumour allele frequencies or CAR-T epitope escape.
+2. **Sample Size, Single-Donor/Pooled Strata & Case Study Limits:** `GSE182434` GCB (`n=1` donor), `King_2021` ages 5/9 (`n=1` each), `GSE182434_Tonsil_T2` (`n=1`), and `Jardine_2021` (`donor_id='pooled'`) cannot support population-level variance estimation. `GSE153697` is strictly an `n=1` post-CAR-T descriptive case study. `GSE130116` paired DESeq2 (`n=7` patient pairs) has limited statistical power (`CD19` raw `p = 0.0541`, BH `FDR = 0.1624`) and must not be overinterpreted as null evidence against clinical relapse escape.
+3. **Sorting Bias, Absent Author Cell Labels & Platform Heterogeneity:** `GSE182434` is FACS-enriched for `CD19+CD20+` B cells; `GSE130116` mixes `CD19+` and `CD19-CD45+` blasts (`1:5`) and lacks author cell-type labels in GEO (B-lineage subset `28,073` cells is marker-verified); `GSE303064` lacks author cell-type labels (unsorted whole-sample detection only); `GSE32018` (`log2` ratio microarray) cannot be placed on the same numeric scale as scRNA-seq; and `Rscript`/`limma` is replaced by its Python Smyth empirical Bayes equivalent due to R not being installed in this runtime (`not_installed_python_smyth_ebayes_used`).
+4. **In Silico Saturation Limits & GTEx Scope:** All `32,300` `AlphaMissense` substitutions and `9,000` `AlphaGenome` SNVs (`1,000 bp`/gene windows) are computationally enumerated (`is_observed_human_or_tumor_variant = False`) and do not establish tumour allele frequencies or CAR-T epitope escape. Local GTEx v10 RNA covers `9` measured tissues (`49` tissues in HPA v26.0 IHC).
 
 ---
 
 ## 12. Reproducibility and provenance
 
-- **Code Version:** Git `5c8b26eda973925b0658e4bb56b3435eea1ec6a0` (`branch=fix/figure-polish`, `dirty=True`)
+- **Code Version:** Git `61128989655893459f7bef10ecd1bd8f6eaee3af` (`branch=release/stage6`, `dirty=True`)
 - **Software Environment:** Python `3.11.18` | `biopython=1.88` | `pandas=2.3.3` | `scipy=1.17.1` | `scanpy=1.11.5` | `anndata=0.12.19` | `pydeseq2=0.5.4` | `alphagenome=2.1.0` | `R/limma=not_installed_python_smyth_ebayes_used`
 - **Provenance Logs:** Portable repository-relative paths and SHA-256 checksums are recorded in `results/tables/phase4_statistics_provenance.json`, `results/tables/phase5_rna_detection_coexpression_provenance.json`, `results/tables/phase6_development_safety_provenance.json`, `results/tables/phase7_antigen_escape_provenance.json`, and `results/reports/cartatlas_three_target_scientific_report_provenance.json`.
 - **Offline Verification Command:** `MPLCONFIGDIR=/tmp/mpl python -m unittest discover -s tests -v`
+- **Data Availability:** Reconstructed `.h5ad` matrices are excluded from Git via `.gitignore` and can be regenerated from public NCBI GEO (`GSE182434`, `GSE32018`, `GSE130116`, `GSE153358`, `GSE303064`, `GSE132509`, `GSE153697`), heiDATA (`10.11588/data/VRJUNV`), CELLxGENE / ArrayExpress (`E-MTAB-9003`), GTEx v10, HPA v26.0, EBI AlphaFold DB, and DeepMind AlphaGenome Atlas (`config/dataset_manifest.yaml`, `docs/release/stage5c_raw_source_inventory.csv`, `docs/LICENSING_AND_DATA_TERMS.md`).
+- **Sources & Key References:** Morales et al. *Nature* 2022 (MANE Select); Steen et al. *Cancer Cell* 2021 (`GSE182434`, `PMID: 34597589`); Gómez-Abad et al. *Blood* 2011 (`GSE32018`, `PMID: 21937691`); Witkowski et al. *Cancer Cell* 2020 (`GSE130116`/`GSE153358`, `PMID: 32470390`); Jardine et al. *Nature* 2021 (`PMID: 34588693`); King et al. *Sci Immunol* 2021 (`PMID: 33579751`); Caron et al. *Sci Rep* 2020 (`GSE132509`, `PMID: 32415257`); Rabilloud et al. *Nat Commun* 2021 (`GSE153697`, `PMID: 33558546`); Roider et al. *Nat Cell Biol* 2020 (`PMID: 32541878`); `GSE303064` (*Cell Rep Med* 2025, `PMID: 40876452`); Smyth 2004; Love et al. *Genome Biol* 2014; Cheng et al. *Science* 2023 (AlphaMissense); Avsec et al. *Nature* 2026 (AlphaGenome); Neelapu et al. *NEJM* 2017 (`PMID: 29226797`); Wang et al. *NEJM* 2020 (`PMID: 32242358`); Maude et al. *NEJM* 2018 (`PMID: 29385370`); Shah et al. *J Clin Oncol* 2020 (`PMID: 32286905`).

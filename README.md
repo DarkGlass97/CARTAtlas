@@ -263,7 +263,7 @@ Single-cell RNA-seq from matched diagnosis/relapse patients.
 
   `~ patient_id + timepoint`
 
-- Donor-level RNA detection sensitivity includes `raw_counts > 0`, `> 1`, `> 2`, and UMI-depth bins.
+- Donor-level RNA detection sensitivity includes `raw_counts > 0`, `> 1`, `> 4`, and UMI-depth bins.
 - Cell-level pseudoreplication is avoided.
 
 The `1:5` `CD19+` / `CD19-CD45+` post-chemotherapy sorting mixture remains an important interpretation caveat.
@@ -309,7 +309,7 @@ These primary-target testing families should not be interpreted as seven-target 
 ## 6. CLI Analysis & Validation Commands
 
 ```bash
-# Deterministic offline test suite (133 tests)
+# Deterministic offline test suite (136+ tests)
 # Zero API keys or external downloads required; runs in CI
 MPLCONFIGDIR=/tmp/mpl python -m unittest discover -s tests -v
 
@@ -321,8 +321,8 @@ python src/genoqc.py --panel primary
 python -m src.statistics
 
 # Phase 5: Single-cell RNA detection and co-detection sensitivity
-# Uses reconstructed H5AD files
-python src/coexpression.py
+# Uses reconstructed H5AD files (--run-phase5-validation required)
+python src/coexpression.py --run-phase5-validation
 
 # Phase 6: B-cell development and normal-tissue safety
 # Jardine RNA+ADT, King stratified RNA, HPA v26.0
@@ -438,8 +438,8 @@ These outputs represent the conditional, disease-specific evidence and expressio
 - **Complementary Provenance:** `results/tables/stage4_complementary_provenance.json`.
 - **Validated Figures:** 10 retained 300 DPI `.png` files and 0 `.pdf` files:
   - `phase8_01_`–`phase8_03_` (sequence QC)
-  - `phase8_04_bcell_development_atlas.png` (renders Phase 6 canonical 12-stage subset: `1,018` Jardine, `24,940` King, `20` Tonsil `T2`; drops `2,489` Jardine and `788` King cells under `unknown_stage_policy="exclude"`; zero-loss reference in `results/phase9c_normal_bcell_atlas/`)
-  - `phase8_05_disease_target_profiles.png`, `phase8_07_`–`phase8_09_`
+  - `phase8_04_bcell_development_atlas.png` (renders Phase 6 canonical 12-stage subset: `1,018` Jardine, `24,940` King, `20` Tonsil `T2`; drops `2,489` Jardine and `788` King cells under `unknown_stage_policy="exclude"`; zero-loss atlas in `results/phase9c_normal_bcell_atlas/`)
+  - `phase8_05_disease_target_profiles.png`, `phase8_07_target_coexpression_combinations.png`, `phase8_08_transcript_integrity_and_relapse_shifts.png`, `phase8_09_normal_tissue_safety.png`
   - `stage4_01_complementary_primary_cohorts.png`
   - `stage4_02_secondary_targets_eligible_layer.png`
 
@@ -447,6 +447,8 @@ These outputs represent the conditional, disease-specific evidence and expressio
 
 ### 9.4 Release and provenance documentation
 
+- [`docs/release/RELEASE_READINESS.md`](docs/release/RELEASE_READINESS.md)
+- [`docs/release/FIGURE_AUDIT.md`](docs/release/FIGURE_AUDIT.md)
 - [`docs/release/COUNT_RECONCILIATION.md`](docs/release/COUNT_RECONCILIATION.md)
 - [`docs/release/COUNT_FIX_REPORT.md`](docs/release/COUNT_FIX_REPORT.md)
 - [`docs/release/PROJECT_SUMMARY.md`](docs/release/PROJECT_SUMMARY.md)
@@ -463,15 +465,30 @@ Cryptographic SHA-256 checksums and audit logs for the `25` deleted pre-Phase-4 
 
 ---
 
-## 10. Licensing & Scientific References
+## 10. Repository Directory Map
 
-### 10.1 Data and code licensing
+- `config/` — Target, disease, and dataset manifests (`target_panels.yaml`, `disease_panels.yaml`, `dataset_manifest.yaml`, `bcell_atlas_markers.yaml`, `normal_bcell_atlas_manifest.yaml`).
+- `src/` — Analysis, preprocessing, QC, statistics, visualization, report generation, and validation modules.
+- `tests/unit/` — Deterministic offline unit and integration tests (zero API keys or large external files required).
+- `data/raw/` & `data/processed/` — Reference sequences, curated reference tables, and gitignored reconstructed `.h5ad` files.
+- `results/tables/`, `results/figures/`, `results/reports/`, `results/phase9c_normal_bcell_atlas/` — Validated CSVs, provenance JSONs, `10` PNGs, zero-loss normal atlas, and scientific report.
+- `docs/` — Provenance, processing workflow, QC specs, licensing/data terms, historical audits, and Stage 1–6 release reports.
+
+---
+
+## 11. Licensing, Citation & Scientific References
+
+### 11.1 Data and code licensing
 
 Source code is licensed under the MIT License ([`LICENSE`](LICENSE)).
 
 See [`docs/LICENSING_AND_DATA_TERMS.md`](docs/LICENSING_AND_DATA_TERMS.md) for third-party dataset terms, including `CC BY 4.0`, `CC BY-SA 3.0`, GTEx Open Access, SND controlled FASTQ terms, and DeepMind AlphaGenome Research-Only Terms of Service.
 
-### 10.2 Key scientific references
+### 11.2 How to cite
+
+Please cite this repository using [`CITATION.cff`](CITATION.cff) (`DarkGlass97`, `CARTAtlas v1.0.0`, MIT License).
+
+### 11.3 Key scientific references
 
 1. Morales, J. et al. (2022). *Nature*, 604, 310–315 (MANE Select).
 2. Steen, C. B. et al. (2021). *Cancer Cell*, 39(10), 1422–1437 (`GSE182434`).
