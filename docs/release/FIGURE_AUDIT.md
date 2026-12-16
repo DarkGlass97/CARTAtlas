@@ -16,13 +16,13 @@ Every visible number, sample size, axis label, legend, and footnote across all `
 | `phase8_01` | `results/figures/phase8_01_sequence_length_comparison.png` | Clean (no overlap/clipping) | `MATCH` | `MATCH` (`6/6`) | `CD19`/`MS4A1`/`CD22` mRNA & CDS bp exact |
 | `phase8_02` | `results/figures/phase8_02_gc_percentage_comparison.png` | Clean | `MATCH` | `MATCH` (`6/6`) | mRNA & CDS GC% exact |
 | `phase8_03` | `results/figures/phase8_03_nucleotide_composition_qc.png` | Clean | `MATCH` | `MATCH` (`1/1`) | `100.0%` ACGT (`0%` N) |
-| `phase8_04` | `results/figures/phase8_04_bcell_development_atlas.png` | Clean | `MATCH` | `MATCH` (`4/4` groups) | Added Phase 6 drop counts (`2,489` Jardine, `788` King) & ADT single-pooled-sample label |
+| `phase8_04` | `results/figures/phase8_04_bcell_development_atlas.png` | Clean (compact labels, dot-size legend, ADT scale) | `MATCH` | `MATCH` (`4/4` groups) | Added compact Panel A labels, dot-size & colour legends, `background_normalized_adt` scale, and `2,489`/`788` drop counts |
 | `phase8_05` | `results/figures/phase8_05_disease_target_profiles.png` | Clean | `MATCH` | `MATCH` (`4/4` groups) | Panel C explicitly labeled `Primary Paired PyDESeq2` (`18,881` cells) |
 | `phase8_07` | `results/figures/phase8_07_target_coexpression_combinations.png` | Clean | `MATCH` | `MATCH` (`32/32` rows) | `Any RNA` `0.00–0.99` matches `raw_counts > 0` |
-| `phase8_08` | `results/figures/phase8_08_antigen_escape_analysis.png` | Clean | `MATCH` | `MATCH` (`2/2` panels) | Panel B explicitly labeled `Exploratory Paired t-Test on Donor Mean log1p Expression` with `Δ/p/FDR` |
+| `phase8_08` | `results/figures/phase8_08_transcript_integrity_and_relapse_shifts.png` | Clean | `MATCH` | `MATCH` (`2/2` panels) | Renamed from `phase8_08_antigen_escape_analysis.png`; Panel B explicitly labeled `Exploratory Paired t-Test on Donor Mean log1p Expression` with `Δ/p/FDR` |
 | `phase8_09` | `results/figures/phase8_09_normal_tissue_safety.png` | Clean | `MATCH` | `MATCH` (`2/2` panels) | `9` GTEx RNA tissues & `49` HPA v26.0 IHC tissues |
-| `stage4_01` | `results/figures/stage4_01_complementary_primary_cohorts.png` | Clean | `MATCH` | `MATCH` (`5/5` groups) | Panel C Method A rule explicitly documented in title & footnote |
-| `stage4_02` | `results/figures/stage4_02_secondary_targets_eligible_layer.png` | Clean | `MATCH` | `MATCH` (`3/3` panels) | Gated secondary targets match `stage4_secondary_targets_eligible_summary.csv` |
+| `stage4_01` | `results/figures/stage4_01_complementary_primary_cohorts.png` | Clean | `MATCH` | `MATCH` (`5/5` groups) | Panel B y-axis specifies `(norm ADT)`; Panel C Method A rule documented in title & footnote |
+| `stage4_02` | `results/figures/stage4_02_secondary_targets_eligible_layer.png` | Clean | `MATCH` | `MATCH` (`3/3` panels) | Added `n=4`/`n=3` (LBCL), `n=11` + scale legend (MCL), and `raw > 0` scale label |
 
 ---
 
@@ -68,7 +68,7 @@ Every visible number, sample size, axis label, legend, and footnote across all `
 | `src/visualize.py` | Updated `phase8_04` Panel B title & policy box (`2,489`/`788` drops + `1 Pooled Sample` ADT), `phase8_05` Panel C title (`Primary Paired PyDESeq2`, `18,881 Cells`), `phase8_08` Panel B title/xlabel/annotations (`Exploratory Paired t-Test`, `Δ/p/FDR`), and `stage4_01` Panel C title & footnote (Method A rule + Method B reference). |
 | `src/generate_report.py` | Added explicit `phase8_05` Panel C (primary) vs. `phase8_08` Panel B (exploratory) distinction in Section 9.3. |
 | `results/reports/cartatlas_three_target_scientific_report.md` (+ provenance JSON) | Regenerated via `python src/generate_report.py --mode three_target_v2`. |
-| `results/figures/phase8_{04,05,08,09}_*.png`, `stage4_01_*.png` | Regenerated via `src/visualize.py`. |
+| `results/figures/phase8_{04,05,08,09}_*.png`, `stage4_{01,02}_*.png` | Regenerated via `src/visualize.py`; `phase8_08_antigen_escape_analysis.png` renamed via `git mv` to `phase8_08_transcript_integrity_and_relapse_shifts.png` (active refs updated in `src/visualize.py`, `src/generate_report.py`, `src/validation.py`, `docs/release/{figure_to_data_traceability,final_retained_figures,figure_value_audit,final_output_inventory,FIGURE_AUDIT}.csv/.md`; historical Stage 4/5/5B/Phase 9 audit logs left untouched as point-in-time records). |
 | `docs/release/figure_to_data_traceability.csv` | Updated `png_sha256` for regenerated PNGs; fixed `phase8_08` `CD22=-0.008` -> `CD22 delta=+0.058 (p=0.243, FDR=0.299)`; updated `phase8_04`, `phase8_05`, `stage4_01` notes. |
 | `docs/release/final_retained_figures.csv` | Updated `dimensions_px`, `file_size_bytes`, and `sha256` to match regenerated PNGs. |
 | `docs/release/figure_value_audit.csv` | Created (`34` rows, `0` `MISMATCH`). |

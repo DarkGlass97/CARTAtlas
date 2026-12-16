@@ -1515,7 +1515,7 @@ The legacy 11-target table totals **`82,593`** (`4,347` aa × `19`), resolving t
 
 > **Method Distinction (`phase8_05` Panel C vs. `phase8_08` Panel B):** In Section 7 and Figure 5 (`phase8_05` Panel C), `phase4_rr_ball_paired_pseudobulk_stats.csv` reports the **primary** longitudinal differential test (`PyDESeq2` paired pseudobulk Wald on summed raw counts, `~ patient_id + timepoint`: `CD19 log2FC = -0.526`, `p = 0.054`, `FDR = 0.162`). In Figure 8 (`phase8_08` Panel B), `phase4_antigen_escape_treatment_shifts.csv` reports an **exploratory** paired *t*-test on donor-level mean `log1p` normalized expression (`exploratory_paired_t_log_expr`: `CD19 delta = -0.106`, `p = 0.179`, `FDR = 0.299`, `CD22 delta = +0.058`, `p = 0.243`, `FDR = 0.299`, `MS4A1 delta = +0.113`, `p = 0.299`, `FDR = 0.299`).
 
-- ![Figure 8: Transcript Integrity & Exploratory Longitudinal Shifts](../figures/phase8_08_antigen_escape_analysis.png)
+- ![Figure 8: Transcript Integrity & Exploratory Longitudinal Shifts](../figures/phase8_08_transcript_integrity_and_relapse_shifts.png)
 
 ---
 

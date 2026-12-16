@@ -61,7 +61,7 @@ PHASE8_REQUIRED_FIGURES = (
     "phase8_04_bcell_development_atlas.png",
     "phase8_05_disease_target_profiles.png",
     "phase8_07_target_coexpression_combinations.png",
-    "phase8_08_antigen_escape_analysis.png",
+    "phase8_08_transcript_integrity_and_relapse_shifts.png",
     "phase8_09_normal_tissue_safety.png",
 )
 
