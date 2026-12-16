@@ -648,8 +648,8 @@ def plot_bcell_development_atlas(
         ax_prot.set_xticks(range(n_adt_cols))
         ax_prot.set_xticklabels(_format_col_labels(adt_col_df), rotation=24, ha="right", fontsize=8.0)
         ax_prot.set_title(
-            f"Panel B: Measured Surface CITE-seq ADT Only\n(Jardine 2021 Fetal BM; n={n_adt_cols} Measured Stages)",
-            fontsize=10.2,
+            f"Panel B: Measured Surface CITE-seq ADT Protein Only\n(Jardine 2021 Fetal BM; 1 Pooled Sample, Descriptive Only; n={n_adt_cols} Measured Stages)",
+            fontsize=9.8,
             fontweight="bold",
             pad=10,
         )
@@ -661,15 +661,17 @@ def plot_bcell_development_atlas(
                 0.04,
                 0.55,
                 "Measurement-Aware Coverage Policy:\n"
-                "• Panel A plots measured scRNA-seq stages only (unsampled stages\n"
-                "  Pre-BI, Large Pre-BII, Small Pre-BII, Transitional B omitted).\n"
-                "• Panel B plots measured Jardine 2021 CITE-seq ADT channels only.\n"
-                "• RNA-only cohorts (King 2021 Pediatric Tonsil, GSE182434 Tonsil T2)\n"
-                "  are excluded from Panel B rather than imputed or shown as placeholders.\n"
-                "• * = single or pooled donor (descriptive summary only).",
+                "• Panel A plots Phase 6 canonical 12-stage scRNA-seq subset only\n"
+                "  (unknown_stage_policy='exclude' omits 2,489 Jardine Pre-Pro-B/Pre-B\n"
+                "  and 788 King Pre-GC/Pre-PB cells; zero-loss atlas in\n"
+                "  results/phase9c_normal_bcell_atlas/; unsampled stages omitted).\n"
+                "• Panel B plots Jardine 2021 ADT protein only (1 pooled fetal sample,\n"
+                "  descriptive only), never mixed with RNA.\n"
+                "• RNA-only cohorts (King 2021, GSE182434 Tonsil T2) are excluded\n"
+                "  from Panel B rather than imputed. * = single/pooled donor.",
                 va="center",
                 ha="left",
-                fontsize=8.6,
+                fontsize=8.2,
                 color="#333333",
                 bbox={"boxstyle": "round,pad=0.6", "facecolor": "#F8F9FA", "edgecolor": "#CCCCCC"},
             )
@@ -1535,11 +1537,32 @@ def plot_antigen_escape_profiles(
             f"{row['gene_symbol']} (TF)" if not bool(row["is_cart_surface_target"]) else str(row["gene_symbol"])
             for _, row in sub.iterrows()
         ]
+        max_x_b = float(max(pre_vals.max(), rel_vals.max(), 0.5))
+        if {"delta_mean", "p_value", "fdr_bh"}.issubset(sub.columns):
+            for idx, row in sub.iterrows():
+                bar_max = float(max(pre_vals.iloc[idx], rel_vals.iloc[idx]))
+                d_val = float(row["delta_mean"])
+                p_val = float(row["p_value"])
+                f_val = float(row["fdr_bh"])
+                ax_b.text(
+                    bar_max + max_x_b * 0.025,
+                    idx,
+                    f"Δ={d_val:+.3f} (p={p_val:.3f}, FDR={f_val:.3f})",
+                    va="center",
+                    ha="left",
+                    fontsize=7.8,
+                    color="#222222",
+                )
+        ax_b.set_xlim(0, max_x_b * 1.52)
         ax_b.set_yticks(y)
         ax_b.set_yticklabels(y_labels, fontsize=8.5)
         ax_b.invert_yaxis()
-        ax_b.set_xlabel("Donor-Level Mean RNA Expression")
-        ax_b.set_title("Panel B: Pre-Treatment vs. Relapse Expression Shifts", fontsize=11, fontweight="bold")
+        ax_b.set_xlabel("Donor-Level Mean log1p RNA Expression (exploratory_paired_t_log_expr)")
+        ax_b.set_title(
+            "Panel B: Exploratory Paired t-Test on Donor Mean log1p Expression\n(GSE130116 n=7; Primary PyDESeq2 Pseudobulk in phase8_05 Panel C)",
+            fontsize=10.0,
+            fontweight="bold",
+        )
         ax_b.grid(axis="x", linestyle="--", alpha=0.4)
         ax_b.set_axisbelow(True)
         ax_b.legend(loc="lower right", fontsize=8, frameon=True)
@@ -1998,7 +2021,7 @@ def plot_phase8_disease_profiles(
     ax_c.set_xticklabels([target_disp[g] for g in targets])
     ax_c.set_ylim(-1.45, 1.45)
     ax_c.set_ylabel("Paired DESeq2 log2FC (Relapse vs. Diagnosis)")
-    ax_c.set_title("Panel C: R/R B-ALL (GSE130116, scRNA Pseudobulk)\n[~patient_id + timepoint, n=7 Paired Patients]", fontsize=10.5, fontweight="bold")
+    ax_c.set_title("Panel C: R/R B-ALL (GSE130116, Primary Paired PyDESeq2)\n[~patient_id + timepoint, n=7 Patients, 18,881 Cells]", fontsize=10.2, fontweight="bold")
     ax_c.grid(axis="y", linestyle="--", alpha=0.4)
     ax_c.set_axisbelow(True)
 
@@ -2212,7 +2235,11 @@ def generate_stage4_complementary_figures(
     ax_c.set_xticklabels([disp[g] for g in targets])
     ax_c.set_ylim(0, 118)
     ax_c.set_ylabel("Patient Mean RNA Detection (% All Sample Cells)")
-    ax_c.set_title("Panel C: GSE303064 MCL Whole-Sample scRNA (11 Patients / 20 Samples)\n[Unsorted Cells; Not Malignant B-Cell Specific; No Author Labels]", fontsize=9.8, fontweight="bold")
+    ax_c.set_title(
+        "Panel C: GSE303064 MCL Whole-Sample scRNA (11 Patients / 20 Samples)\n[Unsorted; Equal-Weight Mean of Sample Fractions per Patient, Then Patient Mean]",
+        fontsize=9.3,
+        fontweight="bold",
+    )
     ax_c.grid(axis="y", linestyle="--", alpha=0.4)
     ax_c.legend(loc="upper right", fontsize=8.0, frameon=True)
 
@@ -2245,7 +2272,8 @@ def generate_stage4_complementary_figures(
     fig.text(
         0.5,
         0.01,
-        f"Note: Descriptive complementary evidence. Separate n=1 post-CAR-T B-ALL case study (GSE153697 T2-CD19neg CD19 RNA={pt1_cd19_t2neg:.1f}%) excluded from population inference.",
+        f"Note: Descriptive complementary evidence. Separate n=1 post-CAR-T B-ALL case study (GSE153697 T2-CD19neg CD19 RNA={pt1_cd19_t2neg:.1f}%) excluded from population inference.\n"
+        f"GSE303064 Panel C uses equal-weight sample-fraction mean per patient, then patient mean (cell-pooled patient means: Primary 25.4/50.1/27.4%, Relapse 38.5/58.7/32.0%).",
         ha="center",
         va="bottom",
         fontsize=8.3,

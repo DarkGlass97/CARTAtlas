@@ -3,7 +3,7 @@
 **Project:** CARTAtlas  
 **Repository:** https://github.com/DarkGlass97/CARTAtlas  
 **Report Date:** 2026-12-16  
-**Git Commit:** `b4d38a0ee993b162c794ec72ac6f119e9ee87524` | **Python:** `3.11.18` | **R/limma Environment:** `not_installed_python_smyth_ebayes_used`
+**Git Commit:** `636ccb2901f4e28fbb19aac0365a06fa7a033975` | **Python:** `3.11.18` | **R/limma Environment:** `not_installed_python_smyth_ebayes_used`
 
 > **Mandatory Scientific & Epistemic Disclaimers:**  
 > 1. CARTAtlas is strictly for dry-lab research and educational use only and is not a clinical decision-support system.  
@@ -375,7 +375,9 @@ The legacy 11-target table totals **`82,593`** (`4,347` aa × `19`), resolving t
 | MS4A1 | 5643 | 0.2616 | 0.2759 | 0.8348 | AlphaGenome 1 (AG1 / v1) | 2.1.0 | 3000 | 51.76 | chr11:60455946:G>T | MERGED_SPLICING | False | predicted_structural_or_regulatory_impact |
 | CD22 | 16093 | 0.2715 | 0.2737 | 0.8843 | AlphaGenome 1 (AG1 / v1) | 2.1.0 | 3000 | 33.02 | chr19:35332075:G>T | MERGED_SPLICING | False | predicted_structural_or_regulatory_impact |
 
-- ![Figure 8: Transcript Integrity & Longitudinal Treatment Shifts](../figures/phase8_08_antigen_escape_analysis.png)
+> **Method Distinction (`phase8_05` Panel C vs. `phase8_08` Panel B):** In Section 7 and Figure 5 (`phase8_05` Panel C), `phase4_rr_ball_paired_pseudobulk_stats.csv` reports the **primary** longitudinal differential test (`PyDESeq2` paired pseudobulk Wald on summed raw counts, `~ patient_id + timepoint`: `CD19 log2FC = -0.526`, `p = 0.054`, `FDR = 0.162`). In Figure 8 (`phase8_08` Panel B), `phase4_antigen_escape_treatment_shifts.csv` reports an **exploratory** paired *t*-test on donor-level mean `log1p` normalized expression (`exploratory_paired_t_log_expr`: `CD19 delta = -0.106`, `p = 0.179`, `FDR = 0.299`, `CD22 delta = +0.058`, `p = 0.243`, `FDR = 0.299`, `MS4A1 delta = +0.113`, `p = 0.299`, `FDR = 0.299`).
+
+- ![Figure 8: Transcript Integrity & Exploratory Longitudinal Shifts](../figures/phase8_08_antigen_escape_analysis.png)
 
 ---
 
@@ -480,7 +482,7 @@ Normal-tissue off-tumor risk separates **GTEx v10** median RNA expression (TPM) 
 
 ## 12. Reproducibility and provenance
 
-- **Code Version:** Git `b4d38a0ee993b162c794ec72ac6f119e9ee87524` (`branch=fix/count-reconciliation`, `dirty=True`)
+- **Code Version:** Git `636ccb2901f4e28fbb19aac0365a06fa7a033975` (`branch=fix/figure-audit`, `dirty=True`)
 - **Software Environment:** Python `3.11.18` | `biopython=1.88` | `pandas=2.3.3` | `scipy=1.17.1` | `scanpy=1.11.5` | `anndata=0.12.19` | `pydeseq2=0.5.4` | `alphagenome=2.1.0` | `R/limma=not_installed_python_smyth_ebayes_used`
 - **Provenance Logs:** Portable repository-relative paths and SHA-256 checksums are recorded in `results/tables/phase4_statistics_provenance.json`, `results/tables/phase5_rna_detection_coexpression_provenance.json`, `results/tables/phase6_development_safety_provenance.json`, `results/tables/phase7_antigen_escape_provenance.json`, and `results/reports/cartatlas_three_target_scientific_report_provenance.json`.
 - **Offline Verification Command:** `MPLCONFIGDIR=/tmp/mpl python -m unittest discover -s tests -v`
