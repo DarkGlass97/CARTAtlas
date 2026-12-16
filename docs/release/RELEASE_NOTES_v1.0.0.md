@@ -11,11 +11,11 @@
 - **Strict Target Governance:** Primary 3-target reference panel (`CD19`, `MS4A1` / `CD20`, `CD22`) enforced across sequence QC, disease expression, co-detection, normal B-cell development, normal-tissue safety, and in-silico variant impact; conditional secondary candidates (`TNFRSF13C`, `CD79B`, `ROR1`, `CD37`) isolated in a disease-gated Stage 2–4 layer.
 - **Verified Counts (`docs/release/COUNT_RECONCILIATION.md`):**
   - `31,426` independent primary single cells (`28,073` `GSE130116` B-ALL B-lineage + `3,353` `GSE182434` DLBCL malignant B cells) across `52` independent primary donors/samples (`4` LBCL, `11` B-ALL/BM, `37` `GSE32018` MCL/control bulk microarrays).
-  - `280,874` single cells across all active tables (including `25,042` overlapping `GSE153358` cells from `ETV003` and `PH002`).
+  - `280,874` cells across all active analysis tables (primary, complementary, reference, case study), including `25,042` cells shared by two datasets (`ETV003` and `PH002` in `GSE153358` and `GSE130116`); `31,426` remains the independent primary single-cell count.
   - `18,881` cells across `7` matched Diagnosis/Relapse pairs in the primary `GSE130116` `PyDESeq2` model.
   - Zero-loss normal B-cell atlas in `results/phase9c_normal_bcell_atlas/` (`3,507` Jardine 2021 fetal BM RNA+ADT + `25,728` King 2021 tonsil RNA); Phase 6 canonical projection (`phase8_04`) drops `2,489` Jardine and `788` King cells under `unknown_stage_policy="exclude"`.
   - `3` MANE Select mRNA/CDS pairs (`100%` `EXACT_MATCH`), `32,300` theoretical `AlphaMissense` substitutions, and `9,000` theoretical `AlphaGenome AVI` SNVs (`1,000 bp`/gene windows).
-- **Traceable Visuals & Guardrails:** `10` measurement-aware 300 DPI PNGs with verified SHA-256 checksums (`docs/release/figure_to_data_traceability.csv`) and `slice_id` aggregation guardrails on Phase 5 tables.
+- **Traceable Visuals & Guardrails:** All `10` measurement-aware 300 DPI PNG figures (`docs/release/figure_to_data_traceability.csv`) and registered raw source files (`config/dataset_manifest.yaml`) are SHA-256 checksum-verified, alongside `slice_id` aggregation guardrails on Phase 5 tables.
 
 ## Key Limitations & Third-Party Data Terms
 
