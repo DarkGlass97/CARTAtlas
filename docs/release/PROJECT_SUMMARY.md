@@ -57,7 +57,7 @@
 | `ROIDER_2020_HEIDATA` (Unsorted DLBCL/rLN) | `included` (complementary, reconstructed) | `3` unsorted DLBCL + `3` reactive LN (`16,214` cells, `CC BY 4.0`, `FL`/`tFL` excluded); quantifies `GSE182434` FACS bias. |
 | `GSE132509` (Pediatric ALL + PBMMC) | `reference_only` (reconstructed) | `26,339` diagnosis B-ALL (`ETV6-RUNX1`, `HHD`) separated strictly from `6,897` healthy pediatric `PBMMC`; `5,686` `PRE-T` excluded; not paired relapse. |
 | `GSE153697` (Post-CAR-T B-ALL) | `reference_only` (reconstructed) | `n=1` patient (`2,919` cells, `4` hashed `T1`/`T2` `CD19+`/`CD19-` groups); strictly single-patient descriptive case study. |
-| `JARDINE_2021` & `KING_2021` | `reference_only` (reconstructed) | `Jardine` fetal BM (`3,507` B-lineage, `pooled`, RNA + ADT) & `King` pediatric tonsil (`25,728` cells, `7` donors, `Total` vs `MBC_enriched`, RNA only). `Pre-BI`, `Large Pre-BII`, `Small Pre-BII`, `Transitional B` unsampled. |
+| `JARDINE_2021` & `KING_2021` | `reference_only` (reconstructed) | `Jardine` fetal BM (`3,507` B-lineage, `pooled`, RNA + ADT) & `King` pediatric tonsil (`25,728` cells, `7` donors, `Total` vs `MBC_enriched`, RNA only). Zero-loss reference in `results/phase9c_normal_bcell_atlas/`; Phase 6 (`phase6_bcell_development_rna_summary.csv`, `phase8_04`) drops `2,489` Jardine and `788` King cells (`unknown_stage_policy="exclude"`). `Pre-BI`, `Large Pre-BII`, `Small Pre-BII`, `Transitional B` unsampled. |
 | `GTEX_V10`, `HPA_V26`, `ALPHAMISSENSE`, `ALPHAGENOME` | `reference_only` | Normal-tissue RNA/IHC (`HPA v26.0` active) and theoretical variant impact (`sdk==2.1.0`). |
 | `GSE184031` (MCL TME scRNA-seq) | `excluded` (`tme_only_mode`) | `CD19`-depleted PBMCs (`5,849` cells); blocked from B-cell target quantification. |
 | `CELLXGENE_BONEMARROWMAP` | `excluded` (removed) | Explicitly excluded from active manifests, code, and reports per owner decision. |
@@ -66,6 +66,7 @@
 
 ## 4. Final Verification & Release Status
 
-- **Offline `unittest` suite (`MPLCONFIGDIR=/tmp/mpl python -m unittest discover -s tests`):** **`Ran 130 tests` — `OK`** (`0` failures, `0` errors, `0` skipped).
+- **Offline `unittest` suite (`MPLCONFIGDIR=/tmp/mpl python -m unittest discover -s tests`):** **`Ran 133 tests` — `OK`** (`0` failures, `0` errors, `0` skipped; includes `tests/unit/test_phase5_slice_safety.py`).
+- **Count Reconciliation & Fix Reports:** [`docs/release/COUNT_RECONCILIATION.md`](COUNT_RECONCILIATION.md) and [`docs/release/COUNT_FIX_REPORT.md`](COUNT_FIX_REPORT.md).
 - **Phase 8 Integration Validation (`run_phase8_full_validation()`):** **`status = passed`** (`22` CSVs, `5` provenance JSONs, `8` Phase 8 PNGs + `2` Stage 4 PNGs = `10` retained PNGs, `14` Markdown tables validated, `0` retired targets leaked).
 - **Release Verdict:** **`READY_FOR_RELEASE`** on `main`.

@@ -1435,11 +1435,13 @@ Every primary cohort and normal developmental/safety reference is registered in 
 
 {dataframe_to_markdown(ds_df)}
 
+> **Retained Active Cell Counts vs. Raw GEO Cohort Totals:** `GSE182434` retains `3,353` malignant B cells (plus `20` Tonsil `T2` Plasma Cells in Phase 6) out of `28,416` raw cells; `GSE130116` retains `28,073` B-lineage cells (`18,881` in Phase 4 paired Diagnosis+Relapse pseudobulk) out of `159,703` raw cells; `GSE132509` retains `33,236` analyzed cells (`26,339` diagnosis B-ALL + `6,897` healthy pediatric `PBMMC`, with `5,686` `PRE-T` cells excluded from the `38,922` raw total). See `docs/release/COUNT_RECONCILIATION.md` for full reconciliation.
+
 ---
 
 ## 4. B-cell developmental expression
 
-Normal human B-cell expression is strictly stratified by `(source_dataset, tissue_origin, age_group, sorting_fraction, stage, donor_id)` without pooling fetal bone marrow (`Jardine_2021_Fetal_BM`) with pediatric tonsil (`King_2021_Tonsil`) or single-donor adult FACS tonsil control (`GSE182434_Tonsil_T2`, `n=20` Plasma Cells). Four canonical stages (`{', '.join(dev_unsampled)}`) remain `not_sampled_in_dataset`. Single-donor and pooled-donor strata (`Jardine_2021_Fetal_BM`, `King_2021` 5-year and 9-year strata, `GSE182434_Tonsil_T2`) are explicitly labeled `single_donor_or_pooled_descriptive_only` (`population_level_estimate_permitted = False`). Measured CITE-seq ADT protein channels for `CD19`, `CD20` (`MS4A1`), and `CD22` are preserved in `Jardine_2021_Fetal_BM` (`measured_protein_available = True`, `surface_protein_source = cite_seq_adt`), whereas `King_2021_Tonsil` and `GSE182434_Tonsil_T2` lack ADT (`unavailable_in_dataset` / `not_measured_in_dataset`).
+Normal human B-cell expression is strictly stratified by `(source_dataset, tissue_origin, age_group, sorting_fraction, stage, donor_id)` without pooling fetal bone marrow (`Jardine_2021_Fetal_BM`) with pediatric tonsil (`King_2021_Tonsil`) or single-donor adult FACS tonsil control (`GSE182434_Tonsil_T2`, `n=20` Plasma Cells). **Zero-loss developmental reference:** `results/phase9c_normal_bcell_atlas/` preserves all `3,507` `Jardine_2021_Fetal_BM` B-lineage cells and `25,728` `King_2021_Tonsil` cells (`29,235` combined). The Phase 6 canonical 12-stage projection below (`phase6_bcell_development_rna_summary.csv` and Figure 4) uses `unknown_stage_policy="exclude"`, which retains `1,018` Jardine cells, `24,940` King cells, and `20` `GSE182434_Tonsil_T2` Plasma Cells while dropping `2,489` Jardine (`Pre-Pro-B`, `Pre-B (unsplit)`) and `788` King (`Pre-GC`, `Pre-PB`) cells. Four canonical stages (`{', '.join(dev_unsampled)}`) remain `not_sampled_in_dataset`. Single-donor and pooled-donor strata (`Jardine_2021_Fetal_BM`, `King_2021` 5-year and 9-year strata, `GSE182434_Tonsil_T2`) are explicitly labeled `single_donor_or_pooled_descriptive_only` (`population_level_estimate_permitted = False`). Measured CITE-seq ADT protein channels for `CD19`, `CD20` (`MS4A1`), and `CD22` are preserved in `Jardine_2021_Fetal_BM` (`measured_protein_available = True`, `surface_protein_source = cite_seq_adt`), whereas `King_2021_Tonsil` and `GSE182434_Tonsil_T2` lack ADT (`unavailable_in_dataset` / `not_measured_in_dataset`).
 
 {dataframe_to_markdown(dev_sampled)}
 
@@ -1447,13 +1449,13 @@ Normal human B-cell expression is strictly stratified by `(source_dataset, tissu
 
 {dataframe_to_markdown(loaded['gse132509_eval'][['dataset_accession', 'cohort_fraction', 'n_samples', 'inclusion_status', 'eligible_for_active_trajectory', 'paired_relapse_validation_cohort']])}
 
-- ![Figure 4: Normal B-Cell Developmental Expression & Surface Protein Gap](../figures/phase8_04_bcell_development_atlas.png)
+- ![Figure 4: Normal B-Cell Developmental Expression & Surface Protein Gap (Phase 6 12-stage subset: 1,018 Jardine, 24,940 King, 20 T2; 2,489 Jardine and 788 King cells excluded under unknown_stage_policy="exclude"; zero-loss atlas in results/phase9c_normal_bcell_atlas/)](../figures/phase8_04_bcell_development_atlas.png)
 
 ---
 
 ## 5. LBCL results
 
-In `GSE182434` (`10x` scRNA-seq; `3` ABC donors `2,498` B-enriched cells; `1` GCB donor `825` B-enriched cells), tumour B cells were purified by **CD19+/CD20+ FACS sorting**. Accordingly, target RNA detection fractions are explicitly flagged as `selection_biased_cd19_cd20_enrichment` and cannot be interpreted as unbiased population-wide antigen positivity across unsorted LBCL cells.
+In `GSE182434` (`10x` scRNA-seq; `3,353` malignant B cells across `4` DLBCL donors: `3,323` `CD19+CD20+` [`2,498` ABC, `825` GCB] plus `30` `CD19-CD20-` [`28` ABC, `2` GCB]), tumour B cells were purified by **CD19+/CD20+ FACS sorting**. Accordingly, target RNA detection fractions are explicitly flagged as `selection_biased_cd19_cd20_enrichment` and cannot be interpreted as unbiased population-wide antigen positivity across unsorted LBCL cells.
 
 {dataframe_to_markdown(lbcl_det_main)}
 
@@ -1469,7 +1471,7 @@ In `GSE32018` (`GPL6480` Agilent 4x44K bulk microarray; `24` MCL tumours vs. `13
 
 ## 7. R/R B-ALL longitudinal results
 
-Metadata verification of `GSE130116` (`10x` scRNA-seq) identified **`n = {int(ball_cd19['paired_sample_size'])}` matched longitudinal patient pairs** (`ETV001–ETV005` `ETV6-RUNX1` and `PH001–PH002` `Ph+`) with paired `diagnosis` and `relapse` B-lineage raw count pseudobulks (sorted as a `1:5 CD19+ / CD19-CD45+` mixture, not `CD19`-only FACS). Paired `pydeseq2` Wald modeling (`~ patient_id + timepoint`) shows `CD19` RNA shift at relapse (`log2FC = {float(ball_cd19['log2_fold_change']):+.4f}`, 95% CI `[{float(ball_cd19['ci_95_lower']):.4f}, {float(ball_cd19['ci_95_upper']):.4f}]`, raw `p = {float(ball_cd19['p_value']):.4f}`, BH `FDR = {float(ball_cd19['fdr_bh']):.4f}`), while `MS4A1` (`log2FC = {float(ball_ms4a1['log2_fold_change']):+.4f}`, `FDR = {float(ball_ms4a1['fdr_bh']):.4f}`) and `CD22` (`log2FC = {float(ball_cd22['log2_fold_change']):+.4f}`, `FDR = {float(ball_cd22['fdr_bh']):.4f}`) show their respective longitudinal shifts.
+Metadata verification of `GSE130116` (`10x` scRNA-seq) identified **`n = {int(ball_cd19['paired_sample_size'])}` matched longitudinal patient pairs** (`ETV001–ETV005` `ETV6-RUNX1` and `PH001–PH002` `Ph+`) with paired `diagnosis` and `relapse` B-lineage raw count pseudobulks totaling **`18,881` cells** (`11,020` Diagnosis + `7,861` Relapse out of `28,073` B-lineage cells in `gse130116_rr_ball_bcells_reconstructed.h5ad`, excluding `6,528` Remission and `2,664` Healthy Control cells; sorted as a `1:5 CD19+ / CD19-CD45+` mixture, not `CD19`-only FACS). Paired `pydeseq2` Wald modeling (`~ patient_id + timepoint`) shows `CD19` RNA shift at relapse (`log2FC = {float(ball_cd19['log2_fold_change']):+.4f}`, 95% CI `[{float(ball_cd19['ci_95_lower']):.4f}, {float(ball_cd19['ci_95_upper']):.4f}]`, raw `p = {float(ball_cd19['p_value']):.4f}`, BH `FDR = {float(ball_cd19['fdr_bh']):.4f}`), while `MS4A1` (`log2FC = {float(ball_ms4a1['log2_fold_change']):+.4f}`, `FDR = {float(ball_ms4a1['fdr_bh']):.4f}`) and `CD22` (`log2FC = {float(ball_cd22['log2_fold_change']):+.4f}`, `FDR = {float(ball_cd22['fdr_bh']):.4f}`) show their respective longitudinal shifts.
 
 {dataframe_to_markdown(ball_disp)}
 

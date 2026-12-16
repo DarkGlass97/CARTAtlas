@@ -309,7 +309,7 @@ These primary-target testing families should not be interpreted as seven-target 
 ## 6. CLI Analysis & Validation Commands
 
 ```bash
-# Deterministic offline test suite (130 tests)
+# Deterministic offline test suite (133 tests)
 # Zero API keys or external downloads required; runs in CI
 MPLCONFIGDIR=/tmp/mpl python -m unittest discover -s tests -v
 
@@ -354,6 +354,21 @@ The `target_discovery.py` command exposes the primary-target evidence-matrix int
 
 ## 7. Dataset Provenance
 
+### Data overview
+
+Verified summary counts reconciled in [`docs/release/COUNT_RECONCILIATION.md`](docs/release/COUNT_RECONCILIATION.md):
+
+| Item | Verified value | Source |
+| :--- | :--- | :--- |
+| Independent primary single cells | `31,426` (`28,073` B-ALL B-lineage + `3,353` DLBCL malignant B) | [`docs/release/COUNT_RECONCILIATION.md`](docs/release/COUNT_RECONCILIATION.md) |
+| Independent primary donors/samples | `52` (`4` LBCL, `11` B-ALL and bone marrow, `37` MCL bulk) | [`docs/release/COUNT_RECONCILIATION.md`](docs/release/COUNT_RECONCILIATION.md) |
+| All active single-cell tables, including overlap | `280,874` | [`docs/release/COUNT_RECONCILIATION.md`](docs/release/COUNT_RECONCILIATION.md) |
+| Shared `GSE153358` and `GSE130116` cells | `25,042` (`ETV003`, `PH002`) | [`docs/release/COUNT_RECONCILIATION.md`](docs/release/COUNT_RECONCILIATION.md) |
+| Phase 4 paired analysis | `18,881` cells, `7` matched patients | [`docs/release/COUNT_RECONCILIATION.md`](docs/release/COUNT_RECONCILIATION.md) |
+| Normal atlas | `Jardine` `3,507`, `King` `25,728`; use `results/phase9c_normal_bcell_atlas/` as the zero-loss reference | [`docs/release/COUNT_RECONCILIATION.md`](docs/release/COUNT_RECONCILIATION.md) |
+| Phase 6 dropped cells | `Jardine` `2,489`, `King` `788` (`unknown_stage_policy="exclude"`; retained: `1,018` Jardine, `24,940` King) | [`docs/release/COUNT_RECONCILIATION.md`](docs/release/COUNT_RECONCILIATION.md) |
+| Sequences & variants | `3` MANE Select mRNA/CDS pairs; `32,300` AlphaMissense and `9,000` AlphaGenome theoretical variants | [`docs/release/COUNT_RECONCILIATION.md`](docs/release/COUNT_RECONCILIATION.md) |
+
 The dataset manifest is maintained in [`config/dataset_manifest.yaml`](config/dataset_manifest.yaml).
 
 The manifest records cohort provenance and intended use. Disease-specific secondary-target eligibility is maintained separately in [`docs/release/stage3_target_data_eligibility.csv`](docs/release/stage3_target_data_eligibility.csv), which records clinical evidence, expression-data availability, caveats, and the combined Stage 3 decision for each disease-target pair.
@@ -369,7 +384,7 @@ The manifest records cohort provenance and intended use. Disease-specific second
 | `GSE153697` | Rabilloud et al. *Nat Commun* 2021 (Post-CAR-T B-ALL) | `reference_only` | `n=1` patient (`2,919` cells across `4` `T1`/`T2` `CD19+`/`CD19-` HTO groups) | Strictly `n=1` descriptive case study; zero population inference; `PMID: 33558546` |
 | `GSE132509` | Caron et al. *Sci Rep* 2020 (Pediatric ALL + PBMMC) | `reference_only` | `26,339` diagnosis B-ALL (`4` `ETV6-RUNX1`, `2` `HHD`) + `6,897` healthy `PBMMC` | Healthy pediatric `PBMMC_1..3` kept strictly separate; `Pre-T` excluded; diagnosis-only (`PMID: 32415257`) |
 | `GSE184031` | MCL scRNA-seq TME cohort | `excluded` (`tme_only_mode`) | `4` Stage IV MCL patients (`5,849` cells) | **`CD19`-depleted PBMCs**; blocked from B-cell target quantification |
-| `JARDINE_2021` / `KING_2021` | Normal Fetal BM (`5th LMP mo`) & Pediatric Tonsil (`3–9 yr`) | `reference_only` | `Jardine`: `8,978` total / `3,507` B-lineage (RNA + ADT); `King`: `25,728` tonsil B cells (`7` donors, RNA only) | Never pooled across compartments; `King` `Total` vs `MBC_enriched` stratified (`BCP2` Total-only) |
+| `JARDINE_2021` / `KING_2021` | Normal Fetal BM (`5th LMP mo`) & Pediatric Tonsil (`3–9 yr`) | `reference_only` | `Jardine`: `8,978` total / `3,507` B-lineage (RNA + ADT); `King`: `25,728` tonsil B cells (`7` donors, RNA only) | Zero-loss atlas in `results/phase9c_normal_bcell_atlas/`; Phase 6 canonical projection omits `2,489` Jardine and `788` King cells (`unknown_stage_policy="exclude"`); `King` `Total` vs `MBC_enriched` stratified |
 | `GTEX_V10` / `HPA_V26` | GTEx v10 RNA & live HPA v26.0 XML IHC | `reference_only` | `293` live cell-type/tissue `HPA_v26` records (`53` tissues) | RNA & IHC kept separate; missing protein compartments never imply safety |
 | `ALPHAMISSENSE` / `ALPHAGENOME` | EBI AFDB v4 & DeepMind AlphaGenome Atlas (`sdk==2.1.0`) | `reference_only` | `32,300` AM substitutions (`82,593` legacy audit) + `9,000` AVI SNVs | Theoretically enumerated (`is_observed_human_or_tumor_variant=False`) |
 
@@ -422,8 +437,9 @@ These outputs represent the conditional, disease-specific evidence and expressio
 - **Complementary Cohort Outputs:** `results/tables/stage4_*.csv`.
 - **Complementary Provenance:** `results/tables/stage4_complementary_provenance.json`.
 - **Validated Figures:** 10 retained 300 DPI `.png` files and 0 `.pdf` files:
-  - `phase8_01_`–`phase8_05_`
-  - `phase8_07_`–`phase8_09_`
+  - `phase8_01_`–`phase8_03_` (sequence QC)
+  - `phase8_04_bcell_development_atlas.png` (renders Phase 6 canonical 12-stage subset: `1,018` Jardine, `24,940` King, `20` Tonsil `T2`; drops `2,489` Jardine and `788` King cells under `unknown_stage_policy="exclude"`; zero-loss reference in `results/phase9c_normal_bcell_atlas/`)
+  - `phase8_05_disease_target_profiles.png`, `phase8_07_`–`phase8_09_`
   - `stage4_01_complementary_primary_cohorts.png`
   - `stage4_02_secondary_targets_eligible_layer.png`
 
@@ -431,6 +447,8 @@ These outputs represent the conditional, disease-specific evidence and expressio
 
 ### 9.4 Release and provenance documentation
 
+- [`docs/release/COUNT_RECONCILIATION.md`](docs/release/COUNT_RECONCILIATION.md)
+- [`docs/release/COUNT_FIX_REPORT.md`](docs/release/COUNT_FIX_REPORT.md)
 - [`docs/release/PROJECT_SUMMARY.md`](docs/release/PROJECT_SUMMARY.md)
 - [`docs/release/STAGE_5C_FINAL_STORAGE_AUDIT.md`](docs/release/STAGE_5C_FINAL_STORAGE_AUDIT.md)
 - [`docs/release/STAGE_5B_STORAGE_AND_FIGURE_CORRECTION_REPORT.md`](docs/release/STAGE_5B_STORAGE_AND_FIGURE_CORRECTION_REPORT.md)

@@ -2,8 +2,8 @@
 
 **Project:** CARTAtlas  
 **Repository:** https://github.com/DarkGlass97/CARTAtlas  
-**Report Date:** 2026-12-15  
-**Git Commit:** `c82ce4aec48bd5a8b4a7fe05ed7dd5012731f105` | **Python:** `3.11.18` | **R/limma Environment:** `not_installed_python_smyth_ebayes_used`
+**Report Date:** 2026-12-16  
+**Git Commit:** `b4d38a0ee993b162c794ec72ac6f119e9ee87524` | **Python:** `3.11.18` | **R/limma Environment:** `not_installed_python_smyth_ebayes_used`
 
 > **Mandatory Scientific & Epistemic Disclaimers:**  
 > 1. CARTAtlas is strictly for dry-lab research and educational use only and is not a clinical decision-support system.  
@@ -53,11 +53,13 @@ Every primary cohort and normal developmental/safety reference is registered in 
 | GSE130116 | R/R B-ALL | included | 24 | 1.597e+05 | Sony SY3200 FACS sorting with FITC anti-CD45, APC anti-CD19, PE anti-CD10, and DAPI; 10x Genomics Single Cell 3' v2. | scRNA-seq (10x Genomics 3' v2; 1:5 CD19+ : CD19-CD45+ B-ALL fractions plus healthy CD45+ BM) |
 | GSE132509 | R/R B-ALL | reference_only | 11 | 3.892e+04 | Unsorted Ficoll-enriched bone marrow mononuclear cells (ETV6-RUNX1 x4, HHD x2, Pre-T x2 [excluded], healthy pediatric PBMMCs x3) on 10x Genomics 3' scRNA-seq. | scRNA-seq (10x Genomics 3'; sparse raw UMI counts reconstructed separately for B-ALL diagnosis vs healthy PBMMC) |
 
+> **Retained Active Cell Counts vs. Raw GEO Cohort Totals:** `GSE182434` retains `3,353` malignant B cells (plus `20` Tonsil `T2` Plasma Cells in Phase 6) out of `28,416` raw cells; `GSE130116` retains `28,073` B-lineage cells (`18,881` in Phase 4 paired Diagnosis+Relapse pseudobulk) out of `159,703` raw cells; `GSE132509` retains `33,236` analyzed cells (`26,339` diagnosis B-ALL + `6,897` healthy pediatric `PBMMC`, with `5,686` `PRE-T` cells excluded from the `38,922` raw total). See `docs/release/COUNT_RECONCILIATION.md` for full reconciliation.
+
 ---
 
 ## 4. B-cell developmental expression
 
-Normal human B-cell expression is strictly stratified by `(source_dataset, tissue_origin, age_group, sorting_fraction, stage, donor_id)` without pooling fetal bone marrow (`Jardine_2021_Fetal_BM`) with pediatric tonsil (`King_2021_Tonsil`) or single-donor adult FACS tonsil control (`GSE182434_Tonsil_T2`, `n=20` Plasma Cells). Four canonical stages (`Large Pre-BII, Pre-BI, Small Pre-BII, Transitional B`) remain `not_sampled_in_dataset`. Single-donor and pooled-donor strata (`Jardine_2021_Fetal_BM`, `King_2021` 5-year and 9-year strata, `GSE182434_Tonsil_T2`) are explicitly labeled `single_donor_or_pooled_descriptive_only` (`population_level_estimate_permitted = False`). Measured CITE-seq ADT protein channels for `CD19`, `CD20` (`MS4A1`), and `CD22` are preserved in `Jardine_2021_Fetal_BM` (`measured_protein_available = True`, `surface_protein_source = cite_seq_adt`), whereas `King_2021_Tonsil` and `GSE182434_Tonsil_T2` lack ADT (`unavailable_in_dataset` / `not_measured_in_dataset`).
+Normal human B-cell expression is strictly stratified by `(source_dataset, tissue_origin, age_group, sorting_fraction, stage, donor_id)` without pooling fetal bone marrow (`Jardine_2021_Fetal_BM`) with pediatric tonsil (`King_2021_Tonsil`) or single-donor adult FACS tonsil control (`GSE182434_Tonsil_T2`, `n=20` Plasma Cells). **Zero-loss developmental reference:** `results/phase9c_normal_bcell_atlas/` preserves all `3,507` `Jardine_2021_Fetal_BM` B-lineage cells and `25,728` `King_2021_Tonsil` cells (`29,235` combined). The Phase 6 canonical 12-stage projection below (`phase6_bcell_development_rna_summary.csv` and Figure 4) uses `unknown_stage_policy="exclude"`, which retains `1,018` Jardine cells, `24,940` King cells, and `20` `GSE182434_Tonsil_T2` Plasma Cells while dropping `2,489` Jardine (`Pre-Pro-B`, `Pre-B (unsplit)`) and `788` King (`Pre-GC`, `Pre-PB`) cells. Four canonical stages (`Large Pre-BII, Pre-BI, Small Pre-BII, Transitional B`) remain `not_sampled_in_dataset`. Single-donor and pooled-donor strata (`Jardine_2021_Fetal_BM`, `King_2021` 5-year and 9-year strata, `GSE182434_Tonsil_T2`) are explicitly labeled `single_donor_or_pooled_descriptive_only` (`population_level_estimate_permitted = False`). Measured CITE-seq ADT protein channels for `CD19`, `CD20` (`MS4A1`), and `CD22` are preserved in `Jardine_2021_Fetal_BM` (`measured_protein_available = True`, `surface_protein_source = cite_seq_adt`), whereas `King_2021_Tonsil` and `GSE182434_Tonsil_T2` lack ADT (`unavailable_in_dataset` / `not_measured_in_dataset`).
 
 | source_dataset | tissue_origin | age_group | stage | gene_symbol | donor_count | statistical_estimate_scope | population_level_estimate_permitted | total_cells | donor_level_detection_fraction_mean | rna_mean_expression |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -201,13 +203,13 @@ Normal human B-cell expression is strictly stratified by `(source_dataset, tissu
 | GSE132509 | healthy_pediatric_PBMMC_controls | 3 | reference_only | False | False |
 | GSE132509 | pediatric_ALL_diagnosis_samples | 8 | reference_only | False | False |
 
-- ![Figure 4: Normal B-Cell Developmental Expression & Surface Protein Gap](../figures/phase8_04_bcell_development_atlas.png)
+- ![Figure 4: Normal B-Cell Developmental Expression & Surface Protein Gap (Phase 6 12-stage subset: 1,018 Jardine, 24,940 King, 20 T2; 2,489 Jardine and 788 King cells excluded under unknown_stage_policy="exclude"; zero-loss atlas in results/phase9c_normal_bcell_atlas/)](../figures/phase8_04_bcell_development_atlas.png)
 
 ---
 
 ## 5. LBCL results
 
-In `GSE182434` (`10x` scRNA-seq; `3` ABC donors `2,498` B-enriched cells; `1` GCB donor `825` B-enriched cells), tumour B cells were purified by **CD19+/CD20+ FACS sorting**. Accordingly, target RNA detection fractions are explicitly flagged as `selection_biased_cd19_cd20_enrichment` and cannot be interpreted as unbiased population-wide antigen positivity across unsorted LBCL cells.
+In `GSE182434` (`10x` scRNA-seq; `3,353` malignant B cells across `4` DLBCL donors: `3,323` `CD19+CD20+` [`2,498` ABC, `825` GCB] plus `30` `CD19-CD20-` [`28` ABC, `2` GCB]), tumour B cells were purified by **CD19+/CD20+ FACS sorting**. Accordingly, target RNA detection fractions are explicitly flagged as `selection_biased_cd19_cd20_enrichment` and cannot be interpreted as unbiased population-wide antigen positivity across unsorted LBCL cells.
 
 | subtype | sorting_fraction | selection_bias_status | gene_symbol | donor_count | total_cells | detected_cells_total | donor_level_detection_fraction_mean | mean_normalized_expression_mean |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -249,7 +251,7 @@ In `GSE32018` (`GPL6480` Agilent 4x44K bulk microarray; `24` MCL tumours vs. `13
 
 ## 7. R/R B-ALL longitudinal results
 
-Metadata verification of `GSE130116` (`10x` scRNA-seq) identified **`n = 7` matched longitudinal patient pairs** (`ETV001–ETV005` `ETV6-RUNX1` and `PH001–PH002` `Ph+`) with paired `diagnosis` and `relapse` B-lineage raw count pseudobulks (sorted as a `1:5 CD19+ / CD19-CD45+` mixture, not `CD19`-only FACS). Paired `pydeseq2` Wald modeling (`~ patient_id + timepoint`) shows `CD19` RNA shift at relapse (`log2FC = -0.5262`, 95% CI `[-1.0617, 0.0093]`, raw `p = 0.0541`, BH `FDR = 0.1624`), while `MS4A1` (`log2FC = +0.2935`, `FDR = 0.4601`) and `CD22` (`log2FC = +0.1774`, `FDR = 0.4601`) show their respective longitudinal shifts.
+Metadata verification of `GSE130116` (`10x` scRNA-seq) identified **`n = 7` matched longitudinal patient pairs** (`ETV001–ETV005` `ETV6-RUNX1` and `PH001–PH002` `Ph+`) with paired `diagnosis` and `relapse` B-lineage raw count pseudobulks totaling **`18,881` cells** (`11,020` Diagnosis + `7,861` Relapse out of `28,073` B-lineage cells in `gse130116_rr_ball_bcells_reconstructed.h5ad`, excluding `6,528` Remission and `2,664` Healthy Control cells; sorted as a `1:5 CD19+ / CD19-CD45+` mixture, not `CD19`-only FACS). Paired `pydeseq2` Wald modeling (`~ patient_id + timepoint`) shows `CD19` RNA shift at relapse (`log2FC = -0.5262`, 95% CI `[-1.0617, 0.0093]`, raw `p = 0.0541`, BH `FDR = 0.1624`), while `MS4A1` (`log2FC = +0.2935`, `FDR = 0.4601`) and `CD22` (`log2FC = +0.1774`, `FDR = 0.4601`) show their respective longitudinal shifts.
 
 | gene_symbol | n_biological_a | paired_sample_size | group_a_mean | group_b_mean | log2_fold_change | ci_95_lower | ci_95_upper | p_value | fdr_bh | statistical_method |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -478,7 +480,7 @@ Normal-tissue off-tumor risk separates **GTEx v10** median RNA expression (TPM) 
 
 ## 12. Reproducibility and provenance
 
-- **Code Version:** Git `c82ce4aec48bd5a8b4a7fe05ed7dd5012731f105` (`branch=main`, `dirty=True`)
+- **Code Version:** Git `b4d38a0ee993b162c794ec72ac6f119e9ee87524` (`branch=fix/count-reconciliation`, `dirty=True`)
 - **Software Environment:** Python `3.11.18` | `biopython=1.88` | `pandas=2.3.3` | `scipy=1.17.1` | `scanpy=1.11.5` | `anndata=0.12.19` | `pydeseq2=0.5.4` | `alphagenome=2.1.0` | `R/limma=not_installed_python_smyth_ebayes_used`
 - **Provenance Logs:** Portable repository-relative paths and SHA-256 checksums are recorded in `results/tables/phase4_statistics_provenance.json`, `results/tables/phase5_rna_detection_coexpression_provenance.json`, `results/tables/phase6_development_safety_provenance.json`, `results/tables/phase7_antigen_escape_provenance.json`, and `results/reports/cartatlas_three_target_scientific_report_provenance.json`.
 - **Offline Verification Command:** `MPLCONFIGDIR=/tmp/mpl python -m unittest discover -s tests -v`

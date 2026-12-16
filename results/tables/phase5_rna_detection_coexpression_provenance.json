@@ -2,13 +2,13 @@
   "pipeline_name": "CARTAtlas",
   "repository_url": "https://github.com/DarkGlass97/CARTAtlas",
   "analysis_name": "phase5_rna_detection_coexpression_and_selection_bias",
-  "execution_date": "2026-12-10",
-  "timestamp_utc": "2026-12-10T08:22:43.215638+00:00",
+  "execution_date": "2026-12-16",
+  "timestamp_utc": "2026-12-16T08:11:47.799211+00:00",
   "organism": "Homo sapiens",
   "tax_id": 9606,
   "research_mode": "100% dry-lab computational research",
-  "git_commit": "82570d74d690c8f9baf6c605184b6f29c0eaa3d7",
-  "git_branch": "release/r1",
+  "git_commit": "b4d38a0ee993b162c794ec72ac6f119e9ee87524",
+  "git_branch": "fix/count-reconciliation",
   "git_dirty": true,
   "python_version": "3.11.18",
   "software_versions": {
@@ -63,8 +63,8 @@
     {
       "path": "config/dataset_manifest.yaml",
       "exists": true,
-      "size_bytes": 37940,
-      "sha256": "3d7dde00c4cd6c4b8d190c3ad86b3903340bd11c0e45bd1a3079d84cc8ba2294",
+      "size_bytes": 36795,
+      "sha256": "7f43f43c1dab162b4f8f215866e3afedd8c56334a32a3c5b2f4b0567f1804cd7",
       "schema_version": "2.0"
     }
   ],
